@@ -1,0 +1,2055 @@
+{
+ "source": "gameData/matchSpeeds.json, gameData/handicaps.json, gameData/coinXPAwards.json, aiConfigData/",
+ "labels": {
+  "extracted": "Read directly from the old app's data files.",
+  "estimated": "Not stated in the data; my reading of how the values fit together.",
+  "needs-observation": "Not found; must be seen in the original app running on the tablet."
+ },
+ "notes": [
+  "cruise_mps: how fast a rival drives when it is not chasing anyone. null means as fast as the match allows.",
+  "item_styles: pause_s is the wait between two uses, plus or minus pause_varies_s. aim_scale is how much further than its real reach the rival believes an item goes: above 1 it wastes shots. react_s is how long it takes to act.",
+  "strip_styles: chance per 10 s that a rival goes for the strip or keeps away from it. times_it: it also tries to cross just when you are beside it."
+ ],
+ "modes": {
+  "race": {
+   "goal": "laps",
+   "weapons": false,
+   "choices": null
+  },
+  "battle_race": {
+   "goal": "laps",
+   "weapons": true,
+   "choices": [
+    15,
+    30,
+    45
+   ]
+  },
+  "battle": {
+   "goal": "knockouts",
+   "weapons": true,
+   "choices": [
+    5,
+    10,
+    15
+   ]
+  },
+  "hold_the_lead": {
+   "goal": "points, 1 per second",
+   "weapons": true,
+   "choices": [
+    60,
+    120,
+    180
+   ]
+  },
+  "time_trial": {
+   "goal": "laps",
+   "weapons": false,
+   "choices": [
+    5,
+    10,
+    20
+   ]
+  },
+  "label": "extracted"
+ },
+ "speeds": {
+  "battle": {
+   "tier_0": {
+    "top_speed_mps": 1.4,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   },
+   "tier_1": {
+    "top_speed_mps": 1.4,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   },
+   "tier_2": {
+    "top_speed_mps": 1.5,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   },
+   "tier_3": {
+    "top_speed_mps": 1.6,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   }
+  },
+  "battle_race": {
+   "tier_0": {
+    "top_speed_mps": 1.4,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   },
+   "tier_1": {
+    "top_speed_mps": 1.4,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   },
+   "tier_2": {
+    "top_speed_mps": 1.5,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   },
+   "tier_3": {
+    "top_speed_mps": 1.6,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   }
+  },
+  "hold_the_lead": {
+   "tier_0": {
+    "top_speed_mps": 1.4,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   },
+   "tier_1": {
+    "top_speed_mps": 1.4,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   },
+   "tier_2": {
+    "top_speed_mps": 1.5,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   },
+   "tier_3": {
+    "top_speed_mps": 1.6,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   }
+  },
+  "race": {
+   "tier_0": {
+    "top_speed_mps": 1.5,
+    "accel_mps2": 4.0,
+    "curve": "fast"
+   },
+   "tier_1": {
+    "top_speed_mps": 1.5,
+    "accel_mps2": 4.0,
+    "curve": "normal"
+   },
+   "tier_2": {
+    "top_speed_mps": 1.7,
+    "accel_mps2": 4.0,
+    "curve": "fast"
+   },
+   "tier_3": {
+    "top_speed_mps": 1.9,
+    "accel_mps2": 4.0,
+    "curve": "fast"
+   }
+  },
+  "extreme_race": {
+   "tier_0": {
+    "top_speed_mps": 3.0,
+    "accel_mps2": 4.0,
+    "curve": "hyperfast"
+   }
+  },
+  "time_trial": {
+   "tier_0": {
+    "top_speed_mps": 1.6,
+    "accel_mps2": 4.0,
+    "curve": "fast"
+   }
+  }
+ },
+ "speeds_label": "extracted",
+ "speed_curves": {
+  "normal": {
+   "nodes": [
+    {
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "x": 0.2,
+     "y": 0.67
+    },
+    {
+     "x": 0.4,
+     "y": 0.75
+    },
+    {
+     "x": 0.6,
+     "y": 0.83
+    },
+    {
+     "x": 0.8,
+     "y": 0.92
+    },
+    {
+     "x": 1.0,
+     "y": 1.0
+    }
+   ]
+  },
+  "hyperfast": {
+   "nodes": [
+    {
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "x": 0.2,
+     "y": 0.3
+    },
+    {
+     "x": 0.4,
+     "y": 0.4
+    },
+    {
+     "x": 0.6,
+     "y": 0.5
+    },
+    {
+     "x": 0.8,
+     "y": 0.7
+    },
+    {
+     "x": 1.0,
+     "y": 1.0
+    }
+   ]
+  },
+  "fast": {
+   "nodes": [
+    {
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "x": 0.2,
+     "y": 0.24
+    },
+    {
+     "x": 0.4,
+     "y": 0.43
+    },
+    {
+     "x": 0.6,
+     "y": 0.67
+    },
+    {
+     "x": 0.8,
+     "y": 0.9
+    },
+    {
+     "x": 1.0,
+     "y": 1.0
+    }
+   ]
+  },
+  "truck": {
+   "nodes": [
+    {
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "x": 1.0,
+     "y": 1.0
+    }
+   ]
+  }
+ },
+ "catch_up": {
+  "race": {
+   "default": {
+    "positive_enabled": true,
+    "negative_enabled": true,
+    "ignore_laps": false,
+    "max_rel_speed_change": 0.4,
+    "speed_change_to_front_percent": 0.8,
+    "min_reduced_speed": 0.8,
+    "max_increased_speed": 1.9,
+    "dist_at_max_speed_change": 0.56,
+    "dist_at_min_speed_change": 0.0,
+    "inertia": 0.8
+   },
+   "by_race_progress": [
+    {
+     "adjustments": [
+      {
+       "value": 0.078,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.8,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": 0.435,
+       "variable": "dist_at_min_speed_change"
+      },
+      {
+       "value": 0.685,
+       "variable": "dist_at_max_speed_change"
+      }
+     ],
+     "laps_percent": 0.167
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.156,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.75,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": 0.267,
+       "variable": "dist_at_min_speed_change"
+      },
+      {
+       "value": 0.853,
+       "variable": "dist_at_max_speed_change"
+      }
+     ],
+     "laps_percent": 0.333
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.2028,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.7,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": 0.169,
+       "variable": "dist_at_min_speed_change"
+      },
+      {
+       "value": 0.951,
+       "variable": "dist_at_max_speed_change"
+      }
+     ],
+     "laps_percent": 0.5
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.2496,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.675,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": 0.098,
+       "variable": "dist_at_min_speed_change"
+      },
+      {
+       "value": 1.022,
+       "variable": "dist_at_max_speed_change"
+      }
+     ],
+     "laps_percent": 0.667
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.2964,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.65,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": 0.044,
+       "variable": "dist_at_min_speed_change"
+      },
+      {
+       "value": 1.076,
+       "variable": "dist_at_max_speed_change"
+      }
+     ],
+     "laps_percent": 0.833
+    }
+   ]
+  },
+  "battle_race": {
+   "default": {
+    "positive_enabled": true,
+    "negative_enabled": true,
+    "ignore_laps": false,
+    "max_rel_speed_change": 0.4,
+    "speed_change_to_front_percent": 0.8,
+    "min_reduced_speed": 0.8,
+    "max_increased_speed": 1.9,
+    "dist_at_max_speed_change": 0.56,
+    "dist_at_min_speed_change": 0.0,
+    "inertia": 0.8
+   },
+   "by_race_progress": [
+    {
+     "adjustments": [
+      {
+       "value": 0.063,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.8,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": 0.435,
+       "variable": "dist_at_min_speed_change"
+      },
+      {
+       "value": 0.685,
+       "variable": "dist_at_max_speed_change"
+      }
+     ],
+     "laps_percent": 0.167
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.126,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.75,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": 0.267,
+       "variable": "dist_at_min_speed_change"
+      },
+      {
+       "value": 0.853,
+       "variable": "dist_at_max_speed_change"
+      }
+     ],
+     "laps_percent": 0.333
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.252,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.7,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": 0.169,
+       "variable": "dist_at_min_speed_change"
+      },
+      {
+       "value": 0.951,
+       "variable": "dist_at_max_speed_change"
+      }
+     ],
+     "laps_percent": 0.5
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.315,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.675,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": 0.098,
+       "variable": "dist_at_min_speed_change"
+      },
+      {
+       "value": 1.022,
+       "variable": "dist_at_max_speed_change"
+      }
+     ],
+     "laps_percent": 0.667
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.252,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.65,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": 0.044,
+       "variable": "dist_at_min_speed_change"
+      },
+      {
+       "value": 1.076,
+       "variable": "dist_at_max_speed_change"
+      }
+     ],
+     "laps_percent": 0.833
+    }
+   ]
+  },
+  "battle": {
+   "default": {
+    "positive_enabled": false,
+    "negative_enabled": false,
+    "ignore_laps": true,
+    "max_rel_speed_change": 0.27,
+    "speed_change_to_front_percent": 0.8,
+    "min_reduced_speed": 0.8,
+    "max_increased_speed": 1.9,
+    "dist_at_max_speed_change": 0.56,
+    "dist_at_min_speed_change": 0.0,
+    "inertia": 0.85
+   },
+   "by_race_progress": [
+    {
+     "adjustments": [
+      {
+       "value": 0.0945,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.8,
+       "variable": "speed_change_to_front_percent"
+      }
+     ],
+     "kills_percent": 0.167
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.189,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.8,
+       "variable": "speed_change_to_front_percent"
+      }
+     ],
+     "kills_percent": 0.333
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.252,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.775,
+       "variable": "speed_change_to_front_percent"
+      },
+      {
+       "value": true,
+       "variable": "positive_enabled"
+      },
+      {
+       "value": true,
+       "variable": "negative_enabled"
+      }
+     ],
+     "kills_percent": 0.5
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.315,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.75,
+       "variable": "speed_change_to_front_percent"
+      }
+     ],
+     "kills_percent": 0.667
+    },
+    {
+     "adjustments": [
+      {
+       "value": 0.3465,
+       "variable": "max_rel_speed_change"
+      },
+      {
+       "value": 0.7,
+       "variable": "speed_change_to_front_percent"
+      }
+     ],
+     "kills_percent": 0.833
+    }
+   ]
+  },
+  "extreme_race": {
+   "default": {
+    "positive_enabled": false,
+    "negative_enabled": false,
+    "ignore_laps": false,
+    "max_rel_speed_change": 0.4,
+    "speed_change_to_front_percent": 0.8,
+    "min_reduced_speed": 0.8,
+    "max_increased_speed": 1.9,
+    "dist_at_max_speed_change": 0.56,
+    "dist_at_min_speed_change": 0.0,
+    "inertia": 0.8
+   },
+   "by_race_progress": null
+  }
+ },
+ "catch_up_label": "extracted",
+ "match_coins_one_opponent": {
+  "win": [
+   {
+    "up_to_car_level": 1,
+    "min": 500,
+    "max": 603
+   },
+   {
+    "up_to_car_level": 2,
+    "min": 502,
+    "max": 609
+   },
+   {
+    "up_to_car_level": 3,
+    "min": 506,
+    "max": 618
+   },
+   {
+    "up_to_car_level": 4,
+    "min": 512,
+    "max": 630
+   },
+   {
+    "up_to_car_level": 5,
+    "min": 520,
+    "max": 645
+   },
+   {
+    "up_to_car_level": 6,
+    "min": 530,
+    "max": 663
+   },
+   {
+    "up_to_car_level": 7,
+    "min": 542,
+    "max": 684
+   },
+   {
+    "up_to_car_level": 8,
+    "min": 556,
+    "max": 708
+   },
+   {
+    "up_to_car_level": 9,
+    "min": 572,
+    "max": 735
+   },
+   {
+    "up_to_car_level": 10,
+    "min": 590,
+    "max": 765
+   },
+   {
+    "up_to_car_level": 11,
+    "min": 610,
+    "max": 798
+   },
+   {
+    "up_to_car_level": 12,
+    "min": 632,
+    "max": 834
+   },
+   {
+    "up_to_car_level": 13,
+    "min": 656,
+    "max": 873
+   },
+   {
+    "up_to_car_level": 14,
+    "min": 682,
+    "max": 915
+   },
+   {
+    "up_to_car_level": 15,
+    "min": 710,
+    "max": 960
+   },
+   {
+    "up_to_car_level": 16,
+    "min": 740,
+    "max": 1008
+   },
+   {
+    "up_to_car_level": 17,
+    "min": 772,
+    "max": 1059
+   },
+   {
+    "up_to_car_level": 18,
+    "min": 806,
+    "max": 1113
+   },
+   {
+    "up_to_car_level": 19,
+    "min": 842,
+    "max": 1170
+   },
+   {
+    "up_to_car_level": 20,
+    "min": 880,
+    "max": 1230
+   },
+   {
+    "up_to_car_level": 255,
+    "min": 920,
+    "max": 1293
+   }
+  ],
+  "lose": [
+   {
+    "up_to_car_level": 1,
+    "min": 250,
+    "max": 302
+   },
+   {
+    "up_to_car_level": 2,
+    "min": 251,
+    "max": 306
+   },
+   {
+    "up_to_car_level": 3,
+    "min": 254,
+    "max": 313
+   },
+   {
+    "up_to_car_level": 4,
+    "min": 259,
+    "max": 322
+   },
+   {
+    "up_to_car_level": 5,
+    "min": 266,
+    "max": 333
+   },
+   {
+    "up_to_car_level": 6,
+    "min": 274,
+    "max": 346
+   },
+   {
+    "up_to_car_level": 7,
+    "min": 283,
+    "max": 361
+   },
+   {
+    "up_to_car_level": 8,
+    "min": 294,
+    "max": 379
+   },
+   {
+    "up_to_car_level": 9,
+    "min": 307,
+    "max": 399
+   },
+   {
+    "up_to_car_level": 10,
+    "min": 322,
+    "max": 421
+   },
+   {
+    "up_to_car_level": 11,
+    "min": 338,
+    "max": 445
+   },
+   {
+    "up_to_car_level": 12,
+    "min": 355,
+    "max": 471
+   },
+   {
+    "up_to_car_level": 13,
+    "min": 374,
+    "max": 500
+   },
+   {
+    "up_to_car_level": 14,
+    "min": 395,
+    "max": 531
+   },
+   {
+    "up_to_car_level": 15,
+    "min": 418,
+    "max": 564
+   },
+   {
+    "up_to_car_level": 16,
+    "min": 442,
+    "max": 599
+   },
+   {
+    "up_to_car_level": 17,
+    "min": 467,
+    "max": 636
+   },
+   {
+    "up_to_car_level": 18,
+    "min": 494,
+    "max": 676
+   },
+   {
+    "up_to_car_level": 19,
+    "min": 523,
+    "max": 718
+   },
+   {
+    "up_to_car_level": 20,
+    "min": 554,
+    "max": 762
+   },
+   {
+    "up_to_car_level": 255,
+    "min": 586,
+    "max": 808
+   }
+  ]
+ },
+ "coins_label": "extracted",
+ "match_xp_one_opponent": {
+  "win": [
+   {
+    "up_to_car_level": 1,
+    "min": 100,
+    "max": 103
+   },
+   {
+    "up_to_car_level": 2,
+    "min": 102,
+    "max": 110
+   },
+   {
+    "up_to_car_level": 3,
+    "min": 108,
+    "max": 121
+   },
+   {
+    "up_to_car_level": 4,
+    "min": 116,
+    "max": 135
+   },
+   {
+    "up_to_car_level": 5,
+    "min": 128,
+    "max": 152
+   },
+   {
+    "up_to_car_level": 6,
+    "min": 142,
+    "max": 173
+   },
+   {
+    "up_to_car_level": 7,
+    "min": 158,
+    "max": 198
+   },
+   {
+    "up_to_car_level": 8,
+    "min": 178,
+    "max": 226
+   },
+   {
+    "up_to_car_level": 9,
+    "min": 200,
+    "max": 257
+   },
+   {
+    "up_to_car_level": 10,
+    "min": 226,
+    "max": 292
+   },
+   {
+    "up_to_car_level": 11,
+    "min": 254,
+    "max": 331
+   },
+   {
+    "up_to_car_level": 12,
+    "min": 284,
+    "max": 373
+   },
+   {
+    "up_to_car_level": 13,
+    "min": 318,
+    "max": 418
+   },
+   {
+    "up_to_car_level": 14,
+    "min": 354,
+    "max": 467
+   },
+   {
+    "up_to_car_level": 15,
+    "min": 394,
+    "max": 520
+   },
+   {
+    "up_to_car_level": 16,
+    "min": 436,
+    "max": 576
+   },
+   {
+    "up_to_car_level": 17,
+    "min": 480,
+    "max": 635
+   },
+   {
+    "up_to_car_level": 18,
+    "min": 528,
+    "max": 698
+   },
+   {
+    "up_to_car_level": 19,
+    "min": 578,
+    "max": 765
+   },
+   {
+    "up_to_car_level": 20,
+    "min": 632,
+    "max": 835
+   },
+   {
+    "up_to_car_level": 255,
+    "min": 688,
+    "max": 908
+   }
+  ],
+  "lose": [
+   {
+    "up_to_car_level": 1,
+    "min": 80,
+    "max": 81
+   },
+   {
+    "up_to_car_level": 2,
+    "min": 81,
+    "max": 85
+   },
+   {
+    "up_to_car_level": 3,
+    "min": 84,
+    "max": 90
+   },
+   {
+    "up_to_car_level": 4,
+    "min": 89,
+    "max": 98
+   },
+   {
+    "up_to_car_level": 5,
+    "min": 96,
+    "max": 107
+   },
+   {
+    "up_to_car_level": 6,
+    "min": 104,
+    "max": 117
+   },
+   {
+    "up_to_car_level": 7,
+    "min": 113,
+    "max": 130
+   },
+   {
+    "up_to_car_level": 8,
+    "min": 124,
+    "max": 144
+   },
+   {
+    "up_to_car_level": 9,
+    "min": 137,
+    "max": 161
+   },
+   {
+    "up_to_car_level": 10,
+    "min": 152,
+    "max": 179
+   },
+   {
+    "up_to_car_level": 11,
+    "min": 168,
+    "max": 198
+   },
+   {
+    "up_to_car_level": 12,
+    "min": 185,
+    "max": 220
+   },
+   {
+    "up_to_car_level": 13,
+    "min": 204,
+    "max": 243
+   },
+   {
+    "up_to_car_level": 14,
+    "min": 225,
+    "max": 269
+   },
+   {
+    "up_to_car_level": 15,
+    "min": 248,
+    "max": 296
+   },
+   {
+    "up_to_car_level": 16,
+    "min": 272,
+    "max": 324
+   },
+   {
+    "up_to_car_level": 17,
+    "min": 297,
+    "max": 355
+   },
+   {
+    "up_to_car_level": 18,
+    "min": 324,
+    "max": 387
+   },
+   {
+    "up_to_car_level": 19,
+    "min": 353,
+    "max": 422
+   },
+   {
+    "up_to_car_level": 20,
+    "min": 384,
+    "max": 458
+   },
+   {
+    "up_to_car_level": 255,
+    "min": 416,
+    "max": 495
+   }
+  ]
+ },
+ "xp_label": "extracted",
+ "rival_traits": {
+  "aggressive": {
+   "lazy": {
+    "range_to_follow_distance_factor": 0.9,
+    "min_item_use_cooldown_at_game_start": 8.0,
+    "max_item_use_cooldown_at_game_start": 10.0
+   },
+   "low": {
+    "range_to_follow_distance_factor": 0.3,
+    "min_item_use_cooldown_at_game_start": 5.0,
+    "max_item_use_cooldown_at_game_start": 7.0
+   },
+   "hostile": {
+    "range_to_follow_distance_factor": 0.1,
+    "min_item_use_cooldown_at_game_start": 3.0,
+    "max_item_use_cooldown_at_game_start": 4.0
+   },
+   "tactical": {
+    "range_to_follow_distance_factor": 0.15,
+    "min_item_use_cooldown_at_game_start": 1.5,
+    "max_item_use_cooldown_at_game_start": 2.5
+   },
+   "ultra": {
+    "range_to_follow_distance_factor": 0.15,
+    "min_item_use_cooldown_at_game_start": 1.0,
+    "max_item_use_cooldown_at_game_start": 1.5
+   }
+  },
+  "speedy": {
+   "novice": {
+    "planner_fallback_mode": "com_planmode_slow_lane",
+    "planner_boost_flat_cost": 100,
+    "planner_boost_cost_per_sec": 0.5
+   },
+   "relaxed": {
+    "planner_fallback_mode": "com_planmode_medium_lane",
+    "planner_boost_flat_cost": 100,
+    "planner_boost_cost_per_sec": 0.5
+   },
+   "normal": {
+    "planner_fallback_mode": "com_planmode_fullspeed_lane",
+    "planner_boost_flat_cost": 0.1,
+    "planner_boost_cost_per_sec": 0.1
+   },
+   "hyper": {
+    "planner_fallback_mode": "com_planmode_racing",
+    "planner_boost_flat_cost": 0.1,
+    "planner_boost_cost_per_sec": 0.1
+   },
+   "speed_freak": {
+    "planner_fallback_mode": "com_planmode_racing",
+    "planner_boost_flat_cost": 0.1,
+    "planner_boost_cost_per_sec": 0.1
+   },
+   "autopilot_speed": {
+    "planner_fallback_mode": "com_planmode_snail_lane",
+    "planner_boost_flat_cost": 100,
+    "planner_boost_cost_per_sec": 100
+   }
+  },
+  "evasive": {
+   "none": {
+    "evasion_penalty": 0.0,
+    "evasion_targeter_scale": 1.0,
+    "remote_mine_ahead_spacing": 0.3405,
+    "zonefx_evasion_penalty": 0.0,
+    "zonefx_time_evade_factor": 0.0,
+    "zonefx_exit_buffer": 0.0,
+    "race_energy_pct_full_evasion": 0.0,
+    "race_energy_pct_partial_evasion": 0.0,
+    "race_lap_diff_to_evade_partial": 10,
+    "race_partial_evasion_factor": 0.5,
+    "king_evasion_factor": 1.0
+   },
+   "some": {
+    "evasion_penalty": 0.4,
+    "evasion_targeter_scale": 0.4,
+    "remote_mine_ahead_spacing": 0.9405,
+    "zonefx_evasion_penalty": 0.4,
+    "zonefx_time_evade_factor": 0.15,
+    "zonefx_exit_buffer": 0.125,
+    "race_energy_pct_full_evasion": 0.3,
+    "race_energy_pct_partial_evasion": 0.7,
+    "race_lap_diff_to_evade_partial": 10,
+    "race_partial_evasion_factor": 0.5,
+    "king_evasion_factor": 1.0
+   },
+   "tactical": {
+    "evasion_penalty": 1.0,
+    "evasion_targeter_scale": 1.0,
+    "remote_mine_ahead_spacing": 1.2405,
+    "zonefx_evasion_penalty": 99.0,
+    "zonefx_time_evade_factor": 0.3,
+    "zonefx_exit_buffer": 0.25,
+    "race_energy_pct_full_evasion": 0.3,
+    "race_energy_pct_partial_evasion": 0.6,
+    "race_lap_diff_to_evade_partial": 2,
+    "race_partial_evasion_factor": 0.5,
+    "king_evasion_factor": 1.5
+   },
+   "cautious": {
+    "evasion_penalty": 2.0,
+    "evasion_targeter_scale": 1.2,
+    "remote_mine_ahead_spacing": 1.4405,
+    "zonefx_evasion_penalty": 9999.0,
+    "zonefx_time_evade_factor": 0.4,
+    "zonefx_exit_buffer": 0.45,
+    "race_energy_pct_full_evasion": 0.7,
+    "race_energy_pct_partial_evasion": 2.0,
+    "race_lap_diff_to_evade_partial": 200,
+    "race_partial_evasion_factor": 0.5,
+    "king_evasion_factor": 2.0
+   }
+  },
+  "skilled": {
+   "clumsy": {
+    "min_reaction_time": 0.75,
+    "min_lane_change_lanes": 0,
+    "lane_precision": 5,
+    "min_speed": 0.54,
+    "planner_collision_penalty_soft_multipliers": [
+     1.2,
+     1.2,
+     1.5,
+     1.5
+    ],
+    "planner_collision_range_extra_side": 0.0,
+    "planner_collision_range_extra_front": 0.04,
+    "planner_collision_range_extra_back": 0.04,
+    "planner_brake_flat_cost": 100.0,
+    "planner_brake_cost_per_sec": 0.5,
+    "planner_brake_max_transition_penalty": 1.5,
+    "planner_can_use_pedal_brake": false,
+    "planner_one_eighty_flat_cost": 100.0,
+    "planner_one_eighty_cost_per_sec": 0.5,
+    "planner_one_eighty_max_transition_penalty": 10.0,
+    "planner_can_use_curvature_for_positioning": false,
+    "planner_can_change_lanes_to_use_curvature": false
+   },
+   "reckless": {
+    "min_reaction_time": 0.5,
+    "min_lane_change_lanes": 6,
+    "lane_precision": 1,
+    "min_speed": 0.0,
+    "planner_collision_penalty_soft_multipliers": [
+     0.2,
+     0.2,
+     0.1,
+     0.1
+    ],
+    "planner_collision_range_extra_side": 0.0,
+    "planner_collision_range_extra_front": 0.0,
+    "planner_collision_range_extra_back": 0.0,
+    "planner_brake_flat_cost": 0.1,
+    "planner_brake_cost_per_sec": 0.1,
+    "planner_brake_max_transition_penalty": 1.5,
+    "planner_can_use_pedal_brake": false,
+    "planner_one_eighty_flat_cost": 0.2,
+    "planner_one_eighty_cost_per_sec": 0.1,
+    "planner_one_eighty_max_transition_penalty": 10.0,
+    "planner_can_use_curvature_for_positioning": false,
+    "planner_can_change_lanes_to_use_curvature": false
+   },
+   "mid": {
+    "min_reaction_time": 0.5,
+    "min_lane_change_lanes": 0,
+    "lane_precision": 3,
+    "min_speed": 0.0,
+    "planner_collision_penalty_soft_multipliers": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "planner_collision_range_extra_side": 0.0,
+    "planner_collision_range_extra_front": 0.0,
+    "planner_collision_range_extra_back": 0.0,
+    "planner_can_use_pedal_brake": true,
+    "planner_brake_flat_cost": 0.25,
+    "planner_brake_cost_per_sec": 0.5,
+    "planner_brake_max_transition_penalty": 1.5,
+    "planner_brake_cooldown": 10.0,
+    "planner_one_eighty_flat_cost": 0.5,
+    "planner_one_eighty_cost_per_sec": 0.5,
+    "planner_one_eighty_max_transition_penalty": 10.0,
+    "planner_can_use_curvature_for_positioning": true,
+    "planner_can_change_lanes_to_use_curvature": false
+   },
+   "expert": {
+    "min_reaction_time": 0.0,
+    "min_lane_change_lanes": 0,
+    "lane_precision": 1,
+    "min_speed": 0.0,
+    "planner_collision_penalty_soft_multipliers": [
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    "planner_collision_range_extra_side": 0.0,
+    "planner_collision_range_extra_front": 0.0,
+    "planner_collision_range_extra_back": 0.0,
+    "planner_can_use_pedal_brake": true,
+    "planner_brake_flat_cost": 0.1,
+    "planner_brake_cost_per_sec": 0.1,
+    "planner_brake_max_transition_penalty": 1.5,
+    "planner_brake_cooldown": 5.0,
+    "planner_one_eighty_flat_cost": 0.2,
+    "planner_one_eighty_cost_per_sec": 0.1,
+    "planner_one_eighty_max_transition_penalty": 10.0,
+    "planner_can_use_curvature_for_positioning": true,
+    "planner_can_change_lanes_to_use_curvature": true
+   }
+  }
+ },
+ "rival_traits_label": "extracted",
+ "cruise_mps": {
+  "novice": 0.6,
+  "relaxed": 0.8,
+  "normal": null,
+  "hyper": null,
+  "speed_freak": null,
+  "autopilot_speed": 0.34
+ },
+ "cruise_label": "extracted",
+ "item_styles": {
+  "lazy": {
+   "medium_range": {
+    "pause_s": 6.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.1,
+    "aim_scale": 1.4,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "short_range": {
+    "pause_s": 6.0,
+    "pause_varies_s": 3.0,
+    "min_use_s": 0.1,
+    "aim_scale": 1.4,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "area": {
+    "pause_s": 6.0,
+    "pause_varies_s": 2.0,
+    "min_use_s": 0.2,
+    "aim_scale": 1.5,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "long_range_charged": {
+    "pause_s": 9.0,
+    "pause_varies_s": 3.0,
+    "min_use_s": 0.2,
+    "aim_scale": 1.0,
+    "react_s": [
+     0.1,
+     0.35
+    ]
+   },
+   "long_range": {
+    "pause_s": 13.0,
+    "pause_varies_s": 7.0,
+    "min_use_s": 0.0,
+    "aim_scale": 2.0,
+    "react_s": [
+     1.0,
+     2.0
+    ]
+   },
+   "mine": {
+    "pause_s": 10.0,
+    "pause_varies_s": 2.0,
+    "min_use_s": 0.3,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "tractor": {
+    "pause_s": 15.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.6,
+    "aim_scale": 0.7,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "shield": {
+    "pause_s": 11.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.7,
+    "aim_scale": 0.7,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "scrambler": {
+    "pause_s": 30.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   }
+  },
+  "chaotic": {
+   "medium_range": {
+    "pause_s": 0.7,
+    "pause_varies_s": 0.3,
+    "min_use_s": 0.2,
+    "aim_scale": 2.5,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "short_range": {
+    "pause_s": 0.75,
+    "pause_varies_s": 0.25,
+    "min_use_s": 0.2,
+    "aim_scale": 2.5,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "area": {
+    "pause_s": 2.0,
+    "pause_varies_s": 1.5,
+    "min_use_s": 0.2,
+    "aim_scale": 1.5,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "long_range_charged": {
+    "pause_s": 4.0,
+    "pause_varies_s": 2.0,
+    "min_use_s": 0.2,
+    "aim_scale": 1.0,
+    "react_s": [
+     0.1,
+     0.35
+    ]
+   },
+   "long_range": {
+    "pause_s": 3.0,
+    "pause_varies_s": 1.0,
+    "min_use_s": 0.0,
+    "aim_scale": 3.0,
+    "react_s": [
+     0.0,
+     0.01
+    ]
+   },
+   "mine": {
+    "pause_s": 1.3,
+    "pause_varies_s": 0.2,
+    "min_use_s": 0.3,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "tractor": {
+    "pause_s": 0.9,
+    "pause_varies_s": 0,
+    "min_use_s": 0.3,
+    "aim_scale": 1.5,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "shield": {
+    "pause_s": 6.0,
+    "pause_varies_s": 0,
+    "min_use_s": 2.1,
+    "aim_scale": 2.7,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "scrambler": {
+    "pause_s": 10.0,
+    "pause_varies_s": 0,
+    "min_use_s": 4.5,
+    "aim_scale": 1.25,
+    "react_s": [
+     0,
+     0
+    ]
+   }
+  },
+  "sloppy": {
+   "medium_range": {
+    "pause_s": 2.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.75,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "short_range": {
+    "pause_s": 1.0,
+    "pause_varies_s": 0.25,
+    "min_use_s": 0.0,
+    "aim_scale": 1.5,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "area": {
+    "pause_s": 2.0,
+    "pause_varies_s": 1.5,
+    "min_use_s": 0.2,
+    "aim_scale": 1.3,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "long_range_charged": {
+    "pause_s": 5.0,
+    "pause_varies_s": 1.0,
+    "min_use_s": 0.2,
+    "aim_scale": 1.0,
+    "react_s": [
+     0.05,
+     0.15
+    ]
+   },
+   "long_range": {
+    "pause_s": 3.0,
+    "pause_varies_s": 1.5,
+    "min_use_s": 0.0,
+    "aim_scale": 1.35,
+    "react_s": [
+     0.5,
+     1.0
+    ]
+   },
+   "mine": {
+    "pause_s": 1.9,
+    "pause_varies_s": 0.2,
+    "min_use_s": 0.7,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "tractor": {
+    "pause_s": 3.0,
+    "pause_varies_s": 0,
+    "min_use_s": 1.5,
+    "aim_scale": 1.3,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "shield": {
+    "pause_s": 0.2,
+    "pause_varies_s": 0,
+    "min_use_s": 1.2,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "scrambler": {
+    "pause_s": 15.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.75,
+    "react_s": [
+     0,
+     0
+    ]
+   }
+  },
+  "seasoned": {
+   "medium_range": {
+    "pause_s": 1.5,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.25,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "short_range": {
+    "pause_s": 2.0,
+    "pause_varies_s": 0.5,
+    "min_use_s": 0.0,
+    "aim_scale": 1.25,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "area": {
+    "pause_s": 3.0,
+    "pause_varies_s": 1.5,
+    "min_use_s": 0.2,
+    "aim_scale": 1.3,
+    "react_s": [
+     0.0,
+     0.5
+    ]
+   },
+   "long_range_charged": {
+    "pause_s": 6.5,
+    "pause_varies_s": 1.5,
+    "min_use_s": 0.2,
+    "aim_scale": 1.0,
+    "react_s": [
+     0.05,
+     0.2
+    ]
+   },
+   "long_range": {
+    "pause_s": 7.0,
+    "pause_varies_s": 5.0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.75,
+    "react_s": [
+     0.15,
+     0.5
+    ]
+   },
+   "mine": {
+    "pause_s": 2.7,
+    "pause_varies_s": 0.5,
+    "min_use_s": 0.3,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "tractor": {
+    "pause_s": 0.7,
+    "pause_varies_s": 0,
+    "min_use_s": 0.7,
+    "aim_scale": 0.8,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "shield": {
+    "pause_s": 0.2,
+    "pause_varies_s": 0,
+    "min_use_s": 0.4,
+    "aim_scale": 1.4,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "scrambler": {
+    "pause_s": 0.9,
+    "pause_varies_s": 0,
+    "min_use_s": 0.7,
+    "aim_scale": 1.75,
+    "react_s": [
+     0,
+     0
+    ]
+   }
+  },
+  "hyper": {
+   "medium_range": {
+    "pause_s": 1.5,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.25,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "short_range": {
+    "pause_s": 2.0,
+    "pause_varies_s": 0.5,
+    "min_use_s": 0.0,
+    "aim_scale": 1.25,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "area": {
+    "pause_s": 3.0,
+    "pause_varies_s": 1.5,
+    "min_use_s": 0.2,
+    "aim_scale": 1.3,
+    "react_s": [
+     0.0,
+     0.5
+    ]
+   },
+   "long_range_charged": {
+    "pause_s": 6.5,
+    "pause_varies_s": 1.5,
+    "min_use_s": 0.2,
+    "aim_scale": 1.0,
+    "react_s": [
+     0.05,
+     0.2
+    ]
+   },
+   "long_range": {
+    "pause_s": 7.0,
+    "pause_varies_s": 5.0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.75,
+    "react_s": [
+     0.15,
+     0.5
+    ]
+   },
+   "mine": {
+    "pause_s": 2.7,
+    "pause_varies_s": 0.5,
+    "min_use_s": 0.3,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "tractor": {
+    "pause_s": 0.7,
+    "pause_varies_s": 0,
+    "min_use_s": 0.7,
+    "aim_scale": 0.8,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "shield": {
+    "pause_s": 0.2,
+    "pause_varies_s": 0,
+    "min_use_s": 0.4,
+    "aim_scale": 1.4,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "scrambler": {
+    "pause_s": 0.9,
+    "pause_varies_s": 0,
+    "min_use_s": 0.7,
+    "aim_scale": 1.75,
+    "react_s": [
+     0,
+     0
+    ]
+   }
+  },
+  "spammy": {
+   "medium_range": {
+    "pause_s": 1.5,
+    "pause_varies_s": 0,
+    "min_use_s": 0.2,
+    "aim_scale": 2.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "short_range": {
+    "pause_s": 0.9,
+    "pause_varies_s": 0.3,
+    "min_use_s": 0.0,
+    "aim_scale": 1.75,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "area": {
+    "pause_s": 1.0,
+    "pause_varies_s": 0.5,
+    "min_use_s": 0.1,
+    "aim_scale": 1.5,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "long_range_charged": {
+    "pause_s": 5.0,
+    "pause_varies_s": 1.5,
+    "min_use_s": 0.2,
+    "aim_scale": 1.0,
+    "react_s": [
+     0.05,
+     0.2
+    ]
+   },
+   "long_range": {
+    "pause_s": 3.0,
+    "pause_varies_s": 0.3,
+    "min_use_s": 0.0,
+    "aim_scale": 2.0,
+    "react_s": [
+     0.0,
+     0.01
+    ]
+   },
+   "mine": {
+    "pause_s": 1.0,
+    "pause_varies_s": 0.9,
+    "min_use_s": 0.3,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "tractor": {
+    "pause_s": 1.2,
+    "pause_varies_s": 0,
+    "min_use_s": 0.3,
+    "aim_scale": 1.5,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "shield": {
+    "pause_s": 0.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.9,
+    "aim_scale": 2.5,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "scrambler": {
+    "pause_s": 8.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.5,
+    "react_s": [
+     0,
+     0
+    ]
+   }
+  },
+  "competent": {
+   "medium_range": {
+    "pause_s": 2.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.2,
+    "aim_scale": 1.3,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "short_range": {
+    "pause_s": 1.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.2,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "area": {
+    "pause_s": 4.0,
+    "pause_varies_s": 1.0,
+    "min_use_s": 0.5,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "long_range_charged": {
+    "pause_s": 5.0,
+    "pause_varies_s": 1.0,
+    "min_use_s": 0.5,
+    "aim_scale": 1.3,
+    "react_s": [
+     0.0,
+     0.2
+    ]
+   },
+   "long_range": {
+    "pause_s": 7.0,
+    "pause_varies_s": 5.0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.35,
+    "react_s": [
+     0.05,
+     0.1
+    ]
+   },
+   "mine": {
+    "pause_s": 1.5,
+    "pause_varies_s": 0.3,
+    "min_use_s": 0.2,
+    "aim_scale": 1.0,
+    "react_s": [
+     0.1,
+     0.3
+    ]
+   },
+   "tractor": {
+    "pause_s": 2.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.9,
+    "aim_scale": 0.8,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "shield": {
+    "pause_s": 0.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.4,
+    "aim_scale": 2.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "scrambler": {
+    "pause_s": 6.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.4,
+    "react_s": [
+     0,
+     0
+    ]
+   }
+  },
+  "precise": {
+   "medium_range": {
+    "pause_s": 0.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.2,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "short_range": {
+    "pause_s": 0.2,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "area": {
+    "pause_s": 1.0,
+    "pause_varies_s": 0.5,
+    "min_use_s": 0.1,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "long_range_charged": {
+    "pause_s": 3.0,
+    "pause_varies_s": 1.0,
+    "min_use_s": 0.5,
+    "aim_scale": 1.1,
+    "react_s": [
+     0.0,
+     0.2
+    ]
+   },
+   "long_range": {
+    "pause_s": 0.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.2,
+    "react_s": [
+     0.05,
+     0.1
+    ]
+   },
+   "mine": {
+    "pause_s": 0.5,
+    "pause_varies_s": 0.1,
+    "min_use_s": 0.1,
+    "aim_scale": 1.0,
+    "react_s": [
+     0.15,
+     0.4
+    ]
+   },
+   "tractor": {
+    "pause_s": 1.2,
+    "pause_varies_s": 0,
+    "min_use_s": 0.4,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "shield": {
+    "pause_s": 0.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.25,
+    "aim_scale": 1.0,
+    "react_s": [
+     0,
+     0
+    ]
+   },
+   "scrambler": {
+    "pause_s": 3.0,
+    "pause_varies_s": 0,
+    "min_use_s": 0.0,
+    "aim_scale": 1.4,
+    "react_s": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "item_styles_label": "extracted",
+ "strip_styles": {
+  "never_use": {
+   "go_for_it": 0,
+   "keep_away": 0,
+   "times_it": false
+  },
+  "lazy": {
+   "go_for_it": 0.05,
+   "keep_away": 0,
+   "times_it": false
+  },
+  "chaotic": {
+   "go_for_it": 0.5,
+   "keep_away": 0.5,
+   "times_it": false
+  },
+  "sloppy": {
+   "go_for_it": 0.75,
+   "keep_away": 0.2,
+   "times_it": false
+  },
+  "seasoned": {
+   "go_for_it": 0.1,
+   "keep_away": 0.1,
+   "times_it": true
+  },
+  "hyper": {
+   "go_for_it": 0.1,
+   "keep_away": 0.1,
+   "times_it": true
+  },
+  "spammy": {
+   "go_for_it": 0.75,
+   "keep_away": 0.2,
+   "times_it": true
+  },
+  "competent": {
+   "go_for_it": 0.1,
+   "keep_away": 0.1,
+   "times_it": true
+  },
+  "precise": {
+   "go_for_it": 0.1,
+   "keep_away": 0.1,
+   "times_it": true
+  }
+ },
+ "strip_styles_label": "extracted"
+}

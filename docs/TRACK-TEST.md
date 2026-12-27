@@ -1,0 +1,104 @@
+# Track test for version 0.4.2
+
+About 15 minutes with two charged cars. Write down what happens at each step, even if it looks fine. Stop at any point if a car gets hot or keeps dying.
+
+You play the crash test dummy. Juno, Odell and Mags have their pictures; the other six rivals are dark figures for now. Turn the phone's media volume up to hear the engines and weapons.
+
+**Before you start**
+
+- Charge both cars until the Garage says **Charged**, about 6 minutes. Use the new batteries if you have them.
+- To learn the controls first, tap **Practice** in **Garage** and race with simulated cars. Practice has its own track, so there is nothing to scan. Tap **Real cars** before step 1.
+- Take the cars off the charger before you scan or race. If one is still on it, the game says so.
+- Close the old game on the tablet, or switch the tablet's Bluetooth off. A car talks to one device at a time.
+- Build a layout with the strip in it. The shortest that works is four corners with a straight between them. *Long Oval* (two corners, two straights, two corners, two straights) is a campaign layout.
+- Wipe the track and the sensor under each car.
+
+| # | Do this | It should |
+|---|---|---|
+| 1 | Open Crashborn, tap **Garage**, then **Find cars**, and allow Bluetooth | Show both cars within 10 seconds, with the right picture and battery level |
+| 2 | Tap **Blink** on each car | Flash red on the car you tapped, and only that one |
+| 3 | Leave **Car speed** on **Gentle** | |
+| 4 | Put both cars on the track facing the same way, open **Track**, tap **Scan the track** | Both cars drive slowly for one or two laps and stop. The map matches your track, and the strip is shown on it |
+| 5 | **Quick race**, **Race**, 3 laps, **Relaxed**. Line up and start | Your car follows the slider and changes lanes with the arrows. Laps count correctly |
+| 6 | Cross the strip at least five times | Your car keeps its speed and stays on the road. The app does not close. A rival right beside you stops for 2 seconds, and the strip cannot hit it again until 3 seconds after it drives on |
+| 7 | Lift the rival off the track, put it back and tap **Go** | It stops when lifted and drives on after **Go** |
+| 8 | Switch one car off in the middle of a race, then on again | The screen says it dropped out. It comes back by itself and keeps its laps |
+| 9 | **Quick race**, **Battle**, 3 knockouts | Weapon and gadget buttons work, and knocked-out cars stop for 2 seconds |
+| 10 | **Campaign**, **Juno Vale**, **Bronze** | The opening pages of the story come up first. Juno says something before, during and after the race. A win gives at least one star, coins, a prize box and a new page of the story, and all of it is still there after you close and reopen the app |
+| 11 | **Garage**, **Workshop** on your car | The prize is there. You can buy something, fit it and take it off, and the next race uses it |
+| 12 | **Story**, **Fifteen walls** | The marks you earned are filled in, and each has a page. **Rivals** shows what you found out about Juno |
+| 13 | If 1 to 12 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
+
+**If a car does not show up**
+
+A solid green light only means the car sat on the charger for 6 minutes, not that the game can find it. If a car connects but never answers, or fewer than two cars are there after about 10 seconds, the Garage names the car and shows these steps:
+
+1. Take the car off the charger. If its lights are on, press the grey button underneath once so they go out.
+2. Press the button again to switch the car on.
+3. Tap **Find cars**.
+
+If it is still missing, check that the old game is not using it, then let me read the log. Every search is recorded there with the cars it heard.
+
+**Scanning a new shape**
+
+1. Clip the pieces into a closed loop with one start piece in it. **Track > Shapes to build** shows 28 shapes for the parts of both boxes, with where the risers and rails go. The bridges are worked out on paper and not yet tried with real cars.
+2. Put one charged car on the road, in a lane, pointing the way you want to drive. The other cars can stay on the charger.
+3. Tap **Scan the track** and let it drive one full lap. It stops by itself as soon as the loop closes.
+
+A code that cannot be read no longer stops the scan: the wheels show whether that piece is a curve or a straight. If the car drove against the start pieces, the game turns the map the right way round and says so. The arrow after the start line shows which way to face the cars. The game keeps one track at a time, so scan again after you change the pieces.
+
+**With more than four cars**
+
+Up to six cars stay connected and four can race. The others show **Sits out** in the Garage. Choose **Rival** or **You drive** on one of them and it takes another car's place; the game says whose. Five cars at once has not been tried with real cars yet.
+
+**What the battery display means**
+
+| It says | Meaning |
+|---|---|
+| about 40 %, Charging, about 4 minutes to go | On the charger. The car does not measure its voltage there, so this is worked out from what it had before and the 6 minutes a charge takes |
+| at least 40 %, Charging | The same, but it was already charging when you opened the game |
+| 100 %, Charged | It has been on the charger for 6 minutes. That is the car's own timer, not a measurement: 100 % of whatever this battery still holds |
+| about 100 %, Measuring | The first 20 seconds off the charger or after a restart, when the voltage reads too high |
+| 82 % left | Measured, and compared with a healthy battery. It only falls until the next charge. A worn battery drops from 100 % to 60 % or less within a minute |
+| 9 %, Low. Charge it before you race | The car may stop soon |
+| Worn battery | It ran low within minutes of a full charge. After you fit a new battery, this goes away once the car has driven 3 minutes on one charge |
+
+**Tell me**
+
+- Anything that failed, with the step number.
+- Did the map match your track?
+- At which speed setting did a car first slide or fly off, and where?
+- Put your thumb on the speed slider during the countdown and leave it there. At GO the car must start at that speed, and the slider must follow your thumb for the whole race.
+- Try the themes under **Theme** on the home screen. Can you read everything during a race, and do hits, the strip and "battery low" still stand out?
+- Try the music styles under **Sound** on the home screen. Which one do you want to start with?
+- Is any sound, voice or music too loud, too quiet or annoying? Can you understand the rivals while the cars drive?
+- Was Juno too easy, about right or too hard compared with the first rival on the tablet?
+
+## The test log
+
+The app records every run by itself: each car's voltage, signal, speed and dropouts, every shot and what it hit or why it did not fire, and the reason if the app ever closes on its own.
+
+- **Log it:** tap it on the race or scan screen the moment something odd happens. It puts a clear line in the log.
+- **Garage > Test log** shows the live readings and the app's best guess about the last dropout.
+- **Share** sends the log. Or connect the phone to the computer and I can read it from there.
+- The readings under the track can be switched off on the same page.
+
+The log stays on the phone until you share it. It holds your phone's model and the last four characters of each car's address, but no name or account.
+
+## With a controller
+
+A Pro Controller, a pair of Joy-Cons or another controller works. In **Garage > Controller**, tap **Connect**. It opens the phone's Bluetooth page. Hold the small round button (on top of a Pro Controller, on the rail of a Joy-Con) until the lights run, pick it from the list, then go back to the game.
+
+In the menus, a yellow frame shows where you are. Move it with the arrows or the left stick. **A** selects and **B** goes back. After you touch the screen the frame is gone, and the next press brings it back.
+
+| Button | In a race |
+|---|---|
+| A stick or the arrows up or down | Speed. The slider stays where you leave it |
+| L and R, the arrows, or a stick left or right | One lane left or right |
+| ZR, A and B | Weapons 1, 2 and 3 (with one weapon, all three use it) |
+| ZL, X and Y | Gadgets 1, 2 and 3 (the same) |
+| Minus | Log it |
+
+Keep off the Home button. Android takes it for itself and leaves the game.
+
+To see whether they disturb the cars, race once without them and once with them. The log has the signal and dropouts of both runs.

@@ -1,0 +1,189 @@
+{
+ "source": "mapFiles/racing/",
+ "labels": {
+  "extracted": "Read directly from the old app's data files.",
+  "estimated": "Not stated in the data; my reading of how the values fit together.",
+  "needs-observation": "Not found; must be seen in the original app running on the tablet."
+ },
+ "notes": [
+  "shape starts at the start piece (S) in the driving direction: S straight, L left curve, R right curve.",
+  "The speed strip counts as a straight, so it can stand in for any straight except the start piece.",
+  "size_m is approximate.",
+  "The game should accept a layout in either direction, with the start piece and the strip on any straight (estimated)."
+ ],
+ "layouts": [
+  {
+   "id": "layout_1",
+   "shape": "SRSRSRSR",
+   "curves": 4,
+   "straights_besides_start": 3,
+   "crosses_over_itself": false,
+   "start_position_known": true,
+   "size_m": [
+    1.3,
+    1.3
+   ],
+   "label": "extracted",
+   "goals": [
+    "goal_1_2",
+    "goal_14_2",
+    "goal_21_3"
+   ]
+  },
+  {
+   "id": "layout_2",
+   "shape": "SSRRSSRR",
+   "curves": 4,
+   "straights_besides_start": 3,
+   "crosses_over_itself": false,
+   "start_position_known": true,
+   "size_m": [
+    1.86,
+    0.74
+   ],
+   "label": "extracted",
+   "goals": [
+    "goal_2_3",
+    "goal_19_3",
+    "goal_21_2"
+   ]
+  },
+  {
+   "id": "layout_3",
+   "shape": "SLLLSRRR",
+   "curves": 6,
+   "straights_besides_start": 1,
+   "crosses_over_itself": true,
+   "start_position_known": true,
+   "size_m": [
+    1.3,
+    1.3
+   ],
+   "label": "extracted",
+   "goals": [
+    "goal_3_2",
+    "goal_12_2",
+    "goal_12_3",
+    "goal_18_3",
+    "goal_26_2"
+   ]
+  },
+  {
+   "id": "layout_4",
+   "shape": "SSLSLSLRLL",
+   "curves": 6,
+   "straights_besides_start": 3,
+   "crosses_over_itself": false,
+   "start_position_known": true,
+   "size_m": [
+    1.86,
+    1.3
+   ],
+   "label": "extracted",
+   "goals": [
+    "goal_4_2",
+    "goal_6_2",
+    "goal_16_2",
+    "goal_23_3",
+    "goal_25_2"
+   ]
+  },
+  {
+   "id": "layout_5",
+   "shape": "SLLSSRRRSL",
+   "curves": 6,
+   "straights_besides_start": 3,
+   "crosses_over_itself": true,
+   "start_position_known": true,
+   "size_m": [
+    1.86,
+    1.3
+   ],
+   "label": "extracted",
+   "goals": [
+    "goal_4_3",
+    "goal_8_3",
+    "goal_11_2",
+    "goal_14_3",
+    "goal_18_2",
+    "goal_23_2",
+    "goal_25_3"
+   ]
+  },
+  {
+   "id": "layout_6",
+   "shape": "SSRRSLRRSR",
+   "curves": 6,
+   "straights_besides_start": 3,
+   "crosses_over_itself": false,
+   "start_position_known": false,
+   "size_m": [
+    1.86,
+    1.3
+   ],
+   "label": "extracted",
+   "goals": [
+    "goal_7_2",
+    "goal_16_3",
+    "goal_26_3"
+   ]
+  },
+  {
+   "id": "layout_7",
+   "shape": "SLLSLL",
+   "curves": 4,
+   "straights_besides_start": 1,
+   "crosses_over_itself": false,
+   "start_position_known": true,
+   "size_m": [
+    1.3,
+    0.74
+   ],
+   "label": "extracted",
+   "goals": [
+    "goal_10_2",
+    "goal_19_2"
+   ]
+  },
+  {
+   "id": "layout_8",
+   "shape": "SRRLRRSR",
+   "curves": 6,
+   "straights_besides_start": 1,
+   "crosses_over_itself": false,
+   "start_position_known": true,
+   "size_m": [
+    1.3,
+    1.3
+   ],
+   "label": "extracted",
+   "goals": [
+    "goal_11_3"
+   ]
+  }
+ ],
+ "piece_ids": {
+  "curve": [
+   17,
+   18,
+   20,
+   23,
+   24,
+   27
+  ],
+  "straight": [
+   36,
+   39,
+   40,
+   48,
+   51
+  ],
+  "strip": [
+   53,
+   54,
+   57
+  ],
+  "start": 34,
+  "finish_line": 33
+ }
+}

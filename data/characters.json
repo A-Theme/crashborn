@@ -1,0 +1,279 @@
+{
+ "status": "approved 2026-12-26",
+ "hero": {
+  "name": "Tally",
+  "who": "Crash test dummy. Fifteen walls, one scarf, and not a word out loud so far. Wants to know what a road does when it doesn't stop.",
+  "look": "Worn bone-white shell plates, burnt orange guards, gunmetal joints, a torn seat belt, a red scarf, and fifteen marks scratched on the chest.",
+  "face": [336, 0, 312]
+ },
+ "file_note": "file: what you learn about a rival by winning in bronze, silver and gold. face: where the face is in the painted picture (left, top, size).",
+ "rivals": [
+  {
+   "id": "rival_1",
+   "name": "Juno Vale",
+   "who": "Bike courier who has never been late. Races every match clean, with no weapons, and counts the laps out loud.",
+   "look": "White man in his early thirties, messy sandy-brown hair and stubble. Torn yellow rain jacket, messenger bag, stopwatch on his belt, cracked white bike helmet patched with hazard tape.",
+   "colour": "yellow",
+   "line": "Laps don't lie. Let's count some.",
+   "file": ["Has carried one parcel for three years. Nobody knows the address.", "Counts out loud so there is no room left for thinking.", "Took a whole minute off, once. It was for you."],
+   "face": [345, 0, 325]
+  },
+  {
+   "id": "rival_2",
+   "name": "Odell Finch",
+   "who": "Science teacher who treats every race as an experiment. Starts polite, then discovers he enjoys the weapons.",
+   "look": "Black man in his fifties with a blast of black and silver hair. Scorched green tweed jacket, orange bow tie, chalk in his belt, huge welding goggles.",
+   "colour": "chalk green",
+   "line": "Hypothesis: you lose. Shall we test it?",
+   "file": ["Teaches from a book with your picture in it.", "Noticed that you braced. Nobody else ever looked.", "Has named the chapter after the driver."],
+   "face": [195, 0, 400]
+  },
+  {
+   "id": "rival_3",
+   "name": "Mags Tolliver",
+   "who": "Roller derby captain. Dodges first and hits second. Never forgets who bumped her.",
+   "look": "Broad-shouldered woman in her late thirties, copper-red plaits, black war paint, one chipped tooth. Hot pink helmet and jersey, whistle, white elbow and knee guards.",
+   "colour": "hot pink",
+   "line": "You bumped me in lap two. I keep a list.",
+   "file": ["Gave you your name. It was easier than asking twice.", "Started the list as a team sheet.", "Has begun a new page. You are at the top of it."],
+   "face": [280, 0, 350]
+  },
+  {
+   "id": "rival_4",
+   "name": "Ciro Bell",
+   "who": "Street magician. Makes you watch the wrong car, then strikes. Every win is a trick he won't explain.",
+   "look": "Midnight blue tailcoat, one white glove, a card always up his sleeve.",
+   "colour": "midnight blue",
+   "line": "Pick a lane. Any lane. Wrong one.",
+   "file": ["Is paid to make people look the other way.", "Can't bear it when nobody asks.", "Picked the lock on the very first night, and bowed."]
+  },
+  {
+   "id": "rival_5",
+   "name": "The Lund Twins",
+   "who": "Kit steers, Kaj shoots, and they argue the whole way. Messy at first, frightening once they agree.",
+   "look": "One orange racing suit cut in half and stitched into two.",
+   "colour": "orange",
+   "line": "\"Left!\" \"Your left or my left?\"",
+   "file": ["Their father built the sled. They mended your shoulder.", "Kaj is leaving for school. Kit is not taking it well.", "Two suits now. Still one car."]
+  },
+  {
+   "id": "rival_6",
+   "name": "Nana Brisk",
+   "who": "Retired rally driver, 74. Knits between rounds and fires from very far away.",
+   "look": "Lavender cardigan, driving gloves, thick glasses on a chain.",
+   "colour": "lavender",
+   "line": "Slow down, dear. No? Suit yourself.",
+   "file": ["Knows your scarf down to the dropped stitch.", "Knitted it for a girl who was frightened of the noise.", "Is knitting again. Eleven more."]
+  },
+  {
+   "id": "rival_7",
+   "name": "Rook Adeyemi",
+   "who": "Chess champion. Says almost nothing and always seems to be three moves ahead.",
+   "look": "Black and white checked coat, silver ring shaped like a castle.",
+   "colour": "black and white",
+   "line": "Check.",
+   "file": ["Asked whether you enjoy winning. Is waiting for the answer.", "Lost once, to a machine that didn't notice.", "Says this was never a contest. It is a search."]
+  },
+  {
+   "id": "rival_8",
+   "name": "Teo Marsh",
+   "who": "Storm chaser who can only go flat out. Talks about corners the way others talk about tornadoes.",
+   "look": "Wind-burned face, torn weather jacket, radio on his shoulder.",
+   "colour": "storm grey and teal",
+   "line": "Wind's picking up. So am I.",
+   "file": ["Keeps a radio channel open for somebody called Wren.", "Heard the knocking too. Five, five, five.", "Has found the brake."]
+  },
+  {
+   "id": "rival_9",
+   "name": "Vesper Crane",
+   "who": "Owns the track and has never lost on it. Polite, patient, and the last one standing in every tier.",
+   "look": "Long crimson coat, single black feather, keys to the whole arena.",
+   "colour": "crimson",
+   "line": "Everyone gets one lap to impress me.",
+   "file": ["Looks at your scarf when she thinks you can't see.", "Took down the wall and bent the road round.", "Said sorry fifteen times. You heard every one."]
+  }
+ ],
+ "cars": [
+  {
+   "id": "car_truck",
+   "suggested_name": "Ironhorn",
+   "picture": "original render of this model, in assets/cars"
+  },
+  {
+   "id": "car_muscle",
+   "suggested_name": "Nightjar",
+   "picture": "original render of this model, in assets/cars"
+  }
+ ],
+ "weapons": {
+  "car_muscle": {
+   "starter": [
+    "Popper",
+    "Simple close-range shot you start with"
+   ],
+   "starter_gadget": [
+    "Tugline",
+    "The pull on the car ahead that you start with"
+   ],
+   "short_range": [
+    "Scatterjack",
+    "Big hit right in front"
+   ],
+   "medium_range": [
+    "Buzzline",
+    "Steady stream while held"
+   ],
+   "long_range": [
+    "Needle",
+    "Charge up, then fire a long thin shot"
+   ],
+   "area": [
+    "Ringburst",
+    "Charge up, then hit everything around you"
+   ],
+   "boost": [
+    "Kicker",
+    "Burst of speed"
+   ],
+   "tractor": [
+    "Towline",
+    "Drags the car ahead back to you"
+   ],
+   "brake": [
+    "Skidstop",
+    "Stops hard so the car behind passes"
+   ]
+  },
+  "car_truck": {
+   "starter": [
+    "Popper",
+    "Simple close-range shot you start with"
+   ],
+   "starter_gadget": [
+    "Tugline",
+    "The pull on the car ahead that you start with"
+   ],
+   "short_range": [
+    "Doorknocker",
+    "Big hit right in front"
+   ],
+   "medium_range": [
+    "Rattlebox",
+    "Steady stream while held"
+   ],
+   "long_range": [
+    "Thumper",
+    "Long shot that also hurts cars next to the target"
+   ],
+   "mine": [
+    "Sleeper",
+    "Dropped on the track, slows whoever hits it"
+   ],
+   "shield": [
+    "Shellback",
+    "Blocks hits while held"
+   ],
+   "tractor": [
+    "Towline",
+    "Drags the car ahead back to you"
+   ],
+   "scrambler": [
+    "Static",
+    "Drains every car close by"
+   ]
+  },
+  "any_other_car": {
+   "starter": [
+    "Popper",
+    "Simple close-range shot you start with"
+   ],
+   "starter_gadget": [
+    "Tugline",
+    "The pull on the car ahead that you start with"
+   ],
+   "short_range": [
+    "Scatterjack",
+    "Big hit right in front"
+   ],
+   "medium_range": [
+    "Buzzline",
+    "Steady stream while held"
+   ],
+   "long_range": [
+    "Needle",
+    "Long, thin shot down the track"
+   ],
+   "area": [
+    "Ringburst",
+    "Hits everything around you"
+   ],
+   "mine": [
+    "Sleeper",
+    "Dropped on the track for whoever comes next"
+   ],
+   "shield": [
+    "Shellback",
+    "Blocks hits while held"
+   ],
+   "boost": [
+    "Kicker",
+    "Burst of speed"
+   ],
+   "tractor": [
+    "Towline",
+    "Drags the car ahead back to you"
+   ],
+   "scrambler": [
+    "Static",
+    "Drains every car close by"
+   ],
+   "brake": [
+    "Skidstop",
+    "Stops hard so the car behind passes"
+   ],
+   "reverse": [
+    "Flipside",
+    "Spins round and drives the other way"
+   ],
+   "snare": [
+    "Tailbiter",
+    "Hits whoever is right behind you"
+   ],
+   "ram": [
+    "Bonecracker",
+    "Knocks out everything right in front"
+   ]
+  }
+ },
+ "upgrades": {
+  "top_speed": ["Long Gears", "more top speed"],
+  "armour": ["Thick Shell", "less damage from every hit"],
+  "max_energy": ["Big Cell", "more energy to start with"],
+  "energy_recharge": ["Quick Charger", "energy comes back faster"],
+  "attack_slots": ["Weapon Rack", "room for more weapons"],
+  "support_slots": ["Gadget Rack", "room for more gadgets"],
+  "damage": ["Hard %s", "hits harder"],
+  "range": ["Long %s", "reaches further"],
+  "cooldown": ["Cool %s", "ready again sooner"],
+  "energy_use": ["Thrifty %s", "uses less energy"]
+ },
+ "strip": {
+  "name": "Shock Strip"
+ },
+ "tiers": {
+  "1": "Bronze",
+  "2": "Silver",
+  "3": "Gold"
+ },
+ "layouts": {
+  "layout_1": "Four Corners",
+  "layout_2": "Long Oval",
+  "layout_3": "Pretzel",
+  "layout_4": "Dogleg",
+  "layout_5": "Big Eight",
+  "layout_6": "The Kink",
+  "layout_7": "Pocket",
+  "layout_8": "Cornercutter"
+ },
+ "cars_note": "Cars are never redrawn. Names are suggestions the player can change on the phone."
+}

@@ -1,0 +1,4555 @@
+{
+ "source": "gameData/items.json",
+ "labels": {
+  "extracted": "Read directly from the old app's data files.",
+  "estimated": "Not stated in the data; my reading of how the values fit together.",
+  "needs-observation": "Not found; must be seen in the original app running on the tablet."
+ },
+ "notes": [
+  "Energy is both health and ammunition: hits drain it, and firing uses it.",
+  "Distances are metres, times are seconds.",
+  "Seasonal promotional items and weapons the player could never equip are left out."
+ ],
+ "items": [
+  {
+   "id": "truck_mine_1",
+   "car": "car_truck",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1278,
+   "interaction_style": "charge",
+   "damage_per_target": 5,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.5,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "disables": {
+    "disabled_duration_s": 1.2,
+    "disabled_speed_max": 0.3,
+    "lane_change_delay_s": 0.25,
+    "min_lanes_to_change": 0
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "truck_mine_2",
+   "car": "car_truck",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 2318,
+   "interaction_style": "charge",
+   "damage_per_target": 6,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.25,
+    "cooldown_time_max_s": 2.7,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "disables": {
+    "disabled_duration_s": 1.5,
+    "disabled_speed_max": 0.3,
+    "lane_change_delay_s": 0.25,
+    "min_lanes_to_change": 0
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "truck_long_range_1",
+   "car": "car_truck",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2190,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "splash_damage_per_target": 4,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 2.5,
+    "single_target": true,
+    "type": "rectangle"
+   },
+   "splash_targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_long_range_2",
+   "car": "car_truck",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3754,
+   "interaction_style": "singleshot",
+   "damage_per_target": 4,
+   "splash_damage_per_target": 6,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 2.16,
+   "cooldown_data": {
+    "recharge_time_s": 2.16
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 3.5,
+    "single_target": true,
+    "type": "rectangle"
+   },
+   "splash_targeter": {
+    "radius": 0.3,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_medium_range_1",
+   "car": "car_truck",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2150,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "splash_targeter": {
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_medium_range_2",
+   "car": "car_truck",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3160,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.297,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "splash_targeter": {
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_medium_range_3",
+   "car": "car_truck",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 7170,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.171,
+    "heatup_rate_pct": 0.2376,
+    "overheat_rate_pct": 0.1425
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "splash_targeter": {
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_starter_short_range_1",
+   "car": "car_truck",
+   "kind": "short_range",
+   "starter": true,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1288,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.5,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.085,
+    "length": 0.5,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_short_range_1",
+   "car": "car_truck",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1140,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.4,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_scrambler_1",
+   "car": "car_truck",
+   "kind": "scrambler",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1175,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "radius": 0.35,
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "damage_per_target_per_s": 4,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_shield_1",
+   "car": "car_truck",
+   "kind": "shield",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1750,
+   "interaction_style": "hold",
+   "energy_use_per_s": 1.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "shield_blocked_damage_percent": 1,
+   "shield_reflected_damage_percent": 0,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_shield_2",
+   "car": "car_truck",
+   "kind": "shield",
+   "starter": false,
+   "bay": "support",
+   "level": 2,
+   "cost": 3500,
+   "interaction_style": "hold",
+   "energy_use_per_s": 1.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.297,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "shield_blocked_damage_percent": 1,
+   "shield_reflected_damage_percent": 0.5,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_starter_tractor_1",
+   "car": "car_truck",
+   "kind": "tractor",
+   "starter": true,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "truck_tractor_1",
+   "car": "car_truck",
+   "kind": "tractor",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_area_1",
+   "car": "car_muscle",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1328,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 5,
+   "damage_multiplier_at_max_distance": 0.5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 0.5,
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_area_2",
+   "car": "car_muscle",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 2368,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 6,
+   "damage_multiplier_at_max_distance": 0.5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 2.7,
+    "cooldown_time_max_s": 3.5,
+    "cooldown_time_min_s": 0.4
+   },
+   "targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1,
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_long_range_1",
+   "car": "car_muscle",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2708,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 4,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "half_width": 0.06,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_long_range_2",
+   "car": "car_muscle",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3748,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 2.7,
+    "cooldown_time_max_s": 3.5,
+    "cooldown_time_min_s": 0.4
+   },
+   "targeter": {
+    "half_width": 0.06,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_medium_range_1",
+   "car": "car_muscle",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2150,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_starter_short_range_1",
+   "car": "car_muscle",
+   "kind": "short_range",
+   "starter": true,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1288,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.5,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.085,
+    "length": 0.5,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_short_range_1",
+   "car": "car_muscle",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1140,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.4,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_short_range_2",
+   "car": "car_muscle",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 2204,
+   "interaction_style": "singleshot",
+   "damage_per_target": 4,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 2.16,
+   "cooldown_data": {
+    "recharge_time_s": 2.16
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.4,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_short_range_3",
+   "car": "car_muscle",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 6338,
+   "interaction_style": "singleshot",
+   "damage_per_target": 6,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.62,
+   "cooldown_data": {
+    "recharge_time_s": 1.62
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.4,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_boost_1",
+   "car": "car_muscle",
+   "kind": "boost",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1120,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 5,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "boost_speed_addition": 0.6,
+   "boost_reduced_speed_addition": 0.6,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_boost_2",
+   "car": "car_muscle",
+   "kind": "boost",
+   "starter": false,
+   "bay": "support",
+   "level": 2,
+   "cost": 2140,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 5,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.297,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "boost_speed_addition": 0.7,
+   "boost_reduced_speed_addition": 0.6,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_brake_1",
+   "car": "car_muscle",
+   "kind": "brake",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "deceleration": 5,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_starter_tractor_1",
+   "car": "car_muscle",
+   "kind": "tractor",
+   "starter": true,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "muscle_tractor_1",
+   "car": "car_muscle",
+   "kind": "tractor",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_area_1",
+   "car": "car_model_08",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1970,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.4,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 1.2,
+    "single_target": true,
+    "theta": 0.12,
+    "type": "proximity",
+    "radius": 0.4
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_area_2",
+   "car": "car_model_08",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3130,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 8,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.36,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 1.2,
+    "single_target": true,
+    "theta": 0.12,
+    "type": "proximity",
+    "radius": 0.5
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_long_range_1",
+   "car": "car_model_08",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2756,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 4,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "half_width": 0.12,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_long_range_2",
+   "car": "car_model_08",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3796,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 2.7,
+    "cooldown_time_max_s": 3.5,
+    "cooldown_time_min_s": 0.4
+   },
+   "targeter": {
+    "half_width": 0.12,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_long_range_3",
+   "car": "car_model_08",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 7876,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 7,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 2.4,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 0.3
+   },
+   "targeter": {
+    "half_width": 0.12,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_starter_short_range_1",
+   "car": "car_model_08",
+   "kind": "short_range",
+   "starter": true,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1288,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.5,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.085,
+    "length": 0.5,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_short_range_1",
+   "car": "car_model_08",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1220,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.56,
+    "single_target": false,
+    "type": "cone",
+    "offset": 0.05
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_reverse_1",
+   "car": "car_model_08",
+   "kind": "reverse",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_boost_1",
+   "car": "car_model_08",
+   "kind": "boost",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1120,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 5,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "boost_speed_addition": 0.6,
+   "boost_reduced_speed_addition": 0.3,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_brake_1",
+   "car": "car_model_08",
+   "kind": "brake",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "deceleration": 5,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_shield_1",
+   "car": "car_model_08",
+   "kind": "shield",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1750,
+   "interaction_style": "hold",
+   "energy_use_per_s": 1.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "shield_blocked_damage_percent": 1,
+   "shield_reflected_damage_percent": 0,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_starter_tractor_1",
+   "car": "car_model_08",
+   "kind": "tractor",
+   "starter": true,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_08_tractor_1",
+   "car": "car_model_08",
+   "kind": "tractor",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_mine_1",
+   "car": "car_model_09",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1278,
+   "interaction_style": "charge",
+   "damage_per_target": 5,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.5,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_mine_2",
+   "car": "car_model_09",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 2398,
+   "interaction_style": "charge",
+   "damage_per_target": 8,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.25,
+    "cooldown_time_max_s": 2.7,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_long_range_1",
+   "car": "car_model_09",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 4,
+   "splash_damage_per_target": 2,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.1,
+    "length": 3,
+    "single_target": true,
+    "type": "rectangle",
+    "offset": 0.05
+   },
+   "splash_targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_long_range_2",
+   "car": "car_model_09",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3564,
+   "interaction_style": "singleshot",
+   "damage_per_target": 5,
+   "splash_damage_per_target": 2,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 2.16,
+   "cooldown_data": {
+    "recharge_time_s": 2.16
+   },
+   "targeter": {
+    "half_width": 0.1,
+    "length": 3,
+    "single_target": true,
+    "type": "rectangle",
+    "offset": 0.05
+   },
+   "splash_targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_long_range_3",
+   "car": "car_model_09",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 7680,
+   "interaction_style": "singleshot",
+   "damage_per_target": 7,
+   "splash_damage_per_target": 2,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.8,
+   "cooldown_data": {
+    "recharge_time_s": 1.8
+   },
+   "targeter": {
+    "half_width": 0.1,
+    "length": 3,
+    "single_target": true,
+    "type": "rectangle",
+    "offset": 0.05
+   },
+   "splash_targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_medium_range_1",
+   "car": "car_model_09",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2150,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_medium_range_2",
+   "car": "car_model_09",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3160,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.297,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_medium_range_3",
+   "car": "car_model_09",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 7170,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.18,
+    "heatup_rate_pct": 0.264,
+    "overheat_rate_pct": 0.1425
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_starter_short_range_1",
+   "car": "car_model_09",
+   "kind": "short_range",
+   "starter": true,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1288,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.5,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.085,
+    "length": 0.5,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_reverse_1",
+   "car": "car_model_09",
+   "kind": "reverse",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_boost_1",
+   "car": "car_model_09",
+   "kind": "boost",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1120,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 5,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "boost_speed_addition": 0.6,
+   "boost_reduced_speed_addition": 0.3,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_brake_1",
+   "car": "car_model_09",
+   "kind": "brake",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "deceleration": 5,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_shield_1",
+   "car": "car_model_09",
+   "kind": "shield",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1750,
+   "interaction_style": "hold",
+   "energy_use_per_s": 1.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "shield_blocked_damage_percent": 1,
+   "shield_reflected_damage_percent": 0,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_starter_tractor_1",
+   "car": "car_model_09",
+   "kind": "tractor",
+   "starter": true,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_09_tractor_1",
+   "car": "car_model_09",
+   "kind": "tractor",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_area_1",
+   "car": "car_model_10",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1248,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 3,
+   "damage_multiplier_at_max_distance": 0.5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_area_2",
+   "car": "car_model_10",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 2329,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 5,
+   "damage_multiplier_at_max_distance": 0.75,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 2.7,
+    "cooldown_time_max_s": 3.5,
+    "cooldown_time_min_s": 0.4
+   },
+   "targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_mine_1",
+   "car": "car_model_10",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1278,
+   "interaction_style": "charge",
+   "damage_per_target": 5,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.5,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_long_range_1",
+   "car": "car_model_10",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2756,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 4,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "half_width": 0.12,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_long_range_2",
+   "car": "car_model_10",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3796,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 2.7,
+    "cooldown_time_max_s": 3.5,
+    "cooldown_time_min_s": 0.4
+   },
+   "targeter": {
+    "half_width": 0.12,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_medium_range_1",
+   "car": "car_model_10",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2150,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": false,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_medium_range_2",
+   "car": "car_model_10",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3160,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.297,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": false,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_medium_range_3",
+   "car": "car_model_10",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 7170,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.18,
+    "heatup_rate_pct": 0.264,
+    "overheat_rate_pct": 0.1425
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": false,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_starter_short_range_1",
+   "car": "car_model_10",
+   "kind": "short_range",
+   "starter": true,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1288,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.5,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.085,
+    "length": 0.5,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_reverse_1",
+   "car": "car_model_10",
+   "kind": "reverse",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_boost_1",
+   "car": "car_model_10",
+   "kind": "boost",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1200,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 5,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "boost_speed_addition": 1,
+   "boost_reduced_speed_addition": 0.6,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_boost_2",
+   "car": "car_model_10",
+   "kind": "boost",
+   "starter": false,
+   "bay": "support",
+   "level": 2,
+   "cost": 2200,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 5,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.297,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "boost_speed_addition": 1,
+   "boost_reduced_speed_addition": 0.6,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_starter_tractor_1",
+   "car": "car_model_10",
+   "kind": "tractor",
+   "starter": true,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_10_tractor_1",
+   "car": "car_model_10",
+   "kind": "tractor",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_area_1",
+   "car": "car_model_11",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1248,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 3,
+   "damage_multiplier_at_max_distance": 0.5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_mine_1",
+   "car": "car_model_11",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1278,
+   "interaction_style": "charge",
+   "damage_per_target": 5,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.5,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_medium_range_1",
+   "car": "car_model_11",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2150,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_medium_range_2",
+   "car": "car_model_11",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3160,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.1805,
+    "heatup_rate_pct": 0.2673,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_starter_short_range_1",
+   "car": "car_model_11",
+   "kind": "short_range",
+   "starter": true,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1288,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.5,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.085,
+    "length": 0.5,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_short_range_1",
+   "car": "car_model_11",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1970,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_short_range_2",
+   "car": "car_model_11",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3056,
+   "interaction_style": "singleshot",
+   "damage_per_target": 4,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.944,
+   "cooldown_data": {
+    "recharge_time_s": 1.944
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_short_range_3",
+   "car": "car_model_11",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 7209,
+   "interaction_style": "singleshot",
+   "damage_per_target": 6,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.215,
+   "cooldown_data": {
+    "recharge_time_s": 1.215
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_brake_1",
+   "car": "car_model_11",
+   "kind": "brake",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "deceleration": 5,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_shield_1",
+   "car": "car_model_11",
+   "kind": "shield",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1750,
+   "interaction_style": "hold",
+   "energy_use_per_s": 1.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "shield_blocked_damage_percent": 1,
+   "shield_reflected_damage_percent": 0,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_starter_tractor_1",
+   "car": "car_model_11",
+   "kind": "tractor",
+   "starter": true,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_11_tractor_1",
+   "car": "car_model_11",
+   "kind": "tractor",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_area_1",
+   "car": "car_model_12",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1248,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 3,
+   "damage_multiplier_at_max_distance": 0.5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_mine_1",
+   "car": "car_model_12",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1278,
+   "interaction_style": "charge",
+   "damage_per_target": 5,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.5,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_long_range_1",
+   "car": "car_model_12",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2218,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 2,
+    "single_target": true,
+    "theta": 0.12,
+    "type": "rectangle",
+    "half_width": 0.06
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_long_range_2",
+   "car": "car_model_12",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3248,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 4,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.297,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 2,
+    "single_target": true,
+    "theta": 0.12,
+    "type": "rectangle",
+    "half_width": 0.06
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_long_range_3",
+   "car": "car_model_12",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 7288,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 6,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.18,
+    "heatup_rate_pct": 0.264,
+    "overheat_rate_pct": 0.1425
+   },
+   "targeter": {
+    "length": 2,
+    "single_target": true,
+    "theta": 0.12,
+    "type": "rectangle",
+    "half_width": 0.06
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_starter_short_range_1",
+   "car": "car_model_12",
+   "kind": "short_range",
+   "starter": true,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1288,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.5,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.085,
+    "length": 0.5,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_reverse_1",
+   "car": "car_model_12",
+   "kind": "reverse",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_boost_1",
+   "car": "car_model_12",
+   "kind": "boost",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1210,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 5,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15,
+    "recharge_time_s": 2.16
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "boost_speed_addition": 1,
+   "boost_reduced_speed_addition": 0.6,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_brake_1",
+   "car": "car_model_12",
+   "kind": "brake",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "deceleration": 5,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_scrambler_1",
+   "car": "car_model_12",
+   "kind": "scrambler",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1175,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "radius": 0.35,
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "damage_per_target_per_s": 4,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_shield_1",
+   "car": "car_model_12",
+   "kind": "shield",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1750,
+   "interaction_style": "hold",
+   "energy_use_per_s": 1.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "shield_blocked_damage_percent": 1,
+   "shield_reflected_damage_percent": 0,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_starter_tractor_1",
+   "car": "car_model_12",
+   "kind": "tractor",
+   "starter": true,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_12_tractor_1",
+   "car": "car_model_12",
+   "kind": "tractor",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1300,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": false,
+    "type": "proximity",
+    "radius": 0.6
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_area_1",
+   "car": "car_model_14",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1323,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 3,
+   "damage_multiplier_at_max_distance": 0.5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "radius": 0.4,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1,
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_area_2",
+   "car": "car_model_14",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 2388,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 4,
+   "damage_multiplier_at_max_distance": 0.6,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 2.7,
+    "cooldown_time_max_s": 3.5,
+    "cooldown_time_min_s": 0.4
+   },
+   "targeter": {
+    "radius": 0.45,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1.2,
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_area_3",
+   "car": "car_model_14",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 6534,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 7,
+   "damage_multiplier_at_max_distance": 0.8,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 2.4,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 0.3
+   },
+   "targeter": {
+    "radius": 0.5,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1.2,
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_mine_1",
+   "car": "car_model_14",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1279,
+   "interaction_style": "charge",
+   "damage_per_target": 5,
+   "damage_multiplier_at_max_distance": 0.75,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.5,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_mine_2",
+   "car": "car_model_14",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 2400,
+   "interaction_style": "charge",
+   "damage_per_target": 8,
+   "damage_multiplier_at_max_distance": 1,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.25,
+    "cooldown_time_max_s": 2.7,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_long_range_1",
+   "car": "car_model_14",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1968,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 1.5,
+    "single_target": false,
+    "theta": 0.12,
+    "type": "rectangle",
+    "half_width": 0.06
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_long_range_2",
+   "car": "car_model_14",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 2968,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.297,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 1.5,
+    "single_target": false,
+    "theta": 0.12,
+    "type": "rectangle",
+    "half_width": 0.06
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_starter_short_range_1",
+   "car": "car_model_14",
+   "kind": "short_range",
+   "starter": true,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1288,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.5,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.085,
+    "length": 0.5,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_short_range_1",
+   "car": "car_model_14",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1410,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": -0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_short_range_2",
+   "car": "car_model_14",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 2474,
+   "interaction_style": "singleshot",
+   "damage_per_target": 4,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 2.16,
+   "cooldown_data": {
+    "recharge_time_s": 2.16
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": -0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_brake_1",
+   "car": "car_model_14",
+   "kind": "brake",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "deceleration": 5,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_shield_1",
+   "car": "car_model_14",
+   "kind": "shield",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1750,
+   "interaction_style": "hold",
+   "energy_use_per_s": 1.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "shield_blocked_damage_percent": 1,
+   "shield_reflected_damage_percent": 0,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_starter_tractor_1",
+   "car": "car_model_14",
+   "kind": "tractor",
+   "starter": true,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_14_tractor_1",
+   "car": "car_model_14",
+   "kind": "tractor",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1400,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": false,
+    "type": "proximity",
+    "radius": 0.8
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_long_range_1",
+   "car": "car_model_15",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 4,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "half_width": 0.12,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_long_range_2",
+   "car": "car_model_15",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 2.7,
+    "cooldown_time_max_s": 3.5,
+    "cooldown_time_min_s": 0.4
+   },
+   "targeter": {
+    "half_width": 0.12,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_long_range_3",
+   "car": "car_model_15",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 7,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 2.16,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 0.3
+   },
+   "targeter": {
+    "half_width": 0.12,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_medium_range_1",
+   "car": "car_model_15",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.4,
+    "single_target": false,
+    "theta": 0.12,
+    "type": "rectangle",
+    "half_width": 0.075
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_medium_range_2",
+   "car": "car_model_15",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 4,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.297,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.4,
+    "single_target": false,
+    "theta": 0.12,
+    "type": "rectangle",
+    "half_width": 0.075
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_medium_range_3",
+   "car": "car_model_15",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 6,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.171,
+    "heatup_rate_pct": 0.2376,
+    "overheat_rate_pct": 0.1425
+   },
+   "targeter": {
+    "length": 0.4,
+    "single_target": false,
+    "theta": 0.12,
+    "type": "rectangle",
+    "half_width": 0.075
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_short_range_1",
+   "car": "car_model_15",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_short_range_2",
+   "car": "car_model_15",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 4,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 2.16,
+   "cooldown_data": {
+    "recharge_time_s": 2.16
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_short_range_3",
+   "car": "car_model_15",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 6,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.62,
+   "cooldown_data": {
+    "recharge_time_s": 1.62
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_snare_rage_1",
+   "car": "car_model_15",
+   "kind": "snare_rage",
+   "starter": false,
+   "bay": "special",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "targeter": {
+    "anchors_to_trailer": true,
+    "half_width": 0.2,
+    "length": -0.8,
+    "max_abs_angle_diff": 1.57,
+    "offset": -0.0617,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_snare_rage_2",
+   "car": "car_model_15",
+   "kind": "snare_rage",
+   "starter": false,
+   "bay": "special",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "targeter": {
+    "anchors_to_trailer": true,
+    "half_width": 0.2,
+    "length": -0.8,
+    "max_abs_angle_diff": 1.57,
+    "offset": -0.0617,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_snare_rage_3",
+   "car": "car_model_15",
+   "kind": "snare_rage",
+   "starter": false,
+   "bay": "special",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "targeter": {
+    "anchors_to_trailer": true,
+    "half_width": 0.2,
+    "length": -0.8,
+    "max_abs_angle_diff": 1.57,
+    "offset": -0.0617,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_snare_1",
+   "car": "car_model_15",
+   "kind": "snare",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 1,
+   "base_energy_cost": 1,
+   "recharge_time_s": 7,
+   "cooldown_data": {
+    "recharge_time_s": 7
+   },
+   "targeter": {
+    "anchors_to_trailer": true,
+    "half_width": 0.1,
+    "length": -0.5,
+    "max_abs_angle_diff": 1.57,
+    "offset": -0.0617,
+    "single_target": true,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_snare_2",
+   "car": "car_model_15",
+   "kind": "snare",
+   "starter": false,
+   "bay": "support",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 2,
+   "base_energy_cost": 1,
+   "recharge_time_s": 6,
+   "cooldown_data": {
+    "recharge_time_s": 6
+   },
+   "targeter": {
+    "anchors_to_trailer": true,
+    "half_width": 0.1,
+    "length": -0.5,
+    "max_abs_angle_diff": 1.57,
+    "offset": -0.0617,
+    "single_target": true,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_15_snare_3",
+   "car": "car_model_15",
+   "kind": "snare",
+   "starter": false,
+   "bay": "support",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 4,
+   "base_energy_cost": 1,
+   "recharge_time_s": 4,
+   "cooldown_data": {
+    "recharge_time_s": 4
+   },
+   "targeter": {
+    "anchors_to_trailer": true,
+    "half_width": 0.1,
+    "length": -0.5,
+    "max_abs_angle_diff": 1.57,
+    "offset": -0.0617,
+    "single_target": true,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_ram_1",
+   "car": "car_model_16",
+   "kind": "ram",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 99999,
+   "base_energy_cost": 6,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 3,
+   "cooldown_data": {
+    "recharge_time_s": 2
+   },
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.5,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_ram_2",
+   "car": "car_model_16",
+   "kind": "ram",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 99999,
+   "base_energy_cost": 6,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.8,
+   "cooldown_data": {
+    "recharge_time_s": 1.8
+   },
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.5,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_ram_3",
+   "car": "car_model_16",
+   "kind": "ram",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 99999,
+   "base_energy_cost": 6,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.35,
+   "cooldown_data": {
+    "recharge_time_s": 1.35
+   },
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.5,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_ram_rage_1",
+   "car": "car_model_16",
+   "kind": "ram_rage",
+   "starter": false,
+   "bay": "special",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.3,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_ram_rage_2",
+   "car": "car_model_16",
+   "kind": "ram_rage",
+   "starter": false,
+   "bay": "special",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.3,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_ram_rage_3",
+   "car": "car_model_16",
+   "kind": "ram_rage",
+   "starter": false,
+   "bay": "special",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.3,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_area_1",
+   "car": "car_model_16",
+   "kind": "area",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.4,
+    "single_target": false,
+    "type": "proximity",
+    "radius": 0.4
+   },
+   "scramble_time": 1,
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_area_2",
+   "car": "car_model_16",
+   "kind": "area",
+   "starter": false,
+   "bay": "support",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 4,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 2.16,
+   "cooldown_data": {
+    "recharge_time_s": 2.16
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.4,
+    "single_target": false,
+    "type": "proximity",
+    "radius": 0.5
+   },
+   "scramble_time": 1,
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_area_3",
+   "car": "car_model_16",
+   "kind": "area",
+   "starter": false,
+   "bay": "support",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 6,
+   "damage_multiplier_at_max_distance": 0.8,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.62,
+   "cooldown_data": {
+    "recharge_time_s": 1.62
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.4,
+    "single_target": false,
+    "type": "proximity",
+    "radius": 0.6
+   },
+   "scramble_time": 1,
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_mine_1",
+   "car": "car_model_16",
+   "kind": "mine",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "charge",
+   "damage_per_target": 5,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.5,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.3,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_mine_2",
+   "car": "car_model_16",
+   "kind": "mine",
+   "starter": false,
+   "bay": "support",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "charge",
+   "damage_per_target": 6,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.25,
+    "cooldown_time_max_s": 2.7,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.35,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_mine_3",
+   "car": "car_model_16",
+   "kind": "mine",
+   "starter": false,
+   "bay": "support",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "charge",
+   "damage_per_target": 8,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 1.8,
+    "cooldown_time_max_s": 2.025,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.4,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_short_range_1",
+   "car": "car_model_16",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": -0.56,
+    "single_target": false,
+    "theta": 0.75,
+    "type": "cone",
+    "anchors_to_trailer": true
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_short_range_2",
+   "car": "car_model_16",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "support",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.19,
+    "heatup_rate_pct": 0.297,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": -0.56,
+    "single_target": false,
+    "theta": 0.75,
+    "type": "cone",
+    "anchors_to_trailer": true
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_16_short_range_3",
+   "car": "car_model_16",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "support",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.171,
+    "heatup_rate_pct": 0.2376,
+    "overheat_rate_pct": 0.1425
+   },
+   "targeter": {
+    "length": -0.56,
+    "single_target": false,
+    "theta": 0.75,
+    "type": "cone",
+    "anchors_to_trailer": true
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_ram_1",
+   "car": "car_model_17",
+   "kind": "ram",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 99999,
+   "base_energy_cost": 6,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 3,
+   "cooldown_data": {
+    "recharge_time_s": 2
+   },
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.5,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_ram_2",
+   "car": "car_model_17",
+   "kind": "ram",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 99999,
+   "base_energy_cost": 6,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.62,
+   "cooldown_data": {
+    "recharge_time_s": 1.62
+   },
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.5,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_ram_3",
+   "car": "car_model_17",
+   "kind": "ram",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 99999,
+   "base_energy_cost": 6,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.0125,
+   "cooldown_data": {
+    "recharge_time_s": 1.0125
+   },
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.5,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_ram_rage_1",
+   "car": "car_model_17",
+   "kind": "ram_rage",
+   "starter": false,
+   "bay": "special",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.3,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_ram_rage_2",
+   "car": "car_model_17",
+   "kind": "ram_rage",
+   "starter": false,
+   "bay": "special",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.3,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_ram_rage_3",
+   "car": "car_model_17",
+   "kind": "ram_rage",
+   "starter": false,
+   "bay": "special",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "targeter": {
+    "half_width": 0.13,
+    "max_distance": 0.3,
+    "min_distance": -0.3,
+    "reevaluation": true,
+    "single_target": false,
+    "type": "forward_track_distance"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_area_1",
+   "car": "car_model_17",
+   "kind": "area",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.4,
+    "single_target": false,
+    "type": "proximity",
+    "radius": 0.4
+   },
+   "scramble_time": 1,
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_area_2",
+   "car": "car_model_17",
+   "kind": "area",
+   "starter": false,
+   "bay": "support",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 4,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.944,
+   "cooldown_data": {
+    "recharge_time_s": 1.944
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.4,
+    "single_target": false,
+    "type": "proximity",
+    "radius": 0.5
+   },
+   "scramble_time": 1,
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_area_3",
+   "car": "car_model_17",
+   "kind": "area",
+   "starter": false,
+   "bay": "support",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "singleshot",
+   "damage_per_target": 6,
+   "damage_multiplier_at_max_distance": 0.8,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.215,
+   "cooldown_data": {
+    "recharge_time_s": 1.215
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.4,
+    "single_target": false,
+    "type": "proximity",
+    "radius": 0.6
+   },
+   "scramble_time": 1,
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_mine_1",
+   "car": "car_model_17",
+   "kind": "mine",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "charge",
+   "damage_per_target": 5,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.5,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.3,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_mine_2",
+   "car": "car_model_17",
+   "kind": "mine",
+   "starter": false,
+   "bay": "support",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "charge",
+   "damage_per_target": 6,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.025,
+    "cooldown_time_max_s": 2.43,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.35,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_mine_3",
+   "car": "car_model_17",
+   "kind": "mine",
+   "starter": false,
+   "bay": "support",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "charge",
+   "damage_per_target": 8,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 1.44,
+    "cooldown_time_max_s": 1.51875,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.4,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "scramble_time": 1,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_short_range_1",
+   "car": "car_model_17",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 500,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": -0.56,
+    "single_target": false,
+    "theta": 0.75,
+    "type": "cone",
+    "anchors_to_trailer": true
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_short_range_2",
+   "car": "car_model_17",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "support",
+   "level": 2,
+   "cost": 500,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.1805,
+    "heatup_rate_pct": 0.2673,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": -0.56,
+    "single_target": false,
+    "theta": 0.75,
+    "type": "cone",
+    "anchors_to_trailer": true
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_17_short_range_3",
+   "car": "car_model_17",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "support",
+   "level": 3,
+   "cost": 500,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.1539,
+    "heatup_rate_pct": 0.19008,
+    "overheat_rate_pct": 0.135375
+   },
+   "targeter": {
+    "length": -0.56,
+    "single_target": false,
+    "theta": 0.75,
+    "type": "cone",
+    "anchors_to_trailer": true
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_area_1",
+   "car": "car_model_20",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1248,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 3,
+   "damage_multiplier_at_max_distance": 0.5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_mine_1",
+   "car": "car_model_20",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1278,
+   "interaction_style": "charge",
+   "damage_per_target": 5,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.5,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_medium_range_1",
+   "car": "car_model_20",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2150,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_medium_range_2",
+   "car": "car_model_20",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3160,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.1805,
+    "heatup_rate_pct": 0.2673,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_starter_short_range_1",
+   "car": "car_model_20",
+   "kind": "short_range",
+   "starter": true,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1288,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.5,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.085,
+    "length": 0.5,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_short_range_1",
+   "car": "car_model_20",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1970,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 0.2,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_short_range_2",
+   "car": "car_model_20",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 2,
+   "cost": 3056,
+   "interaction_style": "singleshot",
+   "damage_per_target": 4,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.944,
+   "cooldown_data": {
+    "recharge_time_s": 1.944
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_short_range_3",
+   "car": "car_model_20",
+   "kind": "short_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 3,
+   "cost": 7209,
+   "interaction_style": "singleshot",
+   "damage_per_target": 6,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.215,
+   "cooldown_data": {
+    "recharge_time_s": 1.215
+   },
+   "targeter": {
+    "half_width": 0.075,
+    "length": 0.56,
+    "single_target": false,
+    "type": "cone",
+    "theta": 0.75
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_brake_1",
+   "car": "car_model_20",
+   "kind": "brake",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "deceleration": 5,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_shield_1",
+   "car": "car_model_20",
+   "kind": "shield",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1750,
+   "interaction_style": "hold",
+   "energy_use_per_s": 1.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "shield_blocked_damage_percent": 1,
+   "shield_reflected_damage_percent": 0,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_starter_tractor_1",
+   "car": "car_model_20",
+   "kind": "tractor",
+   "starter": true,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "model_20_tractor_1",
+   "car": "car_model_20",
+   "kind": "tractor",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_area_1",
+   "car": "cars_first_gen",
+   "kind": "area",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1248,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 3,
+   "damage_multiplier_at_max_distance": 0.5,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "radius": 0.25,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_mine_1",
+   "car": "cars_first_gen",
+   "kind": "mine",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1278,
+   "interaction_style": "charge",
+   "damage_per_target": 5,
+   "damage_multiplier_at_max_distance": 0.5,
+   "base_energy_cost": 2,
+   "energy_use_in_charge_mode_per_s": 0.1,
+   "recharge_time_s": 0.5,
+   "cooldown_data": {
+    "charge_limit_s": 2.5,
+    "cooldown_time_max_s": 3,
+    "cooldown_time_min_s": 3
+   },
+   "targeter": {
+    "radius": 0.15,
+    "single_target": false,
+    "type": "proximity"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_long_range_1",
+   "car": "cars_first_gen",
+   "kind": "long_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2756,
+   "interaction_style": "charge",
+   "damage_per_target_per_second_charged": 4,
+   "energy_use_in_charge_mode_per_s": 3,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "charge_limit_s": 3,
+    "cooldown_time_max_s": 4,
+    "cooldown_time_min_s": 0.5
+   },
+   "targeter": {
+    "half_width": 0.12,
+    "length": 3,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": false,
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_medium_range_1",
+   "car": "cars_first_gen",
+   "kind": "medium_range",
+   "starter": false,
+   "bay": "attack",
+   "level": 1,
+   "cost": 2150,
+   "interaction_style": "hold",
+   "damage_per_target_per_s": 3.5,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "length": 0.7,
+    "single_target": true,
+    "theta": 0.75,
+    "type": "cone"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_starter_short_range_1",
+   "car": "cars_first_gen",
+   "kind": "short_range",
+   "starter": true,
+   "bay": "attack",
+   "level": 1,
+   "cost": 1288,
+   "interaction_style": "singleshot",
+   "damage_per_target": 3,
+   "base_energy_cost": 1,
+   "energy_use_per_s": 0,
+   "recharge_time_s": 1.5,
+   "cooldown_data": {
+    "recharge_time_s": 1.5
+   },
+   "targeter": {
+    "half_width": 0.085,
+    "length": 0.5,
+    "single_target": false,
+    "type": "rectangle"
+   },
+   "enable_fire_assist": true,
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_reverse_1",
+   "car": "cars_first_gen",
+   "kind": "reverse",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_boost_1",
+   "car": "cars_first_gen",
+   "kind": "boost",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1200,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 5,
+   "recharge_time_s": 0,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "boost_speed_addition": 1,
+   "boost_reduced_speed_addition": 0.6,
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_brake_1",
+   "car": "cars_first_gen",
+   "kind": "brake",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "base_energy_cost": 2,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "deceleration": 5,
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_scrambler_1",
+   "car": "cars_first_gen",
+   "kind": "scrambler",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1175,
+   "interaction_style": "hold",
+   "base_energy_cost": 1,
+   "energy_use_per_s": 2,
+   "recharge_time_s": 1,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.25,
+    "heatup_rate_pct": 0.33,
+    "overheat_rate_pct": 0.2
+   },
+   "targeter": {
+    "radius": 0.35,
+    "type": "proximity"
+   },
+   "enable_fire_assist": true,
+   "damage_per_target_per_s": 4,
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_shield_1",
+   "car": "cars_first_gen",
+   "kind": "shield",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1750,
+   "interaction_style": "hold",
+   "energy_use_per_s": 1.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "type": "self"
+   },
+   "shield_blocked_damage_percent": 1,
+   "shield_reflected_damage_percent": 0,
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_starter_tractor_1",
+   "car": "cars_first_gen",
+   "kind": "tractor",
+   "starter": true,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  },
+  {
+   "id": "first_gen_tractor_1",
+   "car": "cars_first_gen",
+   "kind": "tractor",
+   "starter": false,
+   "bay": "support",
+   "level": 1,
+   "cost": 1000,
+   "interaction_style": "hold",
+   "energy_use_per_s": 2.5,
+   "cooldown_data": {
+    "cooldown_rate_pct": 0.2,
+    "heatup_rate_pct": 0.25,
+    "overheat_rate_pct": 0.15
+   },
+   "targeter": {
+    "max_distance": 3,
+    "reevaluation": true,
+    "reevaluation_min_distance": 0.2,
+    "single_target": true,
+    "type": "forward_track_distance"
+   },
+   "tractor_beam_ratio": 0.42,
+   "label": "extracted"
+  }
+ ]
+}

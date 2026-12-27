@@ -1,0 +1,18 @@
+{
+ "notes": ["Who speaks with which Kokoro voice. Two names joined by a comma are mixed into one voice. speed: 1 is normal. pitch: 1 is as made.",
+           "Chosen from Kokoro's own descriptions and to keep the nine apart. Change a voice here and run tools/voice/record.py again: only that character is recorded anew."],
+ "cast": {
+  "rival_1": {"voice": "am_fenrir", "speed": 1.08, "why": "quick and friendly, a courier in a hurry"},
+  "rival_2": {"voice": "bm_george", "speed": 1.0, "why": "a British teacher in his fifties"},
+  "rival_3": {"voice": "af_bella", "speed": 1.05, "why": "loud and sure of herself"},
+  "rival_4": {"voice": "bm_fable", "speed": 1.0, "why": "a showman who tells a story"},
+  "rival_5": {"voice": "af_aoede", "second": "am_puck", "speed": 1.14, "why": "Kit, then Kaj: they take turns, and never wait"},
+  "rival_6": {"voice": "bf_emma", "speed": 0.88, "pitch": 0.95, "why": "slow and warm, 74 years old"},
+  "rival_7": {"voice": "af_river,am_echo", "speed": 0.9, "why": "a mix of a woman's and a man's voice, calm and short"},
+  "rival_8": {"voice": "am_michael", "speed": 1.06, "why": "out of breath with excitement"},
+  "rival_9": {"voice": "bf_isabella", "speed": 0.92, "why": "polite, patient, in no hurry at all"},
+  "hero": {"voice": "am_michael,af_heart", "speed": 0.86, "speaker": true, "why": "Tally, twice, on the very last page: a mixed voice through a small old speaker"}
+ },
+ "second_speaks_first": ["\"I'm going.\" \"And I'm driving you.\" \"You don't know the way.\" \"Left.\""],
+ "say": {"Kaj": "[Kaj](/kˈI/)"}
+}

@@ -1,0 +1,209 @@
+{
+ "notes": [
+  "Written for this game. Nothing is taken or adapted from the old one, and nothing here changes a rule, a goal, a loadout, a price or how a rival drives.",
+  "cap: what the hero thinks. says: what the person in the picture says. The hero never says anything out loud until the last panel of the ending.",
+  "at: whose light the panel is in (a rival, hall, home or victory). who: hero, a rival, car or nobody. cut: face or body. prop: what is drawn when nobody is there.",
+  "Chapters open with the stars that open their first match. A match's scene opens with its first win. A wall opens with its mark."
+ ],
+ "chapters": [
+  {"id": "chapter_1", "chapter": 1, "title": "Unbuckled", "panels": [
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "Fifteen walls. I remember every one of them. Nobody ever asked how the drive was."},
+   {"at": "hall", "who": "nobody", "prop": "wall", "cap": "Then the tests stopped. Somebody strapped me in for number sixteen, tied a scarf round my neck, and never came back."},
+   {"at": "hall", "who": "hero", "cut": "body", "cap": "So I waited. I'm good at sitting still. It's most of the job."},
+   {"at": "home", "who": "car", "cap": "Last night I heard engines. Small ones. Going round and round, and never once hitting anything."},
+   {"at": "home", "who": "hero", "cut": "body", "cap": "Nobody had told me a road could do that. I tore the belt."},
+   {"at": "rival_9", "who": "rival_9", "cut": "body", "says": "A new driver. How nice. Nine rivals, three rounds each. Beat them all and the keys are yours.", "cap": "She looked at the scarf for a long time."}
+  ]},
+  {"id": "chapter_2", "chapter": 2, "title": "House rules", "panels": [
+   {"at": "rival_9", "who": "rival_9", "cut": "face", "says": "You don't say much, do you? The last quiet one stayed for two laps."},
+   {"at": "home", "who": "hero", "cut": "face", "cap": "I've never said a word out loud. I'm not sure it's allowed."},
+   {"at": "hall", "who": "nobody", "prop": "door", "cap": "The others talk all the time. They talk about winning. Nobody talks about the door at the end of the hall."}
+  ]},
+  {"id": "chapter_3", "chapter": 3, "title": "The back hall", "panels": [
+   {"at": "hall", "who": "nobody", "prop": "seats", "cap": "There are eleven more seats back there. Eleven drivers, all still sitting in them."},
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "I knew them by their paint. Nobody ever introduced us."},
+   {"at": "rival_9", "who": "rival_9", "cut": "body", "says": "That hall is private.", "cap": "The door locked behind me when I left. There is one key. She wears it."}
+  ]},
+  {"id": "chapter_4", "chapter": 4, "title": "Five, five, five", "panels": [
+   {"at": "hall", "who": "nobody", "prop": "knock", "cap": "At night something knocks behind the door. Five, then five, then five."},
+   {"at": "hall", "who": "hero", "cut": "body", "cap": "I know that count. It's scratched on my chest."},
+   {"at": "rival_9", "who": "rival_9", "cut": "face", "cap": "Vesper Crane sits outside that door every night, with the lights on. She doesn't knock back. She doesn't leave, either."}
+  ]},
+  {"id": "chapter_5", "chapter": 5, "title": "Cancelled", "panels": [
+   {"at": "hall", "who": "nobody", "prop": "file", "cap": "The old lab kept a file on me. Fifteen sheets, fifteen stamps. On the sixteenth there is one word."},
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "CANCELLED. No reason given. Signed: V. Crane."},
+   {"at": "rival_9", "who": "rival_9", "cut": "body", "cap": "She switched the wall off. Then she switched a light on, and has left it on ever since."}
+  ]},
+  {"id": "chapter_6", "chapter": 6, "title": "One lock", "panels": [
+   {"at": "rival_9", "who": "rival_9", "cut": "face", "says": "Most drivers have gone home by now. You really do keep getting up."},
+   {"at": "victory", "who": "hero", "cut": "body", "cap": "They used to stand on the other side of the pits. Now somebody always saves me a crate to sit on."},
+   {"at": "hall", "who": "nobody", "prop": "door", "cap": "One lock left. Eleven seats behind it."}
+  ]}
+ ],
+ "scenes": [
+  {"match": 1, "title": "The parcel", "panels": [
+   {"who": "rival_1", "cut": "body", "says": "Ten laps and not one word out of you. Everybody talks to the courier!"},
+   {"who": "rival_1", "cut": "face", "says": "Three years I've carried this one.", "cap": "The label says: FOR TEST 16, BACK HALL. He has never found anyone to sign for it."},
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "I was strapped in for number sixteen. I nearly told him. I don't know how telling works."}
+  ]},
+  {"match": 2, "title": "Figure nine", "panels": [
+   {"who": "rival_2", "cut": "body", "says": "Remarkable grip! Remarkable posture! Wherever did you train?"},
+   {"who": "nobody", "prop": "book", "cap": "He teaches crash physics out of an old book. There's a picture of a wall in it, and somebody sitting in the car. It's me."},
+   {"who": "rival_2", "cut": "face", "says": "Figure nine. Such a useful fellow.", "cap": "He didn't look up. I've never been called useful to my face before."}
+  ]},
+  {"match": 3, "title": "A name", "panels": [
+   {"who": "rival_3", "cut": "body", "says": "You hit like a door. I like doors. What do I call you?"},
+   {"who": "hero", "cut": "body", "cap": "I pointed at the marks on my chest. Three bundles of five."},
+   {"who": "rival_3", "cut": "face", "says": "Tally. Right. You're on my list, Tally.", "cap": "And that is how I got a name."}
+  ]},
+  {"match": 4, "title": "Look over there", "panels": [
+   {"who": "rival_4", "cut": "body", "says": "Observe the door to the back hall. And now observe me, somewhere else entirely!"},
+   {"who": "hero", "cut": "face", "cap": "He talked for four minutes. When he had finished, I couldn't remember what I'd been looking at."},
+   {"who": "rival_4", "cut": "face", "says": "And that, my friend, is worth every penny she pays me."}
+  ]},
+  {"match": 5, "title": "Left shoulder", "panels": [
+   {"who": "rival_5", "cut": "body", "says": "\"Is it a robot?\" \"It's a driver.\" \"Can't it be both?\""},
+   {"at": "hall", "who": "nobody", "prop": "wall", "cap": "Their father built the sled that pulled me into the wall. The two of them learned to walk in that workshop."},
+   {"who": "rival_5", "cut": "face", "says": "\"Your left shoulder's out.\" \"MY left?\" \"THEIR left!\"", "cap": "It was mended before I had worked out whose."}
+  ]},
+  {"match": 6, "title": "Dropped stitch", "panels": [
+   {"who": "rival_6", "cut": "body", "says": "Come closer, dear. Where did you get that scarf?"},
+   {"who": "hero", "cut": "face", "cap": "I shrugged. It's one of the four things my shoulders can do."},
+   {"who": "rival_6", "cut": "face", "says": "Third row, dropped stitch. I only ever dropped the one. Well, well, well."}
+  ]},
+  {"match": 7, "title": "One question", "panels": [
+   {"who": "rival_7", "cut": "body", "says": "You do not talk. Good."},
+   {"who": "nobody", "prop": "bench", "cap": "We sat beside the track for an hour. It was the best conversation I've ever had."},
+   {"who": "rival_7", "cut": "face", "says": "One question. When you win, do you enjoy it?", "cap": "Rook didn't need the answer today. Rook is patient."}
+  ]},
+  {"match": 8, "title": "The channel", "panels": [
+   {"who": "rival_8", "cut": "body", "says": "Did you feel that? Fourth lap, the air went flat. No? Just me, then."},
+   {"who": "nobody", "prop": "radio", "cap": "The radio on his shoulder is never off. It has been hissing for two years."},
+   {"who": "rival_8", "cut": "face", "says": "It isn't broken. It's a channel. It's Wren's channel."}
+  ]},
+  {"match": 9, "title": "Thirty-one steps", "panels": [
+   {"who": "rival_9", "cut": "body", "says": "You took the long bend on the outside. Nobody taught you that."},
+   {"at": "hall", "who": "nobody", "prop": "wall", "cap": "She walks like somebody who has counted the steps. It's thirty-one, from the desk to the wall."},
+   {"who": "rival_9", "cut": "face", "says": "Your scarf is coming undone. You should look after it."}
+  ]},
+  {"match": 10, "title": "Four minutes", "panels": [
+   {"who": "rival_1", "cut": "face", "says": "Want to know why I count out loud? If I'm counting, I'm not thinking."},
+   {"who": "nobody", "prop": "rain", "cap": "His first week, he was four minutes late. An old man had been waiting for him at the door, in the rain."},
+   {"who": "rival_1", "cut": "body", "says": "He didn't mind. He only wanted to talk. And I had eleven more stops, so I ran."}
+  ]},
+  {"match": 11, "title": "Test fifteen", "panels": [
+   {"who": "rival_2", "cut": "body", "says": "I looked up your numbers. Fifteen tests, fifteen perfect sets of data. Except the last."},
+   {"who": "rival_2", "cut": "face", "says": "In test fifteen you braced. Before the wall."},
+   {"who": "hero", "cut": "face", "cap": "He put his book down. Then he asked me, very quietly, whether it had hurt."}
+  ]},
+  {"match": 12, "title": "The list", "panels": [
+   {"who": "rival_3", "cut": "face", "says": "The list? It started as a team sheet. Fourteen names."},
+   {"who": "nobody", "prop": "whistle", "cap": "They sold the rink for parking. Everybody promised to keep in touch. She kept the whistle."},
+   {"who": "rival_3", "cut": "body", "says": "If somebody bumps me, at least I know they're still playing."}
+  ]},
+  {"match": 13, "title": "Ask me", "panels": [
+   {"who": "rival_4", "cut": "face", "says": "All right! She pays me to keep people away from that door. One look, and you'd ask."},
+   {"who": "hero", "cut": "body", "cap": "I didn't ask. He can't bear that."},
+   {"who": "rival_4", "cut": "body", "says": "They all remember the trick. Ask them who did it. Go on. Ask anybody."}
+  ]},
+  {"match": 14, "title": "One suit", "panels": [
+   {"who": "nobody", "prop": "case", "cap": "They packed up without arguing. It was the worst sound I've ever heard, and I've heard fifteen walls."},
+   {"who": "rival_5", "cut": "face", "says": "\"Kaj got into a school.\" \"Far away.\" \"I was going to say it.\" \"You weren't.\""},
+   {"who": "rival_5", "cut": "body", "says": "\"It's one suit.\" \"It's always been one suit.\""}
+  ]},
+  {"match": 15, "title": "The girl who counted", "panels": [
+   {"who": "rival_6", "cut": "face", "says": "I knitted that for a girl. Eighteen, first day at work, and frightened of the noise."},
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "She did the countdowns. She said sorry before every one. I never knew who she was saying it to."},
+   {"who": "rival_6", "cut": "body", "says": "She doesn't wear wool any more. It's all red coats and feathers now."}
+  ]},
+  {"match": 16, "title": "The hand", "panels": [
+   {"who": "rival_7", "cut": "face", "says": "I lost once. To a machine. It did not know that it had won."},
+   {"who": "rival_7", "cut": "body", "says": "There was no hand to shake. I still think about that."},
+   {"who": "hero", "cut": "body", "cap": "I held mine out. It squeaks. Rook shook it for quite a long time."}
+  ]},
+  {"match": 17, "title": "Enough", "panels": [
+   {"who": "rival_8", "cut": "face", "says": "Wren drove and I pointed. Then the big one came, and Wren said: enough. Just like that."},
+   {"who": "rival_8", "cut": "body", "says": "Left me the van, the maps, the lot. I kept the channel open. In case."},
+   {"at": "hall", "who": "nobody", "prop": "knock", "cap": "Then the radio knocked. Five, and five, and five. We both turned to look at the same door."}
+  ]},
+  {"match": 18, "title": "What a wall is", "panels": [
+   {"who": "rival_9", "cut": "face", "says": "Do you know what a wall is? It's where a road gives up."},
+   {"who": "rival_9", "cut": "body", "says": "So I took the wall down, and bent the road round until it met itself."},
+   {"at": "hall", "who": "nobody", "prop": "door", "cap": "She said it to the track, not to me. Then she went to sit by the door."}
+  ]},
+  {"match": 19, "title": "Sign here", "panels": [
+   {"who": "rival_1", "cut": "face", "says": "Hold on. Fifteen marks on your chest. You're it, aren't you? You're sixteen."},
+   {"who": "rival_1", "cut": "body", "says": "Sign here. No hurry.", "cap": "He took a whole minute to find a pen. I've never seen him take a minute."},
+   {"who": "hero", "cut": "face", "cap": "In the box: one new buckle, bright as a coin. And a note. 'For when you want to, not when you have to.' No name."}
+  ]},
+  {"match": 20, "title": "The driver", "panels": [
+   {"who": "rival_2", "cut": "face", "says": "Twenty years I taught that chapter. I told them what the car felt. I never once asked about you."},
+   {"who": "nobody", "prop": "chapter", "cap": "He has crossed out the title in his book. It used to say 'The Load'. Now it says 'The Driver'."},
+   {"who": "rival_2", "cut": "body", "says": "My class would like to meet you. Do bring the scarf. They've all drawn it."}
+  ]},
+  {"match": 21, "title": "A new page", "panels": [
+   {"who": "nobody", "prop": "list", "cap": "She showed me the list. Every name on it had a line through it. Then she turned the page."},
+   {"who": "rival_3", "cut": "face", "says": "New heading. It doesn't say 'grudges'. It says 'team'. You're first."},
+   {"who": "rival_3", "cut": "body", "says": "And nobody here calls you 'it'. If they do, they can discuss it with my knees."}
+  ]},
+  {"match": 22, "title": "The best trick", "panels": [
+   {"who": "rival_4", "cut": "face", "says": "My best trick has no cards in it. I picked that lock on my very first night. I've seen them."},
+   {"at": "hall", "who": "nobody", "prop": "seats", "cap": "Eleven of them in a row, he said. He bowed. It seemed polite. And in the dark, he swears, somebody clapped."},
+   {"who": "rival_4", "cut": "body", "says": "You'll want the key, though. A picked lock only opens for one."}
+  ]},
+  {"match": 23, "title": "Two suits", "panels": [
+   {"who": "rival_5", "cut": "body", "cap": "They have unpicked the suit. There are two suits now, with one arm too many and one leg too short."},
+   {"who": "rival_5", "cut": "face", "says": "\"I'm going.\" \"And I'm driving you.\" \"You don't know the way.\" \"Left.\""},
+   {"at": "hall", "who": "rival_5", "cut": "body", "says": "\"We put Dad's sled in reverse.\" \"It only pulls away from walls now.\"", "cap": "They let me hold the handle."}
+  ]},
+  {"match": 24, "title": "Eleven balls of wool", "panels": [
+   {"who": "rival_6", "cut": "face", "says": "Two scarves now, dear. One to keep. The old one, I think you should give back."},
+   {"who": "rival_6", "cut": "body", "says": "I gave up driving when I stopped being frightened. You need a bit of that. It means you're awake."},
+   {"who": "hero", "cut": "body", "cap": "She's knitting again. There are eleven balls of wool in her bag. She has counted the seats as well."}
+  ]},
+  {"match": 25, "title": "Not a contest", "panels": [
+   {"who": "rival_7", "cut": "body", "says": "Nine rivals. Three rounds. And no rule for losing. Nobody is ever sent home."},
+   {"who": "rival_7", "cut": "face", "says": "This was never a contest. It is a search."},
+   {"who": "hero", "cut": "face", "cap": "Then Rook asked again whether I'd enjoyed it. I nodded. I'm fairly sure that's what it was."}
+  ]},
+  {"match": 26, "title": "Four in the morning", "panels": [
+   {"who": "rival_8", "cut": "face", "says": "Somebody answered. Last night. Not the knocking. Wren!"},
+   {"who": "nobody", "prop": "loaf", "cap": "Wren has a bakery now. Wren gets up at four, and says you should see the sky at four."},
+   {"who": "rival_8", "cut": "body", "says": "I used the brake today. Did you know these things have a brake?"}
+  ]},
+  {"match": 27, "title": "Allowed", "panels": [
+   {"who": "rival_9", "cut": "body", "says": "Fifteen times I counted you down. Fifteen times I said sorry to a seat."},
+   {"who": "rival_9", "cut": "face", "says": "The last time, you turned your head. They laughed at me. So I cancelled sixteen and sent them all home."},
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "I remember. I wanted to see who it was that kept saying sorry."},
+   {"at": "hall", "who": "rival_9", "cut": "body", "says": "I opened every belt but yours. Yours had jammed. And they only sat there, waiting to see if it was allowed."},
+   {"at": "home", "who": "car", "cap": "So she built a road that goes round, left a light on, and waited for one of us to get up."},
+   {"who": "rival_9", "cut": "face", "cap": "I gave her the old scarf back. She gave me the keys. It seemed fair."},
+   {"at": "hall", "who": "nobody", "prop": "seats", "cap": "Eleven faces. Eleven open belts. Nobody moved."},
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "I have never said a word out loud. I wasn't sure how you start."},
+   {"at": "victory", "who": "hero", "cut": "body", "says": "It's allowed."}
+  ]}
+ ],
+ "epilogue": {"id": "epilogue", "title": "Twelve on the grid", "panels": [
+  {"at": "hall", "who": "nobody", "prop": "empty", "cap": "The back hall is empty. Somebody has finally switched the light off."},
+  {"at": "rival_9", "who": "rival_9", "cut": "body", "says": "Twelve on the grid. Somebody will have to count them down.", "cap": "She did it herself. She didn't say sorry this time."},
+  {"at": "victory", "who": "hero", "cut": "body", "says": "Fifteen walls, and then one road that goes round. Go on. Ask me how the drive was."}
+ ]},
+ "walls": [
+  {"id": "finish", "name": "First one's free", "how": "Finish a match.", "page": "A beige family car. I thought the wall was the finish line. In a way, it was."},
+  {"id": "long_haul", "name": "The long road", "how": "Finish a race of 25 laps or more.", "page": "A long run-up, nearly a minute. I looked out of the side window and there was a field. I'd like to see it slower."},
+  {"id": "close_call", "name": "Paint on paint", "how": "Win a race with a rival less than half a metre behind you.", "page": "Two cars, nose to nose. The other driver had a blue stripe. We nodded at each other, both at exactly the same moment."},
+  {"id": "clean_shell", "name": "Not a scratch", "how": "Win a match with weapons and never get knocked out.", "page": "The first one with an air bag. It was like being hugged by a very angry pillow."},
+  {"id": "front_runner", "name": "Clear road", "how": "Win a race of ten laps or more and lead every lap.", "page": "Nobody in front, nobody behind. That mark goes across the other four. Five makes a gate. It's how I learned to count."},
+  {"id": "straight_back", "name": "Return ticket", "how": "Knock out the rival who knocked you out, within five seconds.", "page": "The sled stuck, so they rolled me back and did it again. Officially that's one wall. I have views on that."},
+  {"id": "from_behind", "name": "Rolling on", "how": "Win a race that you were losing at half distance.", "page": "The engine died half way there. I rolled, and rolled, and rolled, and arrived anyway."},
+  {"id": "double", "name": "Two for one", "how": "Two knockouts within five seconds.", "page": "Hit the wall, spun round, hit the camera. The camera came off worse."},
+  {"id": "metronome", "name": "Like clockwork", "how": "Five laps in a row within three tenths of a second of each other.", "page": "The countdown never changed. Three, two, one, and then a small voice: 'Sorry.' You could have set a watch by it."},
+  {"id": "two_cars", "name": "New seat", "how": "Win with two different cars.", "page": "They changed the car but kept the old mirror. Somebody had drawn a smile on the glass. I drove with it the whole way."},
+  {"id": "lane_dancer", "name": "Loose wheel", "how": "Win with 20 lane changes.", "page": "One wheel came loose, and we went everywhere except straight on. I didn't know you could do that. I never forgot it."},
+  {"id": "cold_barrels", "name": "Quiet one", "how": "Win a Battle Race without firing a weapon.", "page": "They'd forgotten to plug the microphones in. You'd be amazed how polite a crash is without them."},
+  {"id": "live_wire", "name": "Shock therapy", "how": "Catch rivals with the Shock Strip five times in one match.", "page": "The strip in the floor was there to stop the sled. It caught the wrong car. I've had a soft spot for it ever since."},
+  {"id": "last_volt", "name": "Running on fumes", "how": "Knock out a rival with less than a quarter of your energy left.", "page": "They were saving money by then. Half the lamps, a quarter of the crew. The girl in the scarf held the torch herself."},
+  {"id": "hot_streak", "name": "Eyes left", "how": "Win three matches in a row.", "page": "I turned my head. I wanted to see who kept saying sorry. She dropped her clipboard."}
+ ],
+ "sixteen": {"name": "Number sixteen", "how": "Earn all fifteen marks.", "page": "There wasn't one. She undid her scarf, tied it round my neck and said, 'That's enough now.' I didn't scratch a mark for it. I left the space."}
+}

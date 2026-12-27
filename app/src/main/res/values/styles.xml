@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The name on the phone. The hidden application id stays com.trackrivals, so updates keep the saved game. -->
+    <string name="app_name">Crashborn</string>
+    <color name="asphalt">#15171C</color>
+    <color name="ink">#0C0A0D</color>
+    <style name="Theme.TrackRivals" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/asphalt</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+</resources>

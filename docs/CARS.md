@@ -1,0 +1,27 @@
+# Your cars in the game
+
+**Goal:** the car on the screen looks like the car on your track, and a car you buy later shows up with its own picture by itself.
+
+## How it works
+
+1. Switch the car on and tap **Find cars** in the Garage. If a car you used before does not show up, the Garage names it and shows how to restart it.
+2. The phone reads the car's model number over Bluetooth and shows that model's picture, colour, weapons and gadgets.
+3. Tap the name to change it. The name stays with that one car. Its level, weapons, gadgets and upgrades belong to the model, so practice cars and real ones share them.
+
+There is nothing to photograph, and the game has no camera permission.
+
+## Which cars it knows
+
+All 19 models in `data/cars.json`. On 26 December 2026 every one of them was still for sale second-hand, and no other compatible model was found. Each has three pictures in `app/src/main/assets/cars/`:
+
+- `_side`: Home and Garage
+- `_front`: line-up and results
+- `_top`: the car that moves on the track map
+
+The pictures are new artwork, rendered to match each real car's shape and colours. None is copied from the old app, and none carries a logo. How they are made: `tools/art/README.md`.
+
+## Limits
+
+- A car's model number does not say which paint job it has. If two paint jobs share a number, the game shows the common one.
+- A model number the game does not know still races. It gets a plain car picture and the first-generation weapons, and the number is written to the log.
+- The three big trucks can race, but by the normal cars' rules. Their own rules (more energy, no refill, a rage meter) are not built, and the campaign does not need them.

@@ -1,0 +1,27 @@
+Crashborn
+Private, unpublished game for the owner's own toy cars.
+
+This app is built on Electric Racer (https://github.com/simpsojo1/electric-racer),
+Copyright 2026 simpsojo1, licensed under the Apache License, Version 2.0 (see LICENSE).
+Files under app/src/main/java/com/trackrivals/link and .../game started from Electric Racer
+and have been changed: new package names, message handling, track learning, rules, rivals,
+weapons, simulated cars and screens.
+
+The characters' voices were made with Kokoro (https://github.com/hexgrad/kokoro), a speech model
+by hexgrad, licensed under the Apache License, Version 2.0. Only the finished recordings are part
+of this app, not the model.
+
+Electric Racer's own notice follows.
+
+Electric Racer
+Copyright 2026 simpsojo1
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Bluetooth LE wire format used to talk to the cars follows Anki's open-source
+drive-sdk (https://github.com/anki/drive-sdk), Copyright 2014 Anki, Inc.,
+licensed under the Apache License, Version 2.0.
+
+Anki, Anki Drive, Anki Overdrive and the car names are trademarks of their
+respective owners. This project is not affiliated with or endorsed by them; the
+names are used only to say which cars the app works with.

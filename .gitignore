@@ -1,0 +1,17 @@
+reference/
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.xapk
+*.obb
+.idea/
+hs_err_pid*.log
+replay_pid*.log
+
+# Voice maker (Kokoro): its own Python, packages and voice model, never part of the app
+.voice/
+
+# Finished packages, music samples and preview pictures: made from the sources
+dist/

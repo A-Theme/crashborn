@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>car art</title><script type="module">
+import { cars } from './cars.js';
+const Q = new URLSearchParams(location.search), ss = +Q.get('ss') || 2, ids = Q.get('cars').split(','), views = Q.get('views').split(',');
+const SIZE = { side: [900, 450], front: [900, 640], top: [300, 600] };
+const say = (t) => fetch('/log', { method: 'POST', body: t });
+function table(car) {                       // smooth curves through the given points (monotone cubic, or straight lines with 'lin')
+  const rows = car.curves, N = 512, d = new Float32Array(N * rows.length);
+  rows.forEach((r, i) => { const lin = r[0] === 'lin', pt = lin ? r.slice(1) : [...r],  z = i % 10 > 7; if (i % 10 === 6 && !car.big) pt.push([pt[pt.length - 1][0] + .3, .3]); const x0 = z ? 0 : car.x[0], x1 = z ? 3 : car.x[1], n = pt.length;
+    const h = [], s = [], m = []; for (let j = 0; j < n - 1; j++) { h[j] = pt[j + 1][0] - pt[j][0]; s[j] = (pt[j + 1][1] - pt[j][1]) / h[j]; }
+    for (let j = 0; j < n; j++) m[j] = j === 0 ? s[0] || 0 : j === n - 1 ? s[n - 2] : s[j - 1] * s[j] <= 0 ? 0 : 2 * s[j - 1] * s[j] / (s[j - 1] + s[j]);
+    for (let k = 0; k < N; k++) { const x = x0 + (x1 - x0) * k / (N - 1); let v; if (x <= pt[0][0]) v = pt[0][1]; else if (x >= pt[n - 1][0]) v = pt[n - 1][1];
+      else { let j = 0; while (x > pt[j + 1][0]) j++; const t = (x - pt[j][0]) / h[j]; v = lin ? pt[j][1] + (pt[j + 1][1] - pt[j][1]) * t : (2*t**3 - 3*t*t + 1) * pt[j][1] + (t**3 - 2*t*t + t) * h[j] * m[j] + (3*t*t - 2*t**3) * pt[j + 1][1] + (t**3 - t*t) * h[j] * m[j + 1]; }
+      d[i * N + k] = v; } });
+  return [d, rows.length]; }
+const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), nz = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); }, cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+function cam(car, view) {
+  const big = car.big, cx = car.cx || 0;
+  if (view === 'side') { const hw = big ? 11.1 : 4.75; return { ro: [cx, (big ? 2.2 : 2.02), 30], f: [0, 0, -1], u: [0, 1, 0], c: [hw, hw / 2, 0, 1] }; }
+  if (view === 'top') { const hh = big ? 11.1 : 5; return { ro: [cx, 30, 0], f: [0, -1, 0], u: [1, 0, 0], c: [hh / 2, hh, 0, 0] }; }
+  const D = big ? 38 : 18.5, az = (big ? 44 : 36) * Math.PI / 180, el = (big ? 12 : 11.5) * Math.PI / 180, tg = big ? [cx + 1.4, 1.75, 0] : [.35 + (car.shift || 0), 1.24, 0], hw = (big ? 9.3 : 4.6) * (car.zoom || 1);
+  const ro = [tg[0] + D * Math.cos(el) * Math.cos(az), tg[1] + D * Math.sin(el), tg[2] + D * Math.cos(el) * Math.sin(az)];
+  return { ro, f: nz(sub(tg, ro)), u: [0, 1, 0], c: [hw, hw * 640 / 900, D, 1] }; }
+try {
+  const core = await (await fetch('core.glsl')).text(), cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  if (!gl) throw new Error('no WebGL2');
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info'); await say('gpu ' + gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  for (const id of ids) {
+    const car = cars[id]; if (!car) { await say('missing ' + id); continue; }
+    try {
+      const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));
+      gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float; precision highp int;\n' + core.replace('#CAR#', car.glsl))); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
+      const [d, rows] = table(car), tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 512, rows, 0, gl.RED, gl.FLOAT, d); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      const u = (n) => gl.getUniformLocation(pr, n); gl.uniform2f(u('uX'), ...car.x);
+      for (const v of views) {
+        const [W, H] = SIZE[v].map((n) => n * ss); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); const k = cam(car, v), r = nz(cross(k.f, k.u)), up = cross(r, k.f);
+        gl.uniform3f(u('uRo'), ...k.ro); gl.uniform3f(u('uR'), ...r); gl.uniform3f(u('uU'), ...up); gl.uniform3f(u('uF'), ...k.f); gl.uniform4f(u('uCam'), ...k.c); gl.uniform2f(u('uSize'), W, H); gl.uniform1f(u('uMask'), Q.has('mask') ? 1 : 0); gl.uniform4fv(u('uSh'), car.shade || [0, 4.2, 2.05, .62, 0, 4.2, 2.05, .62]);
+        gl.enable(gl.SCISSOR_TEST); const T = 256; for (let y = 0; y < H; y += T) for (let x = 0; x < W; x += T) { gl.scissor(x, y, T, T); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); if (x % 1024 === 0) gl.finish(); } gl.disable(gl.SCISSOR_TEST);
+        const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); await fetch(`/img?id=${id}&view=${v}&w=${W}&h=${H}`, { method: 'POST', body: px }); }
+      gl.deleteProgram(pr); gl.deleteTexture(tx);
+    } catch (e) { await say('ERROR ' + id + ' ' + e.message.slice(0, 1500)); } }
+} catch (e) { await say('ERROR ' + e.message); }
+await fetch('/done', { method: 'POST' });
+</script>

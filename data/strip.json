@@ -1,0 +1,33 @@
+{
+ "source": "gameData/zonefx.json, gameData/items.json",
+ "labels": {
+  "extracted": "Read directly from the old app's data files.",
+  "estimated": "Not stated in the data; my reading of how the values fit together.",
+  "needs-observation": "Not found; must be seen in the original app running on the tablet."
+ },
+ "strip": {
+  "trigger": "A car drives over it",
+  "effect": "Every opponent near the car that crossed is knocked out at once",
+  "changes_speed_of_crossing_car": false,
+  "knockout_damage": 9999,
+  "reach": {
+   "length_m": 0.56,
+   "half_width_m": 0.2,
+   "centred_on_car": true
+  },
+  "cooldown_s": 1,
+  "protected_after_hit_s": 3,
+  "hit_lights_s": 1.5,
+  "label": "extracted",
+  "who_is_protected": "The car that was hit",
+  "who_is_protected_label": "estimated",
+  "protection_starts": "When the hit car drives again",
+  "protection_starts_label": "estimated",
+  "knocked_out_car_sets_it_off": false,
+  "knocked_out_car_label": "estimated",
+  "counts_as_knockout_in_battle": true,
+  "counts_label": "estimated",
+  "original_unlock": "Win a set campaign match first",
+  "unlock": "None: on from the first race (your requirement)"
+ }
+}
