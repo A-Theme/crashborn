@@ -49,6 +49,29 @@ class Rig(val track: Track, faults: SimFaults = SimFaults(), seed: Int = 1, mode
         override fun cue(what: Cue, car: String, by: String?, item: com.trackrivals.game.Item?) { cues.add(Triple(what, car, item)); feats.cue(what, car, by, now) }
     }
     val engine = Engine(bus, SPEC, Random(seed))
+    /** Real cars cannot drive through each other. With this on, simulated ones cannot either. */
+    var solid = false
+    /** Looks on after every step, for tests that want to see more than the end. */
+    var watch: (Long) -> Unit = {}
+    /** How fast two cars closed in when they really touched, in metres a second, and whether they came towards each other. */
+    val knocks = ArrayList<Pair<Double, Boolean>>()
+    private val touching = HashSet<Pair<Int, Int>>()
+    private fun placeOf(c: SimCar) = track.distance(c.piece, 0.0).let { d -> if (c.dir > 0) d + c.along else d + track.pieceLength(c.piece) - c.along }
+    /** How far b really is ahead of a on the road, the way of the scan, between minus and plus half a lap. */
+    fun roadGap(a: SimCar, b: SimCar) = track.ahead(placeOf(a), placeOf(b)).let { if (it > track.length / 2) it - track.length else it }
+    private fun keepApart() {
+        for (i in sims.indices) for (k in 0 until i) {
+            val a = sims[i]; val b = sims[k]
+            val g = roadGap(a, b)
+            if (kotlin.math.abs(g) > 0.086 || kotlin.math.abs(a.offsetMm * a.dir - b.offsetMm * b.dir) > 40) { touching.remove(i to k); continue }
+            val back = if (g >= 0) a else b; val front = if (back === a) b else a
+            val v = back.speedMm * back.dir - front.speedMm * front.dir                 // closing, if positive
+            if (touching.add(i to k) && v > 0) knocks.add(v / 1000 to (a.dir != b.dir))
+            val over = 0.086 - kotlin.math.abs(g)
+            if (a.dir == b.dir) (if (a.dir > 0) back else front).blocked(over, (if (a.dir > 0) front else back).speedMm)
+            else if (back.dir > 0) { back.blocked(over / 2, 0.0); front.blocked(over / 2, 0.0) }
+        }
+    }
     val view: GameView get() = engine.view(now)
 
     init {
@@ -75,6 +98,8 @@ class Rig(val track: Track, faults: SimFaults = SimFaults(), seed: Int = 1, mode
         while (now < end) {
             now += STEP
             sims.forEach { it.step(STEP) }
+            if (solid) keepApart()
+            watch(now)
             engine.tick(now)
             if (now % 50 < STEP) feats.look(engine.view(now), now)
             each(now)
@@ -125,6 +150,34 @@ class Rig(val track: Track, faults: SimFaults = SimFaults(), seed: Int = 1, mode
                     if (it.inReach) engine.press(i, t) else if (it.held) engine.release(i, t)
                 }
             }
+        }
+        return view
+    }
+
+    /**
+     * A derby. The player steers into the lane of whoever is next in front, rams when the button lights up, and turns round when somebody has been right behind for
+     * a while. @param keen false: only holds the speed and does nothing else
+     */
+    fun derby(s: Setup, limitMs: Long = 600_000, throttle: Double = 1.0, keen: Boolean = true, spread: Boolean = true): GameView {
+        sims.forEachIndexed { i, c -> c.putDown(0, if (spread) Engine.LANES[i % Engine.LANES.size] else null) }
+        feats.start(sims[0].id); engine.start(s, now); run(3_200)
+        var tailed = 0L
+        run(limitMs, { engine.currentPhase == Phase.FINISHED }) { t ->
+            engine.setThrottle(throttle)
+            if (!keen || t % 250 != 0L) return@run
+            val me = view.cars.first { it.role == Role.HUMAN }
+            if (me.lost) engine.putBack(me.id, t)
+            val on = view.cars.filter { it.role == Role.RIVAL && !it.lost && !it.linkDown }
+            fun ahead(id: String) = roadGap(sims[0], sims.first { it.id == id }) * sims[0].dir
+            fun lane(id: String) = sims.first { it.id == id }.let { o -> o.offsetMm * o.dir * sims[0].dir } - sims[0].offsetMm
+            val block = on.firstOrNull { it.wreckedMs != null && ahead(it.id) in 0.0..0.9 && kotlin.math.abs(lane(it.id)) < 30 }
+            if (block != null) { engine.changeLane(if (me.lane == 0) 1 else -1, t); return@run }
+            val alive = on.filter { it.wreckedMs == null }
+            val next = alive.filter { ahead(it.id) > 0 }.minByOrNull { ahead(it.id) }
+            if (next != null && ahead(next.id) < 1.8) lane(next.id).let { if (kotlin.math.abs(it) > 25) engine.changeLane(if (it > 0) 1 else -1, t) }
+            me.items.forEachIndexed { i, it -> if (it.item.id == com.trackrivals.game.DerbyRule.RAM && it.inReach && it.ready) { engine.press(i, t); engine.release(i, t) } }
+            if (alive.any { ahead(it.id) in -0.9..-0.2 } && next == null) { if (tailed == 0L) tailed = t } else tailed = 0
+            if (tailed != 0L && t - tailed > 2_500) { tailed = 0; me.items.indexOfFirst { it.item.id == com.trackrivals.game.DerbyRule.TURN }.let { engine.press(it, t) } }
         }
         return view
     }

@@ -19,6 +19,8 @@ class SimFaults(
     val confusedByStrip: Boolean = false,
     /** The strip answers with a different one of its three codes each time. */
     val stripCodeVaries: Boolean = false,
+    /** The car does not know the message for turning round and drives on. */
+    val neverTurns: Boolean = false,
 )
 
 /**
@@ -55,6 +57,9 @@ class SimCar(
     /** Picks the car up and puts it down at the start of a piece, driving the usual way. @param side millimetres from the middle, or null to leave that as it is */
     fun putDown(on: Int, side: Float? = null) { piece = on; along = 0.05; codeRead = false; dir = 1; if (side != null) { offsetMm = side; wantOffset = side } }
 
+    /** Something solid is in the way: the car is pushed back this far on its piece, and rolls no faster than [mm]. For tests. */
+    internal fun blocked(back: Double, mm: Double) { along = max(0.0, along - back); speedMm = min(speedMm, mm) }
+
     /** Drops the connection. It comes back by itself after [ms] if the game still wants the car. */
     fun dropOut(ms: Long) = down(ms)
     private fun down(ms: Long) { downMs = ms; wantMm = 0; if (state == LinkState.READY) { state = LinkState.OFF; events.onLink(this, false) } }
@@ -67,7 +72,7 @@ class SimCar(
         when (bytes[1].toInt() and 0xff) {
             Msg.SET_SPEED -> { wantMm = b.short.toInt(); accel = max(b.short.toInt(), 100) }
             Msg.CHANGE_LANE -> { sideMm = max(b.short.toInt(), 50); b.short; wantOffset = b.float }
-            Msg.TURN -> { along = lengthOf(track.pieces[piece]) - along; dir = -dir; offsetMm = -offsetMm; wantOffset = -wantOffset; speedMm *= 0.3; codeRead = along >= lengthOf(track.pieces[piece]) * 0.4 }
+            Msg.TURN -> if (!faults.neverTurns) { along = lengthOf(track.pieces[piece]) - along; dir = -dir; offsetMm = -offsetMm; wantOffset = -wantOffset; speedMm *= 0.3; codeRead = along >= lengthOf(track.pieces[piece]) * 0.4 }
             Msg.PING_REQ -> say(Msg.PING_RESP) {}
             Msg.BATTERY_REQ -> say(Msg.BATTERY_RESP) { putShort(batteryMv.toInt().toShort()) }
         }

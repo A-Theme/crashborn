@@ -110,7 +110,7 @@ fun Home(v: GameView, cars: List<GarageCar>, p: Progress, s: Settings, last: Scr
             val m = Modifier.weight(1f)
             Door("Campaign", "${p.stars.size} of ${Hub.spec.goals.size} stars, ${p.coins} coins", m, main = true, start = last == Screen.CAMPAIGN) { go(Screen.CAMPAIGN) }
             Door("Story", storyLine(p), m, start = last == Screen.STORY) { go(Screen.STORY) }
-            Door("Quick race", "Race, Battle Race or Battle", m, start = last == Screen.QUICK) { go(Screen.QUICK) }
+            Door("Quick race", "Race, Battle or Demolition Derby", m, start = last == Screen.QUICK) { go(Screen.QUICK) }
             Door("Garage", garageLine(cars), m, start = last == Screen.GARAGE) { go(Screen.GARAGE) }
             Door("Track", trackLine(v), m, start = last == Screen.TRACK) { go(Screen.TRACK) }
         }
@@ -486,18 +486,20 @@ fun QuickPage(v: GameView, cars: List<GarageCar>, p: Progress, before: List<Stri
     var mode by rememberSaveable { mutableStateOf(Mode.RACE) }
     var laps by rememberSaveable { mutableIntStateOf(5) }
     var kos by rememberSaveable { mutableIntStateOf(3) }
+    var lasts by rememberSaveable { mutableIntStateOf(2) }
     var tier by rememberSaveable { mutableIntStateOf(1) }
     Page("Quick race", back, Script.of(picked.firstOrNull()), 0.50f) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Pick(Mode.entries.map { it to it.label }, mode) { mode = it }
-                Say(when (mode) { Mode.RACE -> "First to finish wins. No weapons."; Mode.BATTLE_RACE -> "First to finish wins. Weapons on."; Mode.BATTLE -> "Most knockouts wins. Weapons on." }, color = Ink.dim, modifier = Modifier.weight(1f))
+                Say(when (mode) { Mode.RACE -> "First to finish wins. No weapons."; Mode.BATTLE_RACE -> "First to finish wins. Weapons on."; Mode.BATTLE -> "Most knockouts wins. Weapons on."; Mode.DERBY -> "Ram the others until they break. Last one running wins." }, color = Ink.dim, modifier = Modifier.weight(1f))
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Say(if (mode.byLaps) "Laps" else "Knockouts", Type.head, Modifier.width(110.dp))
-                        if (mode.byLaps) Pick(listOf(3, 5, 10, 15, 25).map { it to "$it" }, laps) { laps = it } else Pick(listOf(3, 5, 10).map { it to "$it" }, kos) { kos = it }
+                        Say(if (mode == Mode.DERBY) "Match" else if (mode.byLaps) "Laps" else "Knockouts", Type.head, Modifier.width(110.dp))
+                        if (mode == Mode.DERBY) Pick(Hub.spec.derby.lasts.mapIndexed { i, (name, _) -> i + 1 to name }, lasts) { lasts = it }
+                        else if (mode.byLaps) Pick(listOf(3, 5, 10, 15, 25).map { it to "$it" }, laps) { laps = it } else Pick(listOf(3, 5, 10).map { it to "$it" }, kos) { kos = it }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Say("Driving", Type.head, Modifier.width(110.dp))
@@ -533,7 +535,7 @@ fun QuickPage(v: GameView, cars: List<GarageCar>, p: Progress, before: List<Stri
             }
             val stop = blocker(v, cars)
             if (stop != null) Key("${stop.first} first", Modifier.width(320.dp), main = true, start = true) { go(stop.second) }
-            else Key("Start", Modifier.width(320.dp), main = true, start = true) { play(mode, if (mode.byLaps) laps else kos, tier, picked) }
+            else Key("Start", Modifier.width(320.dp), main = true, start = true) { play(mode, if (mode == Mode.DERBY) lasts else if (mode.byLaps) laps else kos, tier, picked) }
         }
     }
 }

@@ -28,10 +28,11 @@ Your cars, your track, a full campaign, no internet and nothing to buy.</p>
 
 ## What's new
 
-The source code is at **0.6.6**. The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is still **0.6.3**, so everything in this table comes with the next one, unless you [build it yourself](#build-it).
+The source code is at **0.6.7**. The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is still **0.6.3**, so everything in this table comes with the next one, unless you [build it yourself](#build-it).
 
 | Version | What changed |
 |:--|:--|
+| **0.6.7** | **Demolition Derby.** The cars drive into each other on purpose, and the last one running wins. **Ram** for a burst of speed, or **Turn** round and meet them head-on. Tried with simulated cars only so far |
 | **0.6.6** | The hero has a new name: **Dent**. In the 0.6.3 download he is still called Tally. He now also thinks during a race and on the results page, 40 thoughts in all |
 | **0.6.5** | Swiping the game away stops the cars and lets go of them. Opening it again brings them back |
 | **0.6.4** | Car lights that follow the race, and up to three rivals at once in a quick race |
@@ -83,9 +84,16 @@ Each one races you at bronze, silver and gold. That makes 27 matches and 81 goal
     <td><b>Campaign.</b> Earn stars and coins, open the next rival.</td>
     <td><b>Sound.</b> Ten music styles, from lo-fi to metal, and a switch for everything.</td>
   </tr>
+  <tr>
+    <td colspan="2"><img src="docs/readme/shot-derby.webp" alt="A demolition derby with four cars"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Demolition Derby.</b> No laps, no weapons. Ram them, turn round, stay in one piece.</td>
+  </tr>
 </table>
 
-- **Three ways to win:** Race, Battle, and Battle Race, which is both at once.
+- **Four ways to win:** Race, Battle, Battle Race, which is both at once, and Demolition Derby.
+- **A derby that is kind to the cars.** The crash is big in the game and small on the table: the game slows a car down just before it touches another one, and the damage counts the speed it came with.
 - **Rivals that keep getting better.** Early ones drive like the old game's. Later ones take cleaner corners, think faster and stop waiting for you.
 - **Up to three rivals at once.** Pick who you want to meet in a quick race. Each drives a car of their own, talks back and remembers who won.
 - **Lights that follow the race.** Headlights, tail lights and the light on top react to braking, shots, hits, the last lap and the win.
@@ -136,7 +144,7 @@ Ironhorn and Nightjar lead a line of **19 car models**. Switch a car on and the 
 
 <p align="center"><img src="docs/readme/themes.webp" alt="Crash Lab, Neon Night, Dust Devil, Blueprint, Arcade and Toxic Shift" width="100%"></p>
 
-A theme changes the colours, the backdrop, the music and all 31 sound effects. Mix them any way you like.
+A theme changes the colours, the backdrop, the music and all 32 sound effects. Mix them any way you like.
 
 <p align="center"><img src="docs/readme/tape.svg" alt="" width="100%"></p>
 
@@ -188,7 +196,7 @@ This is a hobby project in testing, not a finished product. It began on 26 Decem
 | Part of the game | Now | Next |
 |:--|:--|:--|
 | Campaign | ✅ All 27 matches and 81 goals | Playing it from start to end on a real track |
-| Ways to race | ✅ Race, Battle, Battle Race | 🔧 **Demolition Derby:** ram each other, turn round, and the last car running wins |
+| Ways to race | ✅ Race, Battle, Battle Race, Demolition Derby | Tuning the derby with real cars |
 | Story | ✅ Six chapters, 27 scenes, an epilogue and a page about Ironhorn | 🔧 Tying more of the cars to the characters |
 | Voices | ✅ All nine rivals | A voice for Dent |
 | Portraits | 🔧 Dent, Juno, Odell and Mags | The other six rivals |
@@ -202,9 +210,9 @@ This is a hobby project in testing, not a finished product. It began on 26 Decem
 
 | | |
 |:--|:--|
-| ✅ By machine | 212 automatic tests, including the whole campaign with simulated cars, damaged messages and unknown track pieces |
+| ✅ By machine | 234 automatic tests, including the whole campaign and hundreds of derbies with simulated cars, damaged messages and unknown track pieces |
 | ✅ With real cars | Scanning a home track, races with three cars, a Pro Controller, and five cars connected at once |
-| ⬜ Not proven yet | How neatly real cars line up after a race, the car lights, swiping the game away with cars connected, how the tougher late rivals feel, a full race with four cars, controllers other than the Pro Controller, and any phone other than the S25 Ultra |
+| ⬜ Not proven yet | The whole Demolition Derby, above all whether real cars turn round on command, how neatly real cars line up after a race, the car lights, swiping the game away with cars connected, how the tougher late rivals feel, a full race with four cars, controllers other than the Pro Controller, and any phone other than the S25 Ultra |
 | ⬜ Known limits | One human player per phone. The three big trucks race by the normal cars' rules. |
 
 Something odd on your track? [Open an issue](https://github.com/A-Theme/crashborn/issues) and say which car, which track pieces and which phone.
@@ -235,7 +243,7 @@ People have kept these cars alive in very different ways. This is what each proj
 
 | Project | Runs on | Modes | Computer rivals | Campaign | Cost and licence |
 |:--|:--|:--|:--|:--|:--|
-| **Crashborn** | Android 12+ | Race, Battle, Battle Race | Nine characters, three levels each | 27 matches with a story | Nothing to buy, Apache-2.0 |
+| **Crashborn** | Android 12+ | Race, Battle, Battle Race, Demolition Derby | Nine characters, three levels each | 27 matches with a story | Nothing to buy, Apache-2.0 |
 | [Electric Racer](https://github.com/simpsojo1/electric-racer) (our base) | Android 12+ | Race, Battle, Battle Race, King of the Hill, Time Trial | Three levels | No | Free, Apache-2.0 |
 | [OverDrive 2.6](https://support.anki.bot/article/329-overdrive-2-6-frequently-asked-questions) (the official app) | iOS 18+, Android 11+ | Not stated there | Not stated there | Not stated there | [US$2.99](https://apps.apple.com/us/app/overdrive-2-6/id1512032170), closed |
 | [Anki-Partydrive](https://github.com/MasterAirscrachDev/Anki-Partydrive) | Windows, macOS, Linux (experimental) | Laps, Time Trial, Party, Hyperdrive | Yes | No, by choice | Donations welcome, no licence file |

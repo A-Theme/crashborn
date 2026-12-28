@@ -7,7 +7,9 @@ import kotlin.math.abs
 enum class Mode(val key: String, val label: String, val weapons: Boolean, val byLaps: Boolean, val blurb: String) {
     RACE("race", "Race", false, true, "First to finish the laps wins. No weapons."),
     BATTLE_RACE("battle_race", "Battle Race", true, true, "First to finish the laps wins. Weapons are on."),
-    BATTLE("battle", "Battle", true, false, "First to the set number of knockouts wins.");
+    BATTLE("battle", "Battle", true, false, "First to the set number of knockouts wins."),
+    /** Not from the old game, so the campaign never asks for it. Its numbers are in data/derby.json. */
+    DERBY("derby", "Derby", false, false, "Ram the others until their cars break. The last one running wins.");
 
     companion object { fun of(key: String) = entries.first { it.key == key } }
 }
@@ -194,7 +196,7 @@ class Spec(read: (String) -> String) {
     val suggestedNames: Map<String, String> = people.getJSONArray("cars").objects().associate { it.getString("id") to it.getString("suggested_name") }
 
     private val itemNames = people.getJSONObject("weapons")
-    fun itemName(i: Item): String = (itemNames.optJSONObject(i.car) ?: itemNames.getJSONObject("any_other_car")).optJSONArray(i.nameKey)?.optString(0)
+    fun itemName(i: Item): String = derby.nameOf(i) ?: (itemNames.optJSONObject(i.car) ?: itemNames.getJSONObject("any_other_car")).optJSONArray(i.nameKey)?.optString(0)
         ?: itemNames.getJSONObject("any_other_car").optJSONArray(i.nameKey)?.optString(0) ?: i.kind.replace('_', ' ').replaceFirstChar { it.uppercase() }
     fun itemBlurb(i: Item): String = (itemNames.optJSONObject(i.car) ?: itemNames.getJSONObject("any_other_car")).optJSONArray(i.nameKey)?.optString(1)
         ?: itemNames.getJSONObject("any_other_car").optJSONArray(i.nameKey)?.optString(1) ?: ""
@@ -246,12 +248,14 @@ class Spec(read: (String) -> String) {
         o.keys().asSequence().associateWith { k -> o.getJSONObject(k).getJSONArray("nodes").objects().map { it.getDouble("x") to it.getDouble("y") } }
     }
 
-    fun speed(mode: Mode, tier: Int): SpeedRule = rulesJson.getJSONObject("speeds").getJSONObject(mode.key).getJSONObject("tier_$tier").let {
+    val derby = DerbyRule(load("derby.json")) { curves.getValue(it) }
+
+    fun speed(mode: Mode, tier: Int): SpeedRule = if (mode == Mode.DERBY) derby.speeds.getValue(tier.coerceIn(1, 3)) else rulesJson.getJSONObject("speeds").getJSONObject(mode.key).getJSONObject("tier_$tier").let {
         SpeedRule(it.getDouble("top_speed_mps"), it.getDouble("accel_mps2"), curves.getValue(it.getString("curve")))
     }
 
     private class Step(val from: Double, val set: Map<String, Any>)
-    private val catchUp = Mode.entries.associateWith { m ->
+    private val catchUp = Mode.entries.filter { it != Mode.DERBY }.associateWith { m ->
         val c = rulesJson.getJSONObject("catch_up").getJSONObject(m.key)
         val d = c.getJSONObject("default")
         val steps = c.getJSONArray("by_race_progress").objects().map { s ->

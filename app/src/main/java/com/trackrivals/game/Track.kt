@@ -290,6 +290,7 @@ class CarTracker(private val track: Track) {
     private var candidates: Set<Int> = (0 until n).toSet()
     private var doubt: Int? = null
     private var blind = false
+    private var eitherWay = false
     var transitions = 0; private set
     var offMap = 0; private set
     var wrongWay = 0; private set
@@ -340,6 +341,9 @@ class CarTracker(private val track: Track) {
     /** The car was out of touch, so bars were missed. The next code read decides where it is. */
     fun lostTouch() { blind = true }
 
+    /** The car has just turned, and may have crossed a bar on the way round. The next code read is looked for on both sides. */
+    fun unsure() { blind = true; eitherWay = true; wrongWay = 0 }
+
     fun onPosition(piece: Int, reversed: Boolean) {
         val exact = (0 until n).filter { Pieces.same(track.pieces[it].id, piece) }
         // A piece the scan could not read may turn out to have any code of its kind, also one that another piece has.
@@ -356,13 +360,15 @@ class CarTracker(private val track: Track) {
         if (exact.isNotEmpty() && fits.none { it in unread }) { if (matches.none { track.pieces[it].reversed == (reversed != (dir < 0)) }) wrongWay++ else if (wrongWay > 0) wrongWay-- }
         if (fits.isNotEmpty() && !blind) { candidates = fits; doubt = null; return }
         val known = index
-        if (known == null) { candidates = (exact + unread).toSet(); blind = false; return }
-        val step = matches.minOf { ((it - known) * dir + n) % n }
+        if (known == null) { candidates = (exact + unread).toSet(); blind = false; eitherWay = false; return }
+        val steps = matches.map { ((it - known) * dir + n) % n }
+        val step = if (eitherWay) steps.minBy { minOf(it, n - it) } else steps.min()
         // One read that disagrees may be wrong. Two that disagree by the same amount mean bars were missed.
         if (!blind && step != doubt) { doubt = step; return }
         if (step <= n / 2) transitions += step * dir
         candidates = setOf((known + step * dir + n) % n)
         doubt = null
         blind = false
+        eitherWay = false
     }
 }

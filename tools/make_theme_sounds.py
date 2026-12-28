@@ -101,6 +101,7 @@ def effects(T):
         'won': (mix(n(hz(0), .3), at(.18, n(hz(4), .3)), at(.36, n(hz(7), .3)), *(at(.54, n(hz(h), 1.4)) for h in (0, 7, 12, 16))), .75),
         'lost': (mix(n(hz(3), .4), at(.28, n(hz(0), .4)), at(.56, n(hz(-5), .4)), at(.84, n(hz(-9), 1.2)), at(.84, n(hz(-21), 1.2))), .6),
         'coin': (mix(n(hz(31), .5), at(.07, n(hz(38), .5))), .5), 'level': (mix(*(at(.09 * i, n(hz(h + 12), .5)) for i, h in enumerate((0, 4, 7, 12, 16)))), .6),
+        'crash': (mix(b(.55, 1.0), at(.04, b(.35, .6)) * .7, z(1500, 260, .3) * .35), .9),                 # last, so the others keep their noise
     }
     if T is Toxic:                                                  # the siren
         s = 1.32; e['last_lap'] = (np.sin(TAU * wave_of(560 + 190 * np.sin(TAU * 1.5 * t(s) - 1.5)) + 0.8 * np.sin(TAU * 2 * wave_of(560 + 190 * np.sin(TAU * 1.5 * t(s) - 1.5)))) * np.sin(np.pi * np.linspace(0, 1, N(s))) ** .5, .6)

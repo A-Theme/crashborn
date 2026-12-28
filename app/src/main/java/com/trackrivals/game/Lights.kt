@@ -7,7 +7,7 @@ import kotlin.math.roundToInt
 enum class LightFx { DARK, TEAM, READY, LAST, HIT, SHIELD, BOOST, STRIP, OUT, WIN }
 
 /** What the headlights and the tail light show. */
-enum class LampFx { OFF, READY, DRIVE, BRAKE, BOOST, SHOT, HIT, OUT, WIN }
+enum class LampFx { OFF, READY, DRIVE, BRAKE, BOOST, SHOT, HIT, HURT, OUT, WIN }
 
 /**
  * Turns what happens in a race into light messages. The cars move the light by themselves once they are told how, so one message
@@ -67,6 +67,8 @@ object Lights {
             LampFx.BOOST -> listOf(throb(tail, 3, FULL, 22), steady(a, FULL), steady(b, FULL))
             LampFx.SHOT -> listOf(steady(tail, 4), flash(a, 0, 4, FASTEST), flash(b, 0, 4, FASTEST))
             LampFx.HIT -> listOf(tail, a, b).map { Cmd.Channel(it, Cmd.FX_RANDOM, 0, FULL, 20) }
+            // A loose wire: the headlights come and go while the tail light stays on.
+            LampFx.HURT -> listOf(steady(tail, 4), Cmd.Channel(a, Cmd.FX_RANDOM, 0, 9, 8), Cmd.Channel(b, Cmd.FX_RANDOM, 0, 9, 11))
             LampFx.OUT -> listOf(flash(tail, 0, 5, 12), flash(a, 0, 5, 12), steady(b, 0))
             LampFx.WIN -> listOf(throb(tail, 0, FULL, 10), flash(a, 0, 5, 18), flash(b, 6, 11, 18))
         })

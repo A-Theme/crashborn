@@ -50,7 +50,7 @@ class MatchTest {
     }
 
     @Test fun everyModeCanBeWonAndLost() {
-        for (mode in Mode.entries) {
+        for (mode in Mode.entries - Mode.DERBY) {                                        // a derby is driven differently: DerbyTest
             val target = if (mode == Mode.BATTLE) 5 else 10
             val wins = (1..4).count { rig(seed = it).play(Setup(mode, target, 1), 400_000).result?.won == true }
             assertTrue("$mode keen player won only $wins of 4", wins >= 2)

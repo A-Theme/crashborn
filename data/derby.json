@@ -1,0 +1,45 @@
+{
+  "source": "My own design. The old game has no such match, so nothing here comes from it. The numbers were chosen with simulated cars and still have to prove themselves with real ones.",
+  "label": "estimated",
+  "speeds": {
+    "tier_1": {"top_speed_mps": 0.85, "accel_mps2": 3.0, "curve": "normal"},
+    "tier_2": {"top_speed_mps": 0.95, "accel_mps2": 3.0, "curve": "normal"},
+    "tier_3": {"top_speed_mps": 1.05, "accel_mps2": 3.0, "curve": "normal"}
+  },
+  "cars_last": [
+    {"name": "Short", "damage_times": 0.8},
+    {"name": "Normal", "damage_times": 0.5},
+    {"name": "Long", "damage_times": 0.3}
+  ],
+  "moves": {
+    "ram": {"name": "Ram", "blurb": "A short burst of speed. A hit during it hurts more.", "speed_addition_mps": 0.45, "lasts_s": 0.9, "wait_s": 3.5, "damage_times": 1.5, "own_damage_times": 0.5},
+    "turn": {"name": "Turn", "blurb": "Brakes, spins round and drives back the other way.", "speed_mps": 0.4, "brake_s": 0.25, "settle_s": 0.5, "wait_s": 2.5}
+  },
+  "hits": {
+    "notes": "Damage is a share of a standard car's energy for each metre a second, kept between the least and the most. Speeds count as if the car speed setting were Full.",
+    "calm_at_start_s": 2.5,
+    "pause_between_hits_s": 1.8,
+    "least_closing_mps": 0.06,
+    "from_behind": {"per_mps": 0.13, "least": 0.025, "most": 0.10, "own_share": 0.2},
+    "head_on": {"per_mps": 0.11, "least": 0.04, "most": 0.16},
+    "side": {"damage": 0.04, "own_damage": 0.015},
+    "wreck": {"per_mps": 0.05, "least": 0.02, "most": 0.05},
+    "strip": 0.08
+  },
+  "soft_landing": {
+    "notes": "Cars slow down just before they touch, so the crash is big in the game and small on the table.",
+    "head_on_mps": 0.4,
+    "from_behind_closing_mps": 0.6,
+    "passing_mps": 0.6
+  },
+  "wear": {"slowest_share": 0.7, "flicker_below": 0.35},
+  "weights": {"car_truck": 1.15, "big_truck": 1.3},
+  "gone": {"notes": "A car that is off the track or out of reach may not hide there.", "grace_s": 10, "damage_per_s": 0.1},
+  "coward": {"notes": "As in a real derby: whoever has not hit anybody for a while loses health until the next hit.", "after_s": 20, "damage_per_s": 0.04},
+  "watch_on_s": 12,
+  "drivers": {
+    "tier_1": {"pace": 0.80, "rams": 0.35, "head_on": 0.35, "turns": 0.04, "dodges": 0.20, "grudge": 0.0},
+    "tier_2": {"pace": 0.90, "rams": 0.60, "head_on": 0.50, "turns": 0.07, "dodges": 0.40, "grudge": 0.1},
+    "tier_3": {"pace": 1.00, "rams": 0.90, "head_on": 0.60, "turns": 0.10, "dodges": 0.65, "grudge": 0.2}
+  }
+}

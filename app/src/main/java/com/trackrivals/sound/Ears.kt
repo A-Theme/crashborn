@@ -12,6 +12,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import com.trackrivals.debug.Trace
 import com.trackrivals.game.Cue
+import com.trackrivals.game.DerbyRule
 import com.trackrivals.game.GameView
 import com.trackrivals.game.Hub
 import com.trackrivals.game.Item
@@ -30,10 +31,10 @@ object Names {
     val LEVELS = listOf(0 to "Off", 1 to "Low", 2 to "Normal", 3 to "Loud")
     fun loud(level: Int) = when (level) { 0 -> 0f; 1 -> 0.45f; 2 -> 0.8f; else -> 1f }
     fun shot(i: Item?) = when { i == null -> "shot_short"; i.starter -> "shot_starter"; i.kind == "long_range" -> "shot_long"; i.kind == "snare" -> "mine_laid"; i.kind == "ram" -> "mine_hit"; else -> "shot_short" }
-    fun held(i: Item) = "hold_" + when (i.kind) { "medium_range" -> "medium"; "reverse" -> "brake"; "shield", "boost", "tractor", "scrambler", "brake" -> i.kind; else -> "medium" }
+    fun held(i: Item) = "hold_" + when (i.kind) { "medium_range" -> "medium"; "reverse", DerbyRule.TURN -> "brake"; DerbyRule.RAM -> "boost"; "shield", "boost", "tractor", "scrambler", "brake" -> i.kind; else -> "medium" }
     fun once(c: Cue, i: Item?): String? = when (c) {
         Cue.COUNT -> "count"; Cue.GO -> "go"; Cue.SHOT -> shot(i); Cue.FIRED -> if (i?.kind == "long_range") "fired_long" else "fired_area"
-        Cue.MINE_LAID -> "mine_laid"; Cue.MINE_HIT -> "mine_hit"; Cue.HIT -> "hit"; Cue.KNOCKOUT -> "knockout"; Cue.STRIP -> "strip"
+        Cue.MINE_LAID -> "mine_laid"; Cue.MINE_HIT -> "mine_hit"; Cue.HIT -> "hit"; Cue.CRASH -> "crash"; Cue.KNOCKOUT -> "knockout"; Cue.STRIP -> "strip"
         Cue.LAP -> "lap"; Cue.LAST_LAP -> "last_lap"; Cue.NOT_READY -> "not_ready"; Cue.OFF_TRACK -> "off_track"; Cue.BACK_IN -> "back_in"; Cue.WON -> "won"; Cue.LOST -> "lost"
         Cue.HOLD, Cue.LET_GO, Cue.CHARGE -> null
     }

@@ -2,6 +2,7 @@ package com.trackrivals.ui
 
 import com.trackrivals.game.Power
 import android.os.SystemClock
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import com.trackrivals.game.greeting
 import com.trackrivals.game.farewell
@@ -80,6 +81,7 @@ import com.trackrivals.pad.Pad
 import com.trackrivals.pad.PadTarget
 import com.trackrivals.pad.Pads
 import com.trackrivals.game.CarView
+import com.trackrivals.game.DerbyRule
 import com.trackrivals.game.Floor
 import com.trackrivals.game.Musing
 import com.trackrivals.game.GameView
@@ -88,6 +90,7 @@ import com.trackrivals.game.Award
 import com.trackrivals.game.Hub
 import com.trackrivals.game.ItemView
 import com.trackrivals.game.Match
+import com.trackrivals.game.Mode
 import com.trackrivals.game.Phase
 import com.trackrivals.game.Role
 import com.trackrivals.game.drivers
@@ -193,15 +196,20 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
     }
     LaunchedEffect(me.out) { if (me.out) buzz(context, 350, 255) }
     LaunchedEffect(v.stripAt) { if (v.stripAt != 0L) buzz(context, 60, 140) }
+    val derby = s.mode == Mode.DERBY
+    val seats = others.size + 1
+    val left = (others + me).filter { it.wreckedMs == null }
+    val crash = v.bumps.lastOrNull { it.car == me.id || it.by == me.id }
+    LaunchedEffect(crash?.at) { if (crash != null) buzz(context, (60 + 160 * crash.hard).toLong(), (120 + 135 * crash.hard).toInt()) }
     // The light changes as the match goes on, in ten steps.
-    val done = ((if (s.mode.byLaps) v.cars.maxOf { it.laps } else v.cars.maxOf { it.knockouts }) * 10 / s.target.coerceAtLeast(1)).coerceIn(0, 10)
+    val done = (if (derby) ((1 - (others + me).map { it.energy }.average()) * 10).toInt() else (if (s.mode.byLaps) v.cars.maxOf { it.laps } else v.cars.maxOf { it.knockouts }) * 10 / s.target.coerceAtLeast(1)).coerceIn(0, 10)
     val mood = remember(who, done) { Script.heat(Script.of(who), done / 10f) }
     val table = remember(mood) { Script.table(mood) }
     val crowd = others.count { it.who != null } > 1
     val floor = remember { Floor() }
-    val close = { o: CarView -> s.target > 1 && (if (s.mode.byLaps) maxOf(me.laps, o.laps) else maxOf(me.knockouts, o.knockouts)) == s.target - 1 }
+    val close = { o: CarView -> if (derby) left.size == 2 && o in left && me in left && minOf(o.energy, me.energy) < 0.25f else s.target > 1 && (if (s.mode.byLaps) maxOf(me.laps, o.laps) else maxOf(me.knockouts, o.knockouts)) == s.target - 1 }
     val talks = others.filter { it.who != null }.associate { o -> o.id to key(o.id) { rivalTalk(o.who!!, me, o, v.stripAt, v.phase == Phase.RUNNING, s.mode.byLaps, close(o), floor, crowd) } }
-    val nearly = s.target > 1 && (if (s.mode.byLaps) me.laps else v.cars.maxOf { it.knockouts }) == s.target - 1 && me.finishedMs == null
+    val nearly = if (derby) left.size == 2 && me in left && (seats > 2 || left.minOf { it.energy } < 0.25f) else s.target > 1 && (if (s.mode.byLaps) me.laps else v.cars.maxOf { it.knockouts }) == s.target - 1 && me.finishedMs == null
     val thought = if (who != null) heroThinks(me, others, v.phase == Phase.RUNNING, s.mode.byLaps, nearly, floor) else null
 
     Box(Modifier.fillMaxSize().background(Ink.asphalt)) {
@@ -211,7 +219,7 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
         // Left thumb: speed, and the two lane buttons beside it.
         Throttle(throttle, Modifier.width(76.dp).fillMaxHeight()) { throttle = it; Hub.throttle(it) }
         Column(Modifier.width(84.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom)) {
-            Status(me, s.mode.byLaps, s.target, Modifier.fillMaxWidth())
+            if (derby) Survivors(left.size, seats, me, Modifier.fillMaxWidth()) else Status(me, s.mode.byLaps, s.target, Modifier.fillMaxWidth())
             Spacer(Modifier.weight(1f))
             LaneKey(false, Modifier.fillMaxWidth().height(84.dp))
             LaneKey(true, Modifier.fillMaxWidth().height(84.dp))
@@ -233,7 +241,7 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
                         if (talk != null && !crowd) RivalFace(mood, talk)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                                val score = if (s.mode.byLaps) "lap ${o.laps}" else "${o.knockouts}"
+                                val score = if (derby) (if (o.wreckedMs != null) "wrecked" else percent(o.energy)) else if (s.mode.byLaps) "lap ${o.laps}" else "${o.knockouts}"
                                 // Beside a face there is less room, so the score goes next to the bar and a long name cannot hide it.
                                 NameAndBattery(if (crowd) o.name else "${o.name}  $score", o.id, cars)
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -250,8 +258,8 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
             Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
                 RaceStage(v, mood, Modifier.fillMaxSize())
                 if (v.phase == Phase.COUNTDOWN) Count(v.countdown)
-                else if (me.out) Say("Knocked out", Type.poster, color = Ink.red)
-                else if (nearly) Slam(if (s.mode.byLaps) "LAST LAP" else "ONE TO GO")
+                else if (me.out) Say(if (derby) "Wrecked" else "Knocked out", Type.poster, color = Ink.red)
+                else if (nearly) Slam(if (derby) (if (seats > 2) "LAST TWO" else "ONE GOOD HIT") else if (s.mode.byLaps) "LAST LAP" else "ONE TO GO")
                 val fresh by Hub.fresh.collectAsState()
                 fresh?.let { Earned(it, Modifier.align(Alignment.TopCenter)) }
                 // Right below the faces. The one who is speaking has a bright plate behind it.
@@ -261,7 +269,8 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
             if (settings.readings) ReadingStrip(cars, Modifier.fillMaxWidth())
         }
         // Right thumb: weapon and gadget. With a rack fitted, gadgets get their own row beside the weapons.
-        val wide = s.mode.weapons && me.items.size > 2
+        val keys = s.mode.weapons || derby
+        val wide = keys && me.items.size > 2
         Column(Modifier.width(if (wide) 176.dp else 112.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom)) {
             Key("Stop", Modifier.fillMaxWidth(), onClick = quit)
             Spacer(Modifier.weight(1f))
@@ -269,7 +278,7 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
                 for (attack in listOf(false, true)) Column(Modifier.width(if (attack) 92.dp else 76.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     me.items.forEachIndexed { i, it -> if (it.item.attack == attack) ItemKey(i, it, if (attack) 92 else 76) }
                 }
-            } else if (s.mode.weapons) {
+            } else if (keys) {
                 me.items.forEachIndexed { i, it -> if (!it.item.attack) ItemKey(i, it, 84) }
                 me.items.forEachIndexed { i, it -> if (it.item.attack) ItemKey(i, it, 112) }
             } else Say("No weapons in this mode", Type.small.copy(textAlign = TextAlign.Center))
@@ -413,6 +422,17 @@ private fun Count(n: Int) {
     Say("$n", Type.poster.copy(fontSize = Type.poster.fontSize * 2.6f, lineHeight = Type.poster.lineHeight * 2.6f), Modifier.graphicsLayer { scaleX = 1f - drop.value * 0.35f; scaleY = 1f + drop.value * 0.8f; translationY = -drop.value * 70.dp.toPx() }, color = Ink.red)
 }
 
+private fun percent(energy: Float) = "${(energy * 100).roundToInt().coerceAtLeast(if (energy > 0) 1 else 0)} %"
+private fun count(n: Int, one: String) = if (n == 1) "1 $one" else "$n ${one}s"
+
+/** In a derby there are no laps to count, only who is still running. */
+@Composable
+private fun Survivors(left: Int, seats: Int, me: CarView, modifier: Modifier) = Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Say("$left/$seats", Type.figure, lines = 1)
+    Say("running", Type.small)
+    Say(if (me.wreckedMs != null) "out" else percent(me.energy), Type.title, color = if (me.energy < 0.3f) Ink.red else Ink.bone, lines = 1)
+}
+
 @Composable
 private fun Status(me: CarView, laps: Boolean, target: Int, modifier: Modifier) = Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
     Say(if (laps) "${(me.laps + 1).coerceAtMost(target)}/$target" else "${me.knockouts}/$target", Type.figure, lines = 1)
@@ -430,8 +450,10 @@ private fun Notice(v: GameView, me: CarView, garage: List<GarageCar>) {
     val text = when {
         seated.any { it.linkDown } -> "${seated.first { it.linkDown }.name} dropped out. Reconnecting; its laps are kept."
         charging != null -> charging
-        lost != null -> "${lost.name} is off the track. Put it back on the road, then tap Go."
+        lost != null -> "${lost.name} is off the track. Put it back on the road, then tap Go." + if (v.setup?.mode == Mode.DERBY && lost.wreckedMs == null) " It loses health out there." else ""
         seated.any { it.wrongWay } -> "${seated.first { it.wrongWay }.name} is facing the wrong way. Turn it around."
+        me.coward && !me.out -> "Hit somebody! You lose health until you do."
+        me.stiff && v.setup?.mode == Mode.DERBY && !me.out && v.news == null -> "${me.name} does not turn round, so Turn is off."
         v.trackSuspect -> "The track looks different from the scan. Scan it again after this match."
         v.news != null -> v.news
         weak != null -> "${weak.name}'s battery is low${if (weak.battery.worn) " and worn" else ""}. It may stop soon."
@@ -487,14 +509,14 @@ private fun ItemKey(slot: Int, v: ItemView, size: Int) {
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            drawCircle(if (v.ready || v.held) (if (v.item.attack) Ink.main else Ink.seam) else Ink.road)
+            drawCircle(if (v.ready || v.held) (if (v.item.attack) Ink.main else if (v.item.id == DerbyRule.TURN) Ink.plate else Ink.seam) else Ink.road)
             val w = 6.dp.toPx()
             drawCircle(ring, this.size.minDimension / 2 - w / 2, style = Stroke(w))
             // One ring tells how long to wait, how hot it is, or how far it is charged.
             val part = when { v.charge > 0 -> v.charge; v.heat > 0 -> v.heat; v.wait > 0 -> v.wait; else -> 0f }
             if (part > 0) drawArc(if (v.charge > 0) Ink.bone else Color(0xFFFF9B3D), -90f, 360 * part, false, Offset(w / 2, w / 2), Size(this.size.width - w, this.size.height - w), style = Stroke(w))
         }
-        Say(if (v.overheated) "Too hot" else v.name, Type.small.copy(textAlign = TextAlign.Center, fontFamily = Type.head.fontFamily), Modifier.padding(10.dp).clip(CircleShape), color = if (v.item.attack && (v.ready || v.held)) Ink.onMain else Ink.bone, lines = 2)
+        Say(if (v.overheated) "Too hot" else v.name, Type.small.copy(textAlign = TextAlign.Center, fontFamily = Type.head.fontFamily), Modifier.padding(10.dp).clip(CircleShape), color = if ((v.item.attack || v.item.id == DerbyRule.TURN) && (v.ready || v.held)) (if (v.item.attack) Ink.onMain else Ink.onPlate) else Ink.bone, lines = 2)
     }
 }
 
@@ -535,7 +557,7 @@ fun Results(v: GameView, m: Match?, picked: String?, p: Progress, a: Award?, all
                                 Say(c.name, Type.head, lines = 1)
                                 if (crowd) Say(Hub.spec.rivals[c.who]?.let { x -> x.name + (p.met[x.id]?.let { t -> ". You ${t.won}, them ${t.lost}" } ?: "") } ?: if (c.role == Role.HUMAN) "You" else "Rival", Type.small, lines = 1)
                             }
-                            Say((if (s.mode.byLaps) c.finishedMs?.let { clock(it) } ?: "${c.laps} of ${s.target} laps" else "${c.knockouts} knockouts") + (c.bestLapMs?.let { ", best lap ${clock(it)}" } ?: ""), Type.small)
+                            Say((if (s.mode == Mode.DERBY) (c.wreckedMs?.let { "wrecked after ${clock(it)}" } ?: "still running, ${percent(c.energy)} left") + (if (c.knockouts > 0) ", ${count(c.knockouts, "wreck")}" else "") else if (s.mode.byLaps) c.finishedMs?.let { clock(it) } ?: "${c.laps} of ${s.target} laps" else count(c.knockouts, "knockout")) + (c.bestLapMs.takeIf { s.mode != Mode.DERBY }?.let { ", best lap ${clock(it)}" } ?: ""), Type.small)
                         }
                     }
                 }

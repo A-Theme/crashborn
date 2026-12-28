@@ -36,12 +36,14 @@ import com.trackrivals.fx.Particles
 import com.trackrivals.fx.Speck
 import com.trackrivals.fx.Spring
 import com.trackrivals.fx.Wind
+import com.trackrivals.game.Bump
 import com.trackrivals.game.CarView
 import com.trackrivals.game.GameView
 import com.trackrivals.game.Item
 import com.trackrivals.game.Kind
 import com.trackrivals.game.Role
 import com.trackrivals.game.Shape
+import com.trackrivals.game.Smash
 import com.trackrivals.game.Use
 import org.json.JSONObject
 import kotlin.math.PI
@@ -143,6 +145,7 @@ private class Shown {
 /** A word that flies off the page when something breaks. */
 private class Burst(val text: String, val x: Float, val y: Float, val colour: Color, val at: Float, val lean: Float, val size: Float) { companion object { const val LASTS = 0.95f } }
 private val CRASHES = listOf("WRECKED!", "KRAK!", "BLAM!", "KRUNCH!", "THUD!")
+private fun smash(b: Bump, n: Int) = when (b.how) { Smash.BEHIND -> listOf("KRUNCH!", "THUD!", "BAM!")[n % 3]; Smash.HEAD_ON -> listOf("KRAK!", "BLAM!")[n % 2]; Smash.SIDE -> "SKRRT!"; Smash.WRECK -> "CLANG!"; Smash.STRIP -> null }
 
 private fun DrawScope.burst(f: Fit, b: Burst, t: Float) {
     val age = (t - b.at) / Burst.LASTS
@@ -168,6 +171,7 @@ private class Show {
     val shake = Spring(0f, 420f, 12f)
     var stripAt = 0L
     var stripGlow = 0f
+    var bumpAt = 0L
     val bursts = ArrayList<Burst>()
     private var word = 0
 
@@ -200,6 +204,16 @@ private class Show {
                 s.wait[i] = it.wait; s.charge[i] = it.charge
             }
             s.energy = c.energy; s.out = c.out; s.lane = c.lane; s.speed = c.speed
+        }
+        v.bumps.filter { it.at > bumpAt }.forEach { b ->
+            bumpAt = b.at
+            val mine = v.cars.any { it.role == Role.HUMAN && (it.id == b.car || it.id == b.by) }
+            val x = b.pose.x.toFloat(); val y = b.pose.y.toFloat()
+            stop.hit(now, (30 + 50 * b.hard).toInt().toLong()); shake.kick((4f + 14f * b.hard) * if (mine) 1f else 0.5f)
+            for (id in listOf(b.car, b.by)) cars[id]?.squash?.kick(-3f - 6f * b.hard)
+            // A wreck gets its own, bigger word at the same moment.
+            if (v.cars.none { it.id == b.car && it.out && cars[it.id]?.out == false }) smash(b, word)?.let { burst(it, x, y, if (mine) Ink.red else Ink.yellow, t, 0.6f + 0.4f * b.hard) }
+            specks.emit((10 + 26 * b.hard).toInt(), Speck.SPARK, x, y, 0xFFC72C, 0.9f, 0.009f, 0.45f); specks.emit((4 + 8 * b.hard).toInt(), Speck.SMOKE, x, y, 0x9A9CA4, 0.18f, 0.018f, 1.1f)
         }
         if (v.stripAt != 0L && v.stripAt != stripAt) {
             stripAt = v.stripAt; stripGlow = 1f; stop.hit(now, 45); shake.kick(6f)

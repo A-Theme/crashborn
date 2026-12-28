@@ -114,6 +114,10 @@ if __name__ == '__main__':
     save('lost', mix(note(3, 0.35), at(0.28, note(0, 0.35)), at(0.56, note(-5, 0.35)), at(0.84, note(-9, 1.2)), at(0.84, note(-21, 1.2))), 0.6)
     save('coin', fade(mix(bell(1319, 0.5), at(0.07, bell(1976, 0.6)))), 0.5)
     save('level', mix(*(at(0.09 * i, note(h + 12, 0.5)) for i, h in enumerate((0, 4, 7, 12, 16)))), 0.6)
+    # Two cars in a derby. It comes last, so that everything above keeps the noise it was made with.
+    n = int(0.55 * SR)
+    save('crash', fade(dirt(mix(noise(n, 60, 5200) * env(n, 0.001, 0.045), sweep(150, 40, 0.55, 0.5) * env(n, 0.001, 0.09), sum(np.sin(TAU * f * t(0.55)) for f in (187, 311, 473, 742, 1187)) * env(n, 0.002, 0.06) * 0.35,
+        at(0.05, noise(int(0.45 * SR), 2500, 9500) * (np.abs(noise(int(0.45 * SR), 5, 60)) ** 2) * env(int(0.45 * SR), 0.01, 0.1) * 1.6)), 2.2)), 0.9)
     size = sum(os.path.getsize(os.path.join(OUT, k + '.wav')) for k in made)
     for k, x in made.items():
         step = np.abs(np.diff(x)).max() if k.startswith(('engine', 'hold')) else 0
