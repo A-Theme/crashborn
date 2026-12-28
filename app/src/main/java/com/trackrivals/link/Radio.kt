@@ -53,6 +53,9 @@ class Radio(private val app: Context, private val events: CarEvents, private val
         return null
     }
 
+    /** Ends a search that is still running. */
+    fun quiet() { active?.let { cb -> runCatching { scanner()?.stopScan(cb) } }; active = null }
+
     companion object {
         /** Manufacturer data is product id (2), reserved (1), model (1), identifier (4). */
         fun modelOf(raw: ByteArray?): Int? = raw?.let { adField(it, 0xff) }?.takeIf { it.size == 8 }?.get(3)?.toInt()?.and(0xff)

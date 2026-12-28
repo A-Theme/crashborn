@@ -29,7 +29,7 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 
 ## What works now, and what comes next
 
-| | This version (0.6.4) | Next |
+| | This version (0.6.5) | Next |
 |---|---|---|
 | Campaign | All nine rivals, 27 matches, 81 goals. Rivals get tougher all the way to the end | Checking the climb in real races |
 | After a race | Every car on the track drives back slowly and lines up behind the starting line, two side by side. **Stop them** halts them | Seeing how neatly real cars line up |
@@ -37,6 +37,7 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 | Seats | Four cars race. One that is switched off, or whose battery is low or worn, gives its seat to a good one that would only watch, unless you chose it yourself. In the campaign the rival takes the car that a star you still need asks for, else its favourite, else the truck | Trying it with five real cars |
 | Quick race | Up to three rivals, each with a face, a car and a record of who finished in front. One speaks at a time, and none turns into the lane of a rival right beside it | Racing four real cars |
 | Practice | Four simulated cars | |
+| Closing the game | Swiping it away stops the cars, says goodbye to each and ends the connection. Opening it again brings them back. On the home screen or with the phone locked it keeps them | Seeing it with real cars |
 | Car lights | Headlights and tail light from the countdown to the finish, brighter tail light while braking, headlights that flash with a shot, and a light on top for the team colour, hits, shield, boost, the strip, the last lap and the win. A switch in the Garage turns them off. The patterns are my own (`game/Lights.kt`) | Judging them on real cars: they have only been tested as messages |
 | Story | Six chapters, 27 rival scenes, a page about the truck, an ending and an epilogue; 117 comic pictures | Your verdict on it |
 | Marks | Fifteen, each with a page of Tally's past | |

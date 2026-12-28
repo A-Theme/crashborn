@@ -58,7 +58,15 @@ class BleCar(private val ctx: Context, private val dev: BluetoothDevice, overrid
         handler.removeCallbacks(reopen)
         if (state == LinkState.READY) send("disconnect", Cmd.disconnect())
         // Give the goodbye 150 ms to leave before the line closes.
-        handler.postDelayed({ if (!wanted) { gatt?.disconnect(); if (state != LinkState.READY) closed("released") } }, 150)
+        handler.postDelayed({ hangUp(HANG_UP_TRIES) }, 150)
+    }
+
+    /** Stopping the car and other messages may still be waiting in front of the goodbye, so this waits up to half a second more for them. */
+    private fun hangUp(tries: Int) {
+        if (wanted) return
+        if (tries > 0 && state == LinkState.READY && synchronized(queue) { busy || queue.size > 0 }) { handler.postDelayed({ hangUp(tries - 1) }, 50); return }
+        gatt?.disconnect()
+        if (state != LinkState.READY) closed("released")
     }
 
     private fun onMain(f: () -> Unit) { if (Looper.myLooper() == Looper.getMainLooper()) f() else handler.post(f) }
@@ -185,6 +193,7 @@ class BleCar(private val ctx: Context, private val dev: BluetoothDevice, overrid
 
     private companion object {
         const val WRITE_TIMEOUT_MS = 1_000L
+        const val HANG_UP_TRIES = 10
         const val HEARTBEAT_MS = 2_000L
         const val HEARTBEAT_LOST_MS = 6_000L
         const val CONNECT_TIMEOUT_MS = 12_000L

@@ -29,7 +29,8 @@ You play the crash test dummy. Juno, Odell and Mags have their pictures; the oth
 | 12 | **Garage**, **Workshop** on your car | The prize is there. You can buy something, fit it and take it off, and the next race uses it |
 | 13 | **Story**, **Fifteen walls** | The marks you earned are filled in, and each has a page. **Rivals** shows what you found out about Juno |
 | 14 | Dim the room, **Quick race**, **Battle Race**, 3 laps, and pick three rivals if you have four cars | Headlights and tail lights are on from the countdown to the finish. The tail light turns bright when you let go of the speed, the headlights flash when you fire, and the winner blinks in many colours. Each rival has their own car and face |
-| 15 | If 1 to 14 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
+| 15 | Swipe the game away with the cars switched on, wait 5 seconds, then open it again | The notice "Connected to your cars" goes away with the game. The cars connect again by themselves |
+| 16 | If 1 to 15 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
 
 **If a car does not show up**
 

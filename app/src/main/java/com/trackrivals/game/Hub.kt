@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.graphics.Color
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.os.SystemClock
 import com.trackrivals.sound.Names
 import com.trackrivals.link.BleCar
@@ -82,6 +83,8 @@ object Hub : CarEvents {
     private lateinit var app: Context
     private lateinit var prefs: SharedPreferences
     private lateinit var radio: Radio
+    /** The game was swiped away. A car found in the last moment of a search must not bring the others back. */
+    private var swiped = false
     lateinit var spec: Spec; private set
     private lateinit var engine: Engine
     private val thread = HandlerThread("game").apply { start() }
@@ -239,7 +242,7 @@ object Hub : CarEvents {
         roster()
     }
 
-    private fun connectFound() { if (!_settings.value.practice) radio.cars.values.filter { !it.wanted }.take((Seats.LINKS - radio.cars.values.count { it.wanted }).coerceAtLeast(0)).forEach { it.connect() } }
+    private fun connectFound() { if (!_settings.value.practice && !swiped) radio.cars.values.filter { !it.wanted }.take((Seats.LINKS - radio.cars.values.count { it.wanted }).coerceAtLeast(0)).forEach { it.connect() } }
 
     /** Fills empty seats: the first car is yours, the next three are rivals. A choice made in the garage stays. */
     private fun roster() {
@@ -295,6 +298,9 @@ object Hub : CarEvents {
     fun search() = post("search") {
         if (_settings.value.practice) return@post
         val no = ++searchNo
+        // After the game was swiped away its cars are known but not wanted, and a search only tells about new ones.
+        swiped = false
+        connectFound()
         _notice.value = radio.search(SEARCH_MS)
         if (_notice.value != null) { Trace.w(TAG, "event=search_refused no=$no why='${_notice.value}'"); return@post }
         _searching.value = true
@@ -307,6 +313,18 @@ object Hub : CarEvents {
             }
         }, SEARCH_MS)
     }
+
+    /** The player swiped the game away: stops the cars and says goodbye to each of them. @param then runs on the main thread after that */
+    fun letGo(then: () -> Unit) = post("let_go") {
+        Trace.i(TAG, "event=swiped_away connected=${if (_settings.value.practice) emptySet() else connected()}")
+        swiped = true
+        engine.stop(now())
+        searchNo++; _searching.value = false; radio.quiet()
+        radio.cars.values.forEach { if (it.wanted) it.disconnect() }
+        Handler(Looper.getMainLooper()).post(then)
+    }
+
+    fun realCars(): Collection<CarPort> = radio.cars.values
 
     private fun connected(): Set<String> = ports().filter { here(it) }.map { it.id }.toSet()
 

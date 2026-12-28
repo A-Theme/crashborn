@@ -7,8 +7,12 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.os.SystemClock
 import com.trackrivals.debug.Trace
+import com.trackrivals.game.Hub
 
 /**
  * Keeps Android from freezing the app while cars are connected (Samsung phones freeze an app about a second after it
@@ -26,6 +30,21 @@ class CarService : Service() {
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int) = START_NOT_STICKY
     override fun onBind(i: Intent?): IBinder? = null
+
+    /** The player swiped the game away. Without this the game would go on behind the home screen and hold on to the cars. */
+    override fun onTaskRemoved(root: Intent?) = Hub.letGo { waitForCars(SystemClock.elapsedRealtime()) }
+
+    /** On the main thread, where cars also learn that they are wanted, so opening the game again cannot slip in between. */
+    private fun waitForCars(from: Long) {
+        val waited = SystemClock.elapsedRealtime() - from
+        when (Goodbye.next(Hub.realCars(), waited)) {
+            Leaving.WAIT -> main.postDelayed({ waitForCars(from) }, Goodbye.LOOK_MS)
+            Leaving.STAY -> Trace.i("TR/BLE", "event=opened_again after_ms=$waited")
+            Leaving.GO -> { Trace.i("TR/BLE", "event=let_go after_ms=$waited still_there=${Hub.realCars().filter { it.state != LinkState.OFF }.map { it.id }}"); stopSelf() }
+        }
+    }
+
+    private val main = Handler(Looper.getMainLooper())
 
     companion object {
         private const val CH = "cars"
