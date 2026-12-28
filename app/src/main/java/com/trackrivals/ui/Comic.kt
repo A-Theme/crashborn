@@ -74,6 +74,7 @@ private const val PER_PAGE = 3
 fun place(s: Scene): String = when {
     s.chapter > 0 -> "Chapter ${s.chapter}"
     s.match > 0 -> Hub.spec.matches[s.match - 1].let { "${Hub.spec.rivals.getValue(it.rival).name}, ${Campaign.TIERS[it.tier]}" }
+    s.car != null -> "Your cars"
     else -> "The end"
 }
 
@@ -138,7 +139,7 @@ private fun Picture(f: Frame, place: Int, of: Int) {
                     people && f.face -> Face(f.who, m, Modifier.fillMaxSize())
                     f.who == "hero" -> HeroPicture(Modifier.fillMaxSize(), whole = true)
                     people -> Avatar(f.who, m, Modifier.fillMaxSize())
-                    f.who == "car" -> { val mine = remember { Hub.garage.value.firstOrNull { it.role == Seat.HUMAN }?.model?.id ?: "car_model_18" }; HeroCar(mine, "front", m, "A car on the track", Modifier.fillMaxSize().padding(bottom = 14.dp)) }
+                    f.who == "car" -> { val mine = remember(f) { f.car ?: Hub.garage.value.firstOrNull { it.role == Seat.HUMAN }?.model?.id ?: "car_truck" }; HeroCar(mine, "front", m, "A car on the track", Modifier.fillMaxSize().padding(bottom = 14.dp)) }
                     f.prop != null -> Prop(f.prop, Modifier.fillMaxSize().padding(top = 8.dp, bottom = 10.dp))
                 }
             }
@@ -202,6 +203,7 @@ private fun Chapters(p: Progress, read: (Scene) -> Unit) {
                 }
             }
         }
+        items(spec.story.rides, key = { it.id }) { Entry(it, p, "Finish a match in ${carWord(it.car!!)}", Modifier.fillMaxWidth(), true, read) }
         item { Entry(spec.story.epilogue, p, "Earn all ${spec.goals.size} stars", Modifier.fillMaxWidth(), true, read) }
     }
 }

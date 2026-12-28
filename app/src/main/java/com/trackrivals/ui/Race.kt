@@ -90,6 +90,7 @@ import com.trackrivals.game.Role
 import com.trackrivals.game.lineUp
 import com.trackrivals.game.onCharger
 import com.trackrivals.game.Campaign
+import com.trackrivals.link.LinkState
 
 /** Runs [down] the moment a finger lands and [up] when it leaves, so two thumbs can work at once. */
 private fun Modifier.hold(key: Any, down: () -> Unit, up: () -> Unit = {}) = pointerInput(key) {
@@ -105,7 +106,8 @@ internal fun buzz(c: Context, ms: Long, strength: Int) = try { c.getSystemServic
 /** Before the lights: put the cars in place. */
 @Composable
 fun Grid(cars: List<GarageCar>, m: Match?, who: String?, p: Progress, back: () -> Unit, start: () -> Unit) {
-    val on = cars.lineUp(m)
+    val on = cars.lineUp(m, p.stars)
+    val better = m?.let { x -> Campaign.better(x, p.stars, cars.firstOrNull { it.role == Role.HUMAN }?.model?.id, cars.filter { it.role != Role.HUMAN && it.link == LinkState.READY && !it.silent && !it.tired && (it.role != Role.OFF || it.reserve) }) { it.model.id } }
     val mood = Script.of(who)
     val (moment, n) = greeting(m, p.met[who], m != null && m.number in p.boxes)
     val charging = cars.onCharger()
@@ -127,6 +129,11 @@ fun Grid(cars: List<GarageCar>, m: Match?, who: String?, p: Progress, back: () -
                 Hub.spec.voices[who]?.any(moment, n)?.let { Speech(it, Modifier.fillMaxWidth()); Aloud(who, it, 350) }
                 Avatar(who, mood, Modifier.weight(1f).fillMaxWidth(), Act.GREET)
             }
+        }
+        on.firstNotNullOfOrNull { it.swapped }?.let { Say(it, Type.body, Modifier.fillMaxWidth(), color = Ink.yellow) }
+        if (better != null) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Say("A star you still need asks you to drive ${better.name}.", Type.body, Modifier.weight(1f), color = Ink.yellow)
+            Key("Drive ${better.name}") { Hub.setRole(better.id, Role.HUMAN) }
         }
         Spacer(Modifier.height(8.dp))
         if (cars.all { it.simulated }) Say("Practice cars line themselves up. Choose Start.", Type.body, Modifier.fillMaxWidth())

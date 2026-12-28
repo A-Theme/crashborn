@@ -38,6 +38,7 @@ fun Prop(name: String, modifier: Modifier = Modifier) = Canvas(modifier) {
             "empty" -> seats(false)
             "wall" -> wall()
             "file" -> file()
+            "report" -> report()
             "book" -> book(false)
             "chapter" -> book(true)
             "radio" -> radio()
@@ -145,6 +146,14 @@ private fun DrawScope.file() = sheet(-6f) {
     lettering("TEST 16", Offset(49f, 21f), 9f, Ink.well, 0f, 0f)
     for (i in 0..5) line(26f, 32f + i * 9f, 72f - (i * 29 % 17), 32f + i * 9f, Color(0xFFB9AE97), 1.6f)
     rotate(-13f, Offset(49f, 58f)) { drawRoundRect(Ink.red, Offset(21f, 49f), Size(56f, 18f), CornerRadius(2f), style = Stroke(2.4f)); lettering("CANCELLED", Offset(49f, 58f), 12.5f, Ink.red, 0f, 0f) }
+}
+
+private fun DrawScope.report() = sheet(4f) {
+    box(40f, 4f, 18f, 7f, STEEL, 2f, 1.6f)
+    lettering("REPORT", Offset(49f, 24f), 11f, Ink.well, 0f, 0f)
+    line(26f, 32f, 72f, 32f, DEEP, 1.6f)
+    lettering("WALL NEEDS", Offset(49f, 52f), 9.5f, Ink.red, -3f, 0f)
+    lettering("REPAIRS", Offset(49f, 65f), 9.5f, Ink.red, -3f, 0f)
 }
 
 private fun DrawScope.list() = sheet(5f) {

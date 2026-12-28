@@ -26,4 +26,25 @@ object Seats {
         val others = roles.keys.filter { it != id && roles[it] == Role.RIVAL }
         return (others.lastOrNull { !here(it) } ?: others.last()).also { roles[it] = Role.OFF }
     }
+
+    /** [car] drives instead of [instead], or in a seat that was free. */
+    class Move(val car: String, val instead: String?)
+
+    /**
+     * Before a race: no seat stays with a car that cannot drive while a good one is watching.
+     * @param order the connected cars, in the order the game lists them
+     * @param here whether a car is connected and answers
+     * @param fit whether a car that sits out could start now
+     * @param tired its battery is low or worn, so it only drives if nobody better is there
+     */
+    fun fill(roles: MutableMap<String, Role>, order: List<String>, here: (String) -> Boolean, fit: (String) -> Boolean, tired: (String) -> Boolean): List<Move> {
+        val waiting = ArrayDeque(order.filter { roles[it] == Role.OFF && fit(it) && !tired(it) })
+        val rivals = roles.keys.filter { roles[it] == Role.RIVAL }
+        val moves = ArrayList<Move>()
+        fun swap(out: String?) { val c = waiting.removeFirstOrNull() ?: return; if (out != null) roles[out] = Role.OFF; roles[c] = Role.RIVAL; moves.add(Move(c, out)) }
+        rivals.filter { !here(it) }.forEach { swap(it) }
+        while (waiting.isNotEmpty() && taken(roles) < RACERS) swap(null)
+        rivals.filter { here(it) && tired(it) }.forEach { swap(it) }
+        return moves
+    }
 }

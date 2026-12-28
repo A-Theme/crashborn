@@ -1,4 +1,4 @@
-# Track test for version 0.6.2
+# Track test for version 0.6.3
 
 About 15 minutes with two charged cars. Write down what happens at each step, even if it looks fine. Stop at any point if a car gets hot or keeps dying.
 
@@ -50,7 +50,7 @@ A code that cannot be read no longer stops the scan: the wheels show whether tha
 
 **With more than four cars**
 
-Up to six cars stay connected and four can race. The others show **Sits out** in the Garage. Choose **Rival** or **You drive** on one of them and it takes another car's place; the game says whose. Five cars at once has not been tried with real cars yet.
+Up to six cars stay connected and four can race. The others show **Sits out** in the Garage. Choose **Rival** or **You drive** on one of them and it takes another car's place; the game says whose. Before each race a car that is switched off or has a worn battery also gives its seat to a good one, and the page before the start says so. Tap **Rival** on the worn car if you want it to race anyway. Five real cars have been connected at once; the change of seats has not been tried with them yet.
 
 **What the battery display means**
 

@@ -51,7 +51,7 @@ fun TrackRivals(findCars: () -> Unit) {
         if (m != null) Hub.startMatch(m) else Hub.startQuick(mode, target, tier, guest)
     }
     // Practice cars need no lining up, but a campaign rival still has something to say first.
-    fun lineUp(back: Screen) { from = back; if (settings.practice && matchNo == 0) start() else screen = Screen.GRID }
+    fun lineUp(back: Screen) { from = back; if (settings.practice && matchNo == 0) start() else { Hub.prepare(); screen = Screen.GRID } }
     var bench by rememberSaveable { mutableStateOf("") }                 // the car on the workshop bench
 
     LaunchedEffect(screen) { Trace.i("TR/UI", "event=screen name=$screen") }

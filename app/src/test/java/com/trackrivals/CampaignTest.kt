@@ -162,6 +162,21 @@ class CareerTest {
         assertNull(Campaign.against(m, emptyList<Pair<String, String>>(), { true }, { it.second }))
     }
 
+    /** With the red car (model 10) out of the race the truck drives wherever it can. */
+    @Test fun theTruckStandsIn() {
+        val cars = listOf("car_model_09", "car_model_10", "car_model_08", "car_truck")
+        fun rival(n: Int, tired: Set<String> = setOf("car_model_10"), stars: Set<String> = emptySet(), of: List<String> = cars) = Campaign.against(SPEC.matches[n - 1], of, { true }, { it }, { it in tired }, stars)
+        SPEC.matches.filter { it.preferredCar == "car_model_10" }.let { red -> assertEquals(5, red.size); red.forEach { assertEquals("match ${it.number}", "car_truck", rival(it.number)) } }
+        assertEquals("a healthy red car still drives where it likes to", "car_model_10", rival(5, emptySet()))
+        SPEC.goals.filter { it.rivalDrives == "car_truck" }.forEach { g -> assertEquals(g.id, "car_truck", rival(g.match)) }
+        assertEquals("once those stars are won the rival takes its own car again", "car_model_09", rival(21, stars = SPEC.matches[20].goals.map { it.id }.toSet()))
+        assertEquals("nobody else is here", "car_model_10", rival(5, of = listOf("car_model_10")))
+        val g = SPEC.goals.first { it.youDrive == "car_truck" }; val m = SPEC.matches[g.match - 1]
+        val rest = m.goals.map { it.id }.toSet() - g.id
+        assertEquals("car_truck", Campaign.better(m, rest, "car_model_09", cars) { it })
+        assertNull("you are in it", Campaign.better(m, rest, "car_truck", cars) { it }); assertNull("the star is yours", Campaign.better(m, rest + g.id, "car_model_09", cars) { it }); assertNull("it is not here", Campaign.better(m, rest, "car_model_09", cars - "car_truck") { it })
+    }
+
     @Test fun everyoneHasSomethingToSay() {
         assertEquals(SPEC.rivals.keys, SPEC.voices.keys)
         SPEC.voices.forEach { (id, v) ->

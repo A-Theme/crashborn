@@ -232,6 +232,17 @@ The place is an old crash test lab. Vesper Crane did the countdowns there when s
 - *I have never said a word out loud. I wasn't sure how you start.*
 - **Tally:** It's allowed.
 
+## The cars
+
+### Ironhorn (finish a match in it)
+
+- *It stood under a sheet at the back. Grey and blue squares all over, so that nobody would notice it. I noticed.*
+- *They aimed it at a wall, once. The report is one line long.*
+- *After that, nobody asked for it again. I know how that goes.*
+- *The belt still fits. Somebody has scratched a little pair of horns into the dashboard.*
+- *It never hurries and it never sulks. When another car drops out, it just rolls up and takes the empty place.*
+- *The others call it Ironhorn. I call it the one that turns up.*
+
 ## After all 81 stars
 
 ### Twelve on the grid

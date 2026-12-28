@@ -38,6 +38,10 @@ data class GarageCar(
     val waiting: Boolean = false,
     /** Whose seat it took. */
     val swapped: String? = null,
+    /** It sits out only because all seats are taken, and could drive. */
+    val reserve: Boolean = false,
+    /** Its battery is low or worn, and you did not pick it yourself. */
+    val tired: Boolean = false,
 ) {
     val onCharger get() = battery.onCharger
 }
@@ -46,10 +50,10 @@ data class GarageCar(
 fun List<GarageCar>.onCharger(): String? = chargerLine(filter { it.onCharger && it.role != Role.OFF && it.link == LinkState.READY }.map { it.name })
 
 /** The cars that take part: yours and, in a campaign match, only one other. */
-fun List<GarageCar>.lineUp(m: Match?): List<GarageCar> {
+fun List<GarageCar>.lineUp(m: Match?, stars: Set<String> = emptySet()): List<GarageCar> {
     val on = filter { it.role != Role.OFF && !(it.silent && it.role == Role.RIVAL) }
-    val one = Campaign.against(m ?: return on, on.filter { it.role == Role.RIVAL }, { it.link == LinkState.READY }, { it.model.id })
-    return on.filter { it.role == Role.HUMAN || it === one }
+    val one = Campaign.against(m ?: return on, filter { (it.role == Role.RIVAL && !it.silent) || it.reserve }, { it.link == LinkState.READY }, { it.model.id }, { it.tired }, stars)
+    return filter { it.role == Role.HUMAN || it === one }
 }
 
 /**
@@ -81,6 +85,9 @@ object Hub : CarEvents {
 
     private var sims: List<SimCar> = emptyList()
     private val roles = LinkedHashMap<String, Role>()
+    /** Cars you gave a seat or sent to the bench yourself. The game does not overrule that. */
+    private val picked = HashSet<String>()
+    private val benched = HashSet<String>()
     /** The car that last took another one's seat, and what to say about it. */
     private var swap: Pair<String, String>? = null
     private val volts = HashMap<String, Int>()
@@ -207,7 +214,7 @@ object Hub : CarEvents {
         engine.stop(now())
         val s = _settings.value
         var ready: Track? = null
-        roles.clear()
+        roles.clear(); picked.clear(); benched.clear()
         health.clear()
         watch.reset()
         Trace.i(TAG, "event=world practice=${s.practice} layout=${s.practiceLayout}")
@@ -237,15 +244,18 @@ object Hub : CarEvents {
         engine.setRoster(all.map { p ->
             val m = spec.car(p.model)
             // A car that never answers cannot race. It gets its place back at the next start after it has answered.
-            val role = (roles[p.id] ?: Role.OFF).let { if (it == Role.RIVAL && !p.simulated && healthOf(p.id).silent(now())) Role.OFF else it }
+            val role = (if (isRival(p)) Role.RIVAL else roles[p.id] ?: Role.OFF).let { if (it == Role.RIVAL && !p.simulated && healthOf(p.id).silent(now())) Role.OFF else it }
             Entry(p.id, nameOf(p), m, colours[m.id] ?: DEFAULT_RGB, if (against != null && role == Role.RIVAL && p.id != against) Role.OFF else role, kitFor(p, m))
         })
         all.forEach { engine.onLink(it.id, here(it), now()) }
     }
 
+    /** In a campaign match the rival may take a car that would otherwise sit out. The car you drive is always yours. */
+    private fun isRival(p: CarPort) = roles[p.id] == Role.RIVAL || (p.id == against && roles[p.id] != Role.HUMAN)
+
     private fun kitFor(p: CarPort, m: CarModel): Kit {
         val match = currentMatch
-        if (roles[p.id] == Role.RIVAL) return if (match != null) spec.rivalKit(match.loadout, m, match.carLevel) else spec.rivalKit("loadout_battle_aggressive_t$quickTier", m, QUICK_LEVEL.getValue(quickTier))
+        if (isRival(p)) return if (match != null) spec.rivalKit(match.loadout, m, match.carLevel) else spec.rivalKit("loadout_battle_aggressive_t$quickTier", m, QUICK_LEVEL.getValue(quickTier))
         return myKit(m)
     }
 
@@ -267,7 +277,7 @@ object Hub : CarEvents {
 
     private fun myKit(m: CarModel) = career.kit(m, _progress.value.car(m.id))
 
-    private fun rivalCar(m: Match): String? = Campaign.against(m, ports().filter { (roles[it.id] ?: Role.RIVAL) == Role.RIVAL }, ::here, { spec.car(it.model).id })?.id
+    private fun rivalCar(m: Match): String? = garageNow(now()).lineUp(m, _progress.value.stars).firstOrNull { it.role != Role.HUMAN }?.id
 
     private fun nameOf(p: CarPort): String = nameOf(p.id, p.model)
     private fun nameOf(id: String, model: Int?): String = prefs.getString("name:$id", null)?.takeIf { it.isNotBlank() }
@@ -304,7 +314,26 @@ object Hub : CarEvents {
         if (now != _missing.value) { _missing.value = now; Trace.i(TAG, if (now == null) "event=nothing_missing" else "event=missing title='${now.title}' connected=$ready") }
     }
 
+    private fun tired(p: CarPort) = !p.simulated && p.id !in picked && batteryOf(p.id).view(now()).let { it.low || it.worn }
+    private fun reserve(p: CarPort) = roles[p.id] == Role.OFF && p.id !in benched && here(p) && !healthOf(p.id).silent(now()) && !batteryOf(p.id).view(now()).onCharger
+
+    /** Before a race: a car that is switched off or worn out gives its seat to a good one that would only watch. */
+    private fun fillSeats() {
+        if (_settings.value.practice) return
+        fun of(id: String) = port(id)
+        val moves = Seats.fill(roles, ports().map { it.id }, { id -> of(id)?.let { here(it) && !healthOf(id).silent(now()) } == true }, { id -> of(id)?.let { reserve(it) } == true }, { id -> of(id)?.let { tired(it) } == true })
+        moves.forEach { Trace.i(TAG, "event=seat_taken car=${it.car} instead=${it.instead}") }
+        moves.lastOrNull { it.instead != null }?.let { m ->
+            val out = m.instead!!; val p = of(out)
+            swap = m.car to "${nameOf(out, p?.model ?: known.model(out))} ${if (p != null && here(p)) "has a weak battery" else "is not here"}, so ${nameOf(m.car, of(m.car)?.model)} drives instead."
+        }
+    }
+
+    /** The page before the start is open: it should show who really drives. */
+    fun prepare() = post("prepare") { fillSeats(); roster() }
+
     fun setRole(id: String, role: Role) = post("role") {
+        if (role == Role.OFF) { benched.add(id); picked.remove(id) } else { picked.add(id); benched.remove(id) }
         if (role == Role.HUMAN) prefs.edit().putString("my_car", id).apply()
         val out = Seats.take(roles, id, role) { o -> port(o)?.let { here(it) } == true }
         swap = out?.let { o -> id to "${Seats.RACERS} cars can race, so ${nameOf(o, port(o)?.model)} sits out now." }
@@ -356,7 +385,7 @@ object Hub : CarEvents {
     fun scan() = post("scan") { against = null; roster(); engine.startScan(now()) }
     fun startMatch(m: Match) = post("match") { if (Campaign.locked(m, _progress.value) == null) { _match.value = m; guest = null; begin(Campaign.setup(m, _settings.value.speedLimit, spec.climb)) } }
     fun startQuick(mode: Mode, target: Int, tier: Int, who: String? = null) = post("quick") { _match.value = null; guest = who; quickTier = tier; begin(Setup(mode, target, tier, _settings.value.speedLimit, Setup.QUICK.getValue(tier))) }
-    private fun begin(s: Setup) { ended = false; _award.value = null; engine.stop(now()); against = currentMatch?.let { rivalCar(it) }; roster(); sims.forEach { it.putDown(0) }; feats.start(ports().firstOrNull { roles[it.id] == Role.HUMAN }?.id); _fresh.value = null; engine.start(s, now()) }
+    private fun begin(s: Setup) { ended = false; _award.value = null; engine.stop(now()); fillSeats(); against = currentMatch?.let { rivalCar(it) }; roster(); sims.forEach { it.putDown(0) }; feats.start(ports().firstOrNull { roles[it.id] == Role.HUMAN }?.id); _fresh.value = null; engine.start(s, now()) }
     /** This part of the story has been told. */
     fun told(id: String) = post("told") { if (id !in _progress.value.seen) keep(_progress.value.let { it.copy(seen = it.seen + id) }) }
     fun stop() = post("stop") { engine.stop(now()) }
@@ -447,11 +476,13 @@ object Hub : CarEvents {
         }
         _view.value = v
         lookForMissing(t)
-        _garage.value = ports().map { p ->
-            val m = spec.car(p.model)
-            val power = if (p.state == LinkState.READY) batteryOf(p.id).view(t) else BatteryView()
-            GarageCar(p.id, nameOf(p), m, m !== spec.unknownCar, colours[m.id] ?: DEFAULT_RGB, roles[p.id] ?: Role.OFF, if (p.state == LinkState.READY && !here(p)) LinkState.CONNECTING else p.state, power, p.simulated, myKit(m), volts[p.id].takeIf { !power.onCharger }, !p.simulated && healthOf(p.id).silent(t), !p.wanted, swap?.takeIf { it.first == p.id }?.second)
-        }
+        _garage.value = garageNow(t)
+    }
+
+    private fun garageNow(t: Long) = ports().map { p ->
+        val m = spec.car(p.model)
+        val power = if (p.state == LinkState.READY) batteryOf(p.id).view(t) else BatteryView()
+        GarageCar(p.id, nameOf(p), m, m !== spec.unknownCar, colours[m.id] ?: DEFAULT_RGB, roles[p.id] ?: Role.OFF, if (p.state == LinkState.READY && !here(p)) LinkState.CONNECTING else p.state, power, p.simulated, myKit(m), volts[p.id].takeIf { !power.onCharger }, !p.simulated && healthOf(p.id).silent(t), !p.wanted, swap?.takeIf { it.first == p.id }?.second, reserve(p), tired(p))
     }
 
     private fun pattern(fx: LightFx, rgb: Int): ByteArray {

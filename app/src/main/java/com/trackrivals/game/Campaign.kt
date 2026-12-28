@@ -6,8 +6,20 @@ object Campaign {
 
     fun stars(n: Int) = if (n == 1) "1 star" else "$n stars"
 
-    /** In a campaign match you drive against one rival: in the car it likes best if that is here, or else in the first one that is not yours. */
-    fun <T> against(m: Match, rivals: List<T>, ready: (T) -> Boolean, model: (T) -> String): T? = rivals.filter(ready).ifEmpty { rivals }.let { all -> all.firstOrNull { model(it) == m.preferredCar } ?: all.firstOrNull() }
+    /**
+     * In a campaign match you drive against one rival. It takes the car that a star you still need asks for, else the one it likes
+     * best, else the truck, else the first one that is not yours.
+     * @param tired a car with a low or worn battery is only used if there is no other
+     */
+    fun <T> against(m: Match, rivals: List<T>, ready: (T) -> Boolean, model: (T) -> String, tired: (T) -> Boolean = { false }, stars: Set<String> = emptySet()): T? {
+        val all = rivals.filter { ready(it) && !tired(it) }.ifEmpty { rivals.filter(ready) }.ifEmpty { rivals }
+        fun find(id: String?) = all.firstOrNull { model(it) == id }
+        return m.goals.filter { it.id !in stars }.firstNotNullOfOrNull { find(it.rivalDrives) } ?: find(m.preferredCar) ?: find(STAND_IN) ?: all.firstOrNull()
+    }
+
+    /** A car that is here and that a star you still need asks you to drive, if you are not in it already. */
+    fun <T> better(m: Match, stars: Set<String>, mine: String?, cars: List<T>, model: (T) -> String): T? =
+        m.goals.filter { it.id !in stars && it.youDrive != null }.let { g -> if (g.any { it.youDrive == mine }) null else g.firstNotNullOfOrNull { cars.firstOrNull { c -> model(c) == it.youDrive } } }
 
     /** The match to play next: the first open one that still has a star to win, or null when all 81 are yours. */
     fun next(spec: Spec, p: Progress): Match? = spec.matches.filter { m -> locked(m, p) == null }.let { open -> open.filter { m -> m.goals.none { it.id in p.stars } }.minByOrNull { it.number } ?: open.firstOrNull { m -> m.goals.any { it.id !in p.stars } } }
@@ -38,6 +50,9 @@ object Campaign {
         g.underS?.let { append(" in under $it seconds") }
         if (length == 3) append(" the match")
     }
+
+    /** The truck. The original's rivals drove it or the muscle car. */
+    private const val STAND_IN = "car_truck"
 
     val TIERS = mapOf(1 to "Bronze", 2 to "Silver", 3 to "Gold")
 }

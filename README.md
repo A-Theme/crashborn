@@ -74,7 +74,7 @@ Each one races you at bronze, silver and gold. That makes 27 matches and 81 goal
 - **The Shock Strip.** The speed strip works from the first race, and the game never uses it to push a car past its speed limit.
 - **Scan your own track.** One car drives a lap and the game draws the map. Eight ready-made layouts help you build one.
 - **Cars that park themselves.** After a race they drive back slowly and line up behind the starting line, ready for the next one.
-- **Straight answers about batteries.** Each car shows its charge, and the game reconnects a car that drops out by itself.
+- **Straight answers about batteries.** Each car shows its charge, and the game reconnects a car that drops out by itself. One with a dead or worn battery gives its place to a car that can drive.
 - **No cars at hand?** Practice cars drive on the screen, so you can play the whole campaign without any.
 - **Touch or controller.** A Pro Controller or Joy-Con works too.
 
@@ -129,7 +129,7 @@ This is a hobby project in testing, not a finished product.
 
 | | |
 |:--|:--|
-| ✅ Tested by machine | 180 automatic tests, including the whole campaign with simulated cars, damaged messages and unknown track pieces |
+| ✅ Tested by machine | 183 automatic tests, including the whole campaign with simulated cars, damaged messages and unknown track pieces |
 | ✅ Tried with real cars | Scanning a home track, driving laps, and five cars connected at once |
 | ⬜ Not proven yet | How neatly real cars line up after a race, how the tougher late rivals feel, a full race with five cars, the whole campaign on real track, and any phone other than the S25 Ultra |
 | ⬜ Known limits | One human player per phone. The three big trucks race by the normal cars' rules. |

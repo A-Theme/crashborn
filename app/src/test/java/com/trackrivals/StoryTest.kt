@@ -82,6 +82,7 @@ class StoryTest {
             // Wins two stars, or all if the next match needs them.
             assertNull("${m.number} is open", Campaign.locked(m, p))
             p = p.copy(stars = p.stars + m.goals.map { it.id }, boxes = p.boxes + m.number)
+            if (m.number == 3) { assertFalse("ride_truck" in told); p = p.with("car_truck", p.car("car_truck").copy(xp = 60)) }
             tell()
             assertTrue("match_${m.number}", "match_${m.number}" in told)
         }

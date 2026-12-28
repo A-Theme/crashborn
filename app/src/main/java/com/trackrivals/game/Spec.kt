@@ -181,11 +181,12 @@ class Spec(read: (String) -> String) {
         .map { Rival(it.getString("id"), it.getString("name"), it.getString("who"), it.getString("line"), it.getString("colour"), it.getJSONArray("file").strings(), if (it.has("face")) crop(it) else null) }.associateBy { it.id }
 
     val story: Story = load("story.json").let { o ->
-        fun panels(s: JSONObject, at: String) = s.getJSONArray("panels").objects().map { p -> Frame(p.optString("at", at), p.getString("who"), p.optString("cut") == "face", p.optString("prop").ifEmpty { null }, p.optString("cap").ifEmpty { null }, p.optString("says").ifEmpty { null }) }
+        fun panels(s: JSONObject, at: String) = s.getJSONArray("panels").objects().map { p -> Frame(p.optString("at", at), p.getString("who"), p.optString("cut") == "face", p.optString("prop").ifEmpty { null }, p.optString("cap").ifEmpty { null }, p.optString("says").ifEmpty { null }, p.optString("car").ifEmpty { null }) }
         fun wall(n: Int, w: JSONObject) = Wall(n, w.optString("id", "sixteen"), w.getString("name"), w.getString("how"), w.getString("page"))
         Story(people.getJSONObject("hero").let { Hero(it.getString("name"), it.getString("who"), crop(it)) },
             o.getJSONArray("chapters").objects().map { Scene(it.getString("id"), it.getString("title"), panels(it, "home"), chapter = it.getInt("chapter")) },
             o.getJSONArray("scenes").objects().map { val n = it.getInt("match"); Scene("match_$n", it.getString("title"), panels(it, matches[n - 1].rival), match = n) },
+            o.getJSONArray("rides").objects().map { Scene(it.getString("id"), it.getString("title"), panels(it, "home"), car = it.getString("car")) },
             o.getJSONObject("epilogue").let { Scene(it.getString("id"), it.getString("title"), panels(it, "victory")) },
             o.getJSONArray("walls").objects().mapIndexed { i, w -> wall(i + 1, w) }, wall(16, o.getJSONObject("sixteen")))
     }

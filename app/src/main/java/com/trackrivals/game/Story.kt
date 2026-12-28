@@ -1,13 +1,13 @@
 package com.trackrivals.game
 
-/** One picture of a comic page. @param at whose light it is in @param cap what the hero thinks @param says what [who] says */
-class Frame(val at: String, val who: String, val face: Boolean, val prop: String?, val cap: String?, val says: String?)
+/** One picture of a comic page. @param at whose light it is in @param cap what the hero thinks @param says what [who] says @param car the car in the picture, or null for the one you drive */
+class Frame(val at: String, val who: String, val face: Boolean, val prop: String?, val cap: String?, val says: String?, val car: String? = null)
 
 /** The things ui/Props.kt can draw. */
-val PROPS = setOf("door", "knock", "seats", "empty", "wall", "file", "book", "chapter", "radio", "list", "whistle", "rain", "bench", "case", "loaf")
+val PROPS = setOf("door", "knock", "seats", "empty", "wall", "file", "report", "book", "chapter", "radio", "list", "whistle", "rain", "bench", "case", "loaf")
 
-/** A few pictures that tell one thing. It belongs to a chapter, to the first win of a match, or to the very end. */
-class Scene(val id: String, val title: String, val panels: List<Frame>, val chapter: Int = 0, val match: Int = 0)
+/** A few pictures that tell one thing. It belongs to a chapter, to the first win of a match, to a car you have driven, or to the very end. */
+class Scene(val id: String, val title: String, val panels: List<Frame>, val chapter: Int = 0, val match: Int = 0, val car: String? = null)
 
 /** One of the hero's fifteen crashes. Its page opens when you earn the mark, by driving in a certain way. */
 class Wall(val number: Int, val id: String, val name: String, val how: String, val page: String)
@@ -53,18 +53,19 @@ class Chatter(private val voice: Voice?, private val seed: Int = 0) {
 data class Met(val won: Int = 0, val lost: Int = 0, val wonLast: Boolean = false)
 
 /** The story. None of it changes a rule, a goal, a price or how a rival drives. */
-class Story(val hero: Hero, val chapters: List<Scene>, val matches: List<Scene>, val epilogue: Scene, val walls: List<Wall>, val sixteen: Wall) {
-    val all = chapters + matches + epilogue
+class Story(val hero: Hero, val chapters: List<Scene>, val matches: List<Scene>, val rides: List<Scene>, val epilogue: Scene, val walls: List<Wall>, val sixteen: Wall) {
+    val all = chapters + matches + rides + epilogue
     fun of(id: String) = all.firstOrNull { it.id == id }
 
     fun open(s: Scene, spec: Spec, p: Progress): Boolean = when {
         s.chapter > 0 -> p.stars.size >= starsFor(s, spec)
         s.match > 0 -> s.match in p.boxes
+        s.car != null -> p.car(s.car).xp > 0
         else -> p.stars.size == spec.goals.size
     }
 
     fun starsFor(chapter: Scene, spec: Spec) = spec.matches.filter { it.chapter == chapter.chapter }.minOf { it.starsNeeded }
 
     /** What has not been told yet, in order: how it all began, then what the last wins brought, then the next chapter. */
-    fun due(spec: Spec, p: Progress): Scene? = (chapters.take(1) + matches + chapters.drop(1) + epilogue).firstOrNull { it.id !in p.seen && open(it, spec, p) }
+    fun due(spec: Spec, p: Progress): Scene? = (chapters.take(1) + matches + rides + chapters.drop(1) + epilogue).firstOrNull { it.id !in p.seen && open(it, spec, p) }
 }

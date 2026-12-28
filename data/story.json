@@ -3,7 +3,7 @@
   "Written for this game. Nothing is taken or adapted from the old one, and nothing here changes a rule, a goal, a loadout, a price or how a rival drives.",
   "cap: what the hero thinks. says: what the person in the picture says. The hero never says anything out loud until the last panel of the ending.",
   "at: whose light the panel is in (a rival, hall, home or victory). who: hero, a rival, car or nobody. cut: face or body. prop: what is drawn when nobody is there.",
-  "Chapters open with the stars that open their first match. A match's scene opens with its first win. A wall opens with its mark."
+  "Chapters open with the stars that open their first match. A match's scene opens with its first win. A ride opens when you have finished a match in that car. A wall opens with its mark."
  ],
  "chapters": [
   {"id": "chapter_1", "chapter": 1, "title": "Unbuckled", "panels": [
@@ -181,6 +181,16 @@
    {"at": "hall", "who": "nobody", "prop": "seats", "cap": "Eleven faces. Eleven open belts. Nobody moved."},
    {"at": "hall", "who": "hero", "cut": "face", "cap": "I have never said a word out loud. I wasn't sure how you start."},
    {"at": "victory", "who": "hero", "cut": "body", "says": "It's allowed."}
+  ]}
+ ],
+ "rides": [
+  {"id": "ride_truck", "car": "car_truck", "title": "Ironhorn", "panels": [
+   {"at": "home", "who": "car", "car": "car_truck", "cap": "It stood under a sheet at the back. Grey and blue squares all over, so that nobody would notice it. I noticed."},
+   {"at": "hall", "who": "nobody", "prop": "report", "cap": "They aimed it at a wall, once. The report is one line long."},
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "After that, nobody asked for it again. I know how that goes."},
+   {"at": "home", "who": "hero", "cut": "body", "cap": "The belt still fits. Somebody has scratched a little pair of horns into the dashboard."},
+   {"at": "home", "who": "car", "car": "car_truck", "cap": "It never hurries and it never sulks. When another car drops out, it just rolls up and takes the empty place."},
+   {"at": "victory", "who": "hero", "cut": "body", "cap": "The others call it Ironhorn. I call it the one that turns up."}
   ]}
  ],
  "epilogue": {"id": "epilogue", "title": "Twelve on the grid", "panels": [

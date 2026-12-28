@@ -140,6 +140,8 @@ for c in st['chapters']:
     w(f"## Chapter {c['chapter']}: {c['title']}\n"); scene('Opening', c)
     for m in camp['matches']:
         if m['chapter'] == c['chapter']: s = next(x for x in st['scenes'] if x['match'] == m['match']); scene(f"{s['title']} ({RN[m['rival']]}, {list(T.values())[m['tier'] - 1]})", s)
+w('## The cars\n')
+for r in st['rides']: scene(f"{r['title']} (finish a match in it)", r)
 w('## After all 81 stars\n'); scene(st['epilogue']['title'], st['epilogue'])
 w('## Fifteen walls\n'); w('A mark for driving in a certain way. Label: my own idea, not from the old app. Marks give no coins, stars or experience.\n')
 table(['#', 'Mark', 'How', 'What Tally remembers'], [(i + 1, f"**{x['name']}**", x['how'], x['page']) for i, x in enumerate(st['walls'])] + [(16, f"**{st['sixteen']['name']}**", st['sixteen']['how'], st['sixteen']['page'])])

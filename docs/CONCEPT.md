@@ -29,12 +29,13 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 
 ## What works now, and what comes next
 
-| | This version (0.6.2) | Next |
+| | This version (0.6.3) | Next |
 |---|---|---|
 | Campaign | All nine rivals, 27 matches, 81 goals. Rivals get tougher all the way to the end | Checking the climb in real races |
 | After a race | Every car on the track drives back slowly and lines up behind the starting line, two side by side. **Stop them** halts them | Seeing how neatly real cars line up |
 | Garage | Connect, scan in, battery in percent with charging time and wear, silent cars named, speed setting, workshop | |
-| Story | Six chapters, 27 rival scenes, an ending and an epilogue; 111 comic pictures | Your verdict on it |
+| Seats | Four cars race. One that is switched off, or whose battery is low or worn, gives its seat to a good one that would only watch, unless you chose it yourself. In the campaign the rival takes the car that a star you still need asks for, else its favourite, else the truck | Trying it with five real cars |
+| Story | Six chapters, 27 rival scenes, a page about the truck, an ending and an epilogue; 117 comic pictures | Your verdict on it |
 | Marks | Fifteen, each with a page of Tally's past | |
 | Hero | Still picture on the home, race, story and win screens | |
 | Rivals | Juno, Odell and Mags painted in the hero's style, the other six as figures in shadow. 297 lines: they remember the last race and react to lead changes and the strip | Paint the other six |
