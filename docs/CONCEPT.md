@@ -32,7 +32,7 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 
 ## What works now, and what comes next
 
-| | This version (0.6.8) | Next |
+| | This version (0.6.9) | Next |
 |---|---|---|
 | Campaign | All nine rivals, 27 matches, 81 goals. Rivals get tougher all the way to the end | Checking the climb in real races |
 | After a race | Every car on the track drives back slowly and lines up behind the starting line, two side by side. **Stop them** halts them | Seeing how neatly real cars line up |
@@ -46,7 +46,7 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 | Story | Six chapters, 27 rival scenes, eleven scenes about the cars, an ending and an epilogue; 159 comic pictures. Ironhorn is Dent's own. A car's scenes open when you have finished a match in it and met its people. Redback is in the story without being on the track, and has a second scene for the day the real one connects. The first two real cars that are none of the five get a scene each | Your verdict on it |
 | Marks | Fifteen, each with a page of Dent's past | |
 | Hero | Still picture on the home, race, story and win screens | |
-| Rivals | Juno, Odell and Mags painted in the hero's style, the other six as figures in shadow. 297 lines: they remember the last race and react to lead changes and the strip | Paint the other six |
+| Rivals | Juno, Odell, Mags, Ciro and Vesper painted in the hero's style, the other four as figures in shadow. 297 lines: they remember the last race and react to lead changes and the strip | Paint the other four |
 | Weapons | All of them, except the rage moves of the big trucks | Their own pictures |
 | Sound | Engines, weapons and laps, made by a script (`tools/make_sounds.py`). Its own page sets the volume of music, effects and voices | |
 | Themes | Six looks for the whole game, chosen on the home screen: Crash Lab (the first), Neon Night, Dust Devil, Blueprint, Arcade and Toxic Shift. Each changes the colours of every page and place (`ui/Theme.kt`) and brings its own 31 effects, made by `tools/make_theme_sounds.py`. Choosing one starts the music that fits it. Characters, cars and rules stay the same | Judging by eye and ear |

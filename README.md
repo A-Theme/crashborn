@@ -28,10 +28,11 @@ Your cars, your track, a full campaign, no internet and nothing to buy.</p>
 
 ## What's new
 
-The source code is at **0.6.8**. The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is still **0.6.3**, so everything in this table comes with the next one, unless you [build it yourself](#build-it).
+The source code is at **0.6.9**. The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is still **0.6.3**, so everything in this table comes with the next one, unless you [build it yourself](#build-it).
 
 | Version | What changed |
 |:--|:--|
+| **0.6.9** | **Ciro Bell** and **Vesper Crane** step out of the shadows: both now have painted portraits |
 | **0.6.8** | **The cars are part of the story.** Eleven scenes tell where each one comes from and who it belongs to. The black and orange car is now called **Cinder**, the blue one **Kingfisher** and the red one **Redback** |
 | **0.6.7** | **Demolition Derby.** The cars drive into each other on purpose, and the last one running wins. **Ram** for a burst of speed, or **Turn** round and meet them head-on. Tried with simulated cars only so far |
 | **0.6.6** | The hero has a new name: **Dent**. In the 0.6.3 download he is still called Tally. He now also thinks during a race and on the results page, 40 thoughts in all |
@@ -50,7 +51,7 @@ The lab is done with you. The track isn't. Nine rivals stand between you and the
 
 ## The rivals
 
-<p align="center"><img src="docs/readme/rivals.webp" alt="Juno Vale, Odell Finch and Mags Tolliver" width="100%"></p>
+<p align="center"><img src="docs/readme/rivals.webp" alt="Juno Vale, Odell Finch, Mags Tolliver, Ciro Bell and Vesper Crane" width="100%"></p>
 
 | | Rival | First words |
 |:-:|:--|:--|
@@ -64,7 +65,7 @@ The lab is done with you. The track isn't. Nine rivals stand between you and the
 | 8 | **Teo Marsh** | "Wind's picking up. So am I." |
 | 9 | **Vesper Crane** | "Everyone gets one lap to impress me." |
 
-Each one races you at bronze, silver and gold. That makes 27 matches and 81 goals. Rivals 4 to 9 are still shadows in the game: their portraits are not painted yet.
+Each one races you at bronze, silver and gold. That makes 27 matches and 81 goals. The Lund Twins, Nana, Rook and Teo are still shadows in the game: their portraits are not painted yet.
 
 ## In the game
 
@@ -200,7 +201,7 @@ On Windows, use `gradlew.bat`. The app lands in `app/build/outputs/apk/release/`
 | [`tools`](tools) | The scripts that draw the cars and make the music and sounds |
 | [`docs`](docs) | The rules, the characters, the cars and a track test |
 
-**Where the art and sound come from:** the cars are drawn from numbers by [our own renderer](tools/art/README.md), and the music and effects are made by the scripts in `tools`. The voices were made with [Kokoro](https://github.com/hexgrad/kokoro). Dent and the three painted rivals were made with the ElevenLabs image generator.
+**Where the art and sound come from:** the cars are drawn from numbers by [our own renderer](tools/art/README.md), and the music and effects are made by the scripts in `tools`. The voices were made with [Kokoro](https://github.com/hexgrad/kokoro). Dent and the five painted rivals were made with the ElevenLabs image generator.
 
 ## Progress
 
@@ -212,9 +213,9 @@ This is a hobby project in testing, not a finished product. It began on 26 Decem
 |:--|:--|:--|
 | Campaign | ✅ All 27 matches and 81 goals | Playing it from start to end on a real track |
 | Ways to race | ✅ Race, Battle, Battle Race, Demolition Derby | Tuning the derby with real cars |
-| Story | ✅ Six chapters, 27 scenes, an epilogue and eleven scenes about the cars | Painting the other six rivals into it |
+| Story | ✅ Six chapters, 27 scenes, an epilogue and eleven scenes about the cars | Painting the last four rivals into it |
 | Voices | ✅ All nine rivals | A voice for Dent |
-| Portraits | 🔧 Dent, Juno, Odell and Mags | The other six rivals |
+| Portraits | 🔧 Dent, Juno, Odell, Mags, Ciro and Vesper | The Lund Twins, Nana, Rook and Teo |
 | Cars | ✅ Pictures for 19 models, with lights that follow the race | Seeing those lights on real cars |
 | Sound and looks | ✅ Ten music styles, six themes | Fine-tuning by ear |
 | Controllers | ✅ Pro Controller | Trying Joy-Cons and others |

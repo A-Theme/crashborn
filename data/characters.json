@@ -42,10 +42,10 @@
    "id": "rival_4",
    "name": "Ciro Bell",
    "who": "Street magician. Makes you watch the wrong car, then strikes. Every win is a trick he won't explain.",
-   "look": "Midnight blue tailcoat, one white glove, a card always up his sleeve.",
+   "look": "Olive-skinned man in his late thirties, swept-back black hair, curled moustache and one raised eyebrow. Midnight blue tailcoat with burnt tails, burnt-orange neckerchief, one white glove, a card always up his sleeve and lock picks on his belt.",
    "colour": "midnight blue",
    "line": "Pick a lane. Any lane. Wrong one.",
-   "file": ["Is paid to make people look the other way.", "Can't bear it when nobody asks.", "Picked the lock on the very first night, and bowed."]
+   "file": ["Is paid to make people look the other way.", "Can't bear it when nobody asks.", "Picked the lock on the very first night, and bowed."], "face": [280, 0, 330]
   },
   {
    "id": "rival_5",
@@ -87,10 +87,10 @@
    "id": "rival_9",
    "name": "Vesper Crane",
    "who": "Owns the track and has never lost on it. Polite, patient, and the last one standing in every tier.",
-   "look": "Long crimson coat, single black feather, keys to the whole arena.",
+   "look": "Pale woman in her mid forties, sharp black bob with one white streak, a single black feather and a polite smile. Long crimson leather coat, a crash-test marker on the collar, keys to the whole arena on her belt.",
    "colour": "crimson",
    "line": "Everyone gets one lap to impress me.",
-   "file": ["Looks at your scarf when she thinks you can't see.", "Took down the wall and bent the road round.", "Said sorry fifteen times. You heard every one."]
+   "file": ["Looks at your scarf when she thinks you can't see.", "Took down the wall and bent the road round.", "Said sorry fifteen times. You heard every one."], "face": [245, 0, 360]
   }
  ],
  "cars": [

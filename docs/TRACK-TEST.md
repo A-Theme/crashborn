@@ -1,8 +1,8 @@
-# Track test for version 0.6.8
+# Track test for version 0.6.9
 
 About 20 minutes with two charged cars. Write down what happens at each step, even if it looks fine. Stop at any point if a car gets hot or keeps dying.
 
-You play the crash test dummy. Juno, Odell and Mags have their pictures; the other six rivals are dark figures for now. Turn the phone's media volume up to hear the engines and weapons.
+You play the crash test dummy. Juno, Odell, Mags, Ciro and Vesper have their pictures; the other four rivals are dark figures for now. Turn the phone's media volume up to hear the engines and weapons.
 
 **Before you start**
 
