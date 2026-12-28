@@ -169,7 +169,7 @@ People have kept these cars alive in very different ways. This is what each proj
 | [Overdrive Arena](https://github.com/Leicas/overdrive-arena) | Windows | Race, Battle | Not mentioned | Not mentioned | MIT |
 | [OpenOverdrive](https://github.com/dschwen/OpenOverdrive) | Android | Driving and lap counting | Not mentioned | Not mentioned | No licence file |
 
-Partydrive's author also [mentions Project V8](https://github.com/MasterAirscrachDev/Anki-Partydrive/issues/5), which shares Partydrive's server. We found no public page for it to read, so it is not in the table.
+There is also [Project V8](https://www.reddit.com/r/AnkiOverdrive/comments/1xx0r5f/project_v8_anki_overdrive_rebuilt_for_modern/), which [shares Partydrive's server](https://github.com/MasterAirscrachDev/Anki-Partydrive/issues/5). We have not compared it yet, so it is not in the table.
 
 **Pick something else if you want…**
 
