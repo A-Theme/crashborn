@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -79,6 +80,7 @@ import com.trackrivals.pad.Pad
 import com.trackrivals.pad.PadTarget
 import com.trackrivals.pad.Pads
 import com.trackrivals.game.CarView
+import com.trackrivals.game.Floor
 import com.trackrivals.game.GameView
 import com.trackrivals.game.GarageCar
 import com.trackrivals.game.Award
@@ -87,6 +89,7 @@ import com.trackrivals.game.ItemView
 import com.trackrivals.game.Match
 import com.trackrivals.game.Phase
 import com.trackrivals.game.Role
+import com.trackrivals.game.drivers
 import com.trackrivals.game.lineUp
 import com.trackrivals.game.onCharger
 import com.trackrivals.game.Campaign
@@ -105,19 +108,28 @@ internal fun buzz(c: Context, ms: Long, strength: Int) = try { c.getSystemServic
 
 /** Before the lights: put the cars in place. */
 @Composable
-fun Grid(cars: List<GarageCar>, m: Match?, who: String?, p: Progress, back: () -> Unit, start: () -> Unit) {
+fun Grid(cars: List<GarageCar>, m: Match?, rivals: List<String>, p: Progress, back: () -> Unit, start: () -> Unit) {
     val on = cars.lineUp(m, p.stars)
+    // Which rival sits in which car. The first one you picked does the talking.
+    val drivers = if (m != null) on.filter { it.role != Role.HUMAN }.associate { it.id to m.rival } else cars.drivers(rivals, p, Hub.spec)
+    val who = rivals.firstOrNull()
+    val crowd = drivers.size > 1
     val better = m?.let { x -> Campaign.better(x, p.stars, cars.firstOrNull { it.role == Role.HUMAN }?.model?.id, cars.filter { it.role != Role.HUMAN && it.link == LinkState.READY && !it.silent && !it.tired && (it.role != Role.OFF || it.reserve) }) { it.model.id } }
     val mood = Script.of(who)
     val (moment, n) = greeting(m, p.met[who], m != null && m.number in p.boxes)
     val charging = cars.onCharger()
     Page(m?.let { "${Hub.spec.rivals.getValue(it.rival).name}, ${Campaign.TIERS[it.tier]}" } ?: "Line up", back, mood, 0.15f, actions = { Key(if (charging == null) "Start" else "Start anyway", main = charging == null, start = true, onClick = start) }) {
+        if (crowd && who != null) Hub.spec.voices[who]?.any(moment, n)?.let { Speech("${Hub.spec.rivals.getValue(who).name}: $it", Modifier.fillMaxWidth()); Aloud(who, it, 350); Spacer(Modifier.height(8.dp)) }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             on.forEach { c ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    HeroCar(c.model.id, "front", mood, c.name, Modifier.weight(1f).fillMaxWidth())
-                    Say(c.name, Type.head)
-                    Say(if (c.role == Role.HUMAN) "You drive" else Hub.spec.rivals[who]?.name ?: "Rival", Type.small.copy(color = Ink.bone))
+                    val r = drivers[c.id]
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        HeroCar(c.model.id, "front", mood, c.name, Modifier.fillMaxSize())
+                        if (crowd && r != null) Box(Modifier.align(Alignment.TopEnd).size(76.dp).plate(Script.of(r).low, line = 2.dp)) { Avatar(r, Script.of(r), Modifier.fillMaxSize(), if (r == who) Act.GREET else Act.IDLE, bust = true) }
+                    }
+                    Say(c.name, Type.head, lines = 1)
+                    Say(if (c.role == Role.HUMAN) "You drive" else Hub.spec.rivals[r]?.name ?: "Rival", Type.small.copy(color = Ink.bone))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Cell(c.battery)
                         c.battery.number?.let { Say(it, Type.head, color = if (c.battery.low) Ink.red else Ink.bone, lines = 1) }
@@ -125,7 +137,7 @@ fun Grid(cars: List<GarageCar>, m: Match?, who: String?, p: Progress, back: () -
                     }
                 }
             }
-            if (who != null) Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (who != null && !crowd) Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Hub.spec.voices[who]?.any(moment, n)?.let { Speech(it, Modifier.fillMaxWidth()); Aloud(who, it, 350) }
                 Avatar(who, mood, Modifier.weight(1f).fillMaxWidth(), Act.GREET)
             }
@@ -184,6 +196,10 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
     val done = ((if (s.mode.byLaps) v.cars.maxOf { it.laps } else v.cars.maxOf { it.knockouts }) * 10 / s.target.coerceAtLeast(1)).coerceIn(0, 10)
     val mood = remember(who, done) { Script.heat(Script.of(who), done / 10f) }
     val table = remember(mood) { Script.table(mood) }
+    val crowd = others.count { it.who != null } > 1
+    val floor = remember { Floor() }
+    val close = { o: CarView -> s.target > 1 && (if (s.mode.byLaps) maxOf(me.laps, o.laps) else maxOf(me.knockouts, o.knockouts)) == s.target - 1 }
+    val talks = others.filter { it.who != null }.associate { o -> o.id to key(o.id) { rivalTalk(o.who!!, me, o, v.stripAt, v.phase == Phase.RUNNING, s.mode.byLaps, close(o), floor.takeIf { crowd }) } }
 
     Box(Modifier.fillMaxSize().background(Ink.asphalt)) {
     Backdrop(table, Modifier.fillMaxSize(), 0.12f, scenery = false)
@@ -206,10 +222,22 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
                 }
                 Say(clock(v.clockMs), Type.figure)
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    others.forEachIndexed { i, o ->
-                        if (i == 0 && who != null) RivalFace(who, mood, me, o, v.stripAt, v.phase == Phase.RUNNING, s.mode.byLaps, close = s.target > 1 && (if (s.mode.byLaps) maxOf(me.laps, o.laps) else maxOf(me.knockouts, o.knockouts)) == s.target - 1)
-                        NameAndBattery("${o.name}  ${if (s.mode.byLaps) "lap ${o.laps}" else "${o.knockouts}"}", o.id, cars)
-                        Bar(o.energy, Ink.yellow, Modifier.fillMaxWidth(), 6.dp)
+                    others.forEach { o ->
+                        val talk = talks[o.id]
+                        if (talk != null && !crowd) RivalFace(mood, talk)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                                val score = if (s.mode.byLaps) "lap ${o.laps}" else "${o.knockouts}"
+                                // Beside a face there is less room, so the score goes next to the bar and a long name cannot hide it.
+                                NameAndBattery(if (crowd) o.name else "${o.name}  $score", o.id, cars)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Bar(o.energy, Ink.yellow, Modifier.weight(1f), 6.dp)
+                                    if (crowd) Say(score, Type.small, color = Ink.bone, lines = 1)
+                                }
+                            }
+                            if (talk != null && crowd) SmallFace(Script.of(talk.rival), talk)
+                        }
+                        if (crowd) Spacer(Modifier.height(3.dp))
                     }
                 }
             }
@@ -220,6 +248,8 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
                 else if (s.target > 1 && (if (s.mode.byLaps) me.laps else v.cars.maxOf { it.knockouts }) == s.target - 1 && me.finishedMs == null) Slam(if (s.mode.byLaps) "LAST LAP" else "ONE TO GO")
                 val fresh by Hub.fresh.collectAsState()
                 fresh?.let { Earned(it, Modifier.align(Alignment.TopCenter)) }
+                // Right below the faces. The one who is speaking has a bright plate behind it.
+                if (crowd) talks.values.firstOrNull { it.said != null }?.let { Speech(it.said!!, Modifier.align(Alignment.TopEnd).widthIn(max = 300.dp), small = true) }
             }
             Notice(v, me, cars)
             if (settings.readings) ReadingStrip(cars, Modifier.fillMaxWidth())
@@ -251,15 +281,32 @@ private fun NameAndBattery(name: String, id: String, garage: List<GarageCar>) = 
     }
 }
 
-/** The rival watches the race from the corner and has something to say about it: when the lead changes, when somebody is hit, and near the end. */
+/** What a rival is saying and how they feel about it. */
+private class Talk(val rival: String) {
+    var said by mutableStateOf<String?>(null)
+    var glad by mutableStateOf(false)
+    var down by mutableStateOf(false)
+    var hits by mutableIntStateOf(0)
+    val act get() = if (down) Act.SLUMP else if (glad) Act.CHEER else Act.IDLE
+}
+
+/**
+ * A rival has something to say about the race: when the lead changes, when somebody is hit, and near the end.
+ * @param floor shared by all of them if there are several, so that only one speaks at a time
+ */
 @Composable
-private fun RivalFace(rival: String, mood: Mood, me: CarView, them: CarView, stripAt: Long, running: Boolean, laps: Boolean, close: Boolean) {
+private fun rivalTalk(rival: String, me: CarView, them: CarView, stripAt: Long, running: Boolean, laps: Boolean, close: Boolean, floor: Floor?): Talk {
+    val state = remember(rival) { Talk(rival) }
     val talk = remember(rival) { Chatter(Hub.spec.voices[rival], Hub.progress.value.met[rival]?.let { it.won + it.lost } ?: 0) }
-    var said by remember { mutableStateOf<String?>(null) }
     var count by remember { mutableIntStateOf(0) }
-    fun say(moment: String, urgent: Boolean = false) { talk.say(moment, SystemClock.elapsedRealtime(), urgent)?.let { said = it; count++ } }
-    LaunchedEffect(count) { said?.let { delay(Chatter.shownFor(Hub.spec.spoken[voiceKey(rival, it)])); said = null } }
-    key(count) { Aloud(rival, said) }
+    fun shown(line: String) = Chatter.shownFor(Hub.spec.spoken[voiceKey(rival, line)])
+    fun say(moment: String, urgent: Boolean = false) {
+        val now = SystemClock.elapsedRealtime()
+        if (floor?.free(now, urgent) == false) return
+        talk.say(moment, now, urgent)?.let { floor?.take(now, shown(it)); state.said = it; count++ }
+    }
+    LaunchedEffect(count) { state.said?.let { delay(shown(it)); state.said = null } }
+    key(count) { Aloud(rival, state.said) }
     LaunchedEffect(running) { if (running) say("start") }
     // Side by side the places change all the time, so a new order has to last a moment before it is worth a word.
     val ahead = me.place < them.place
@@ -273,21 +320,29 @@ private fun RivalFace(rival: String, mood: Mood, me: CarView, them: CarView, str
     }
     val zap = remember { longArrayOf(0) }
     LaunchedEffect(stripAt) { if (stripAt != 0L) zap[0] = SystemClock.elapsedRealtime() }
-    LaunchedEffect(me.out) { if (me.out) say("hits_you", true) }
+    // With several of them, only the one who did it has a reason to be glad, and only you are worth a word.
+    val gotYou = me.out && (floor == null || me.outBy == them.id)
+    LaunchedEffect(gotYou) { if (gotYou) say("hits_you", true) }
     // On a short track the strip can catch the rival on every lap: the first time always gets a word, after that only now and then.
     var caught by remember { mutableIntStateOf(0) }
-    LaunchedEffect(them.out) { if (them.out) { delay(60); if (SystemClock.elapsedRealtime() - zap[0] < 400) say("strip", caught++ == 0) else say("gets_hit", true) } }
+    LaunchedEffect(them.out) { if (them.out && (floor == null || them.outBy == me.id)) { delay(60); if (SystemClock.elapsedRealtime() - zap[0] < 400) say("strip", caught++ == 0) else say("gets_hit", true) } }
     LaunchedEffect(close) { if (close) say("close", true) }
-    var glad by remember { mutableStateOf(false) }
-    var hits by remember { mutableIntStateOf(0) }
-    LaunchedEffect(me.out) { if (me.out) { glad = true; delay(1_900); glad = false } }
-    LaunchedEffect(them.out) { if (them.out) hits++ }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { said?.let { Speech(it, small = true) } }
-        // The plate behind the face shows how it is going for them, also when the face is a painting and cannot.
-        Box(Modifier.size(64.dp).plate(if (them.out) Ink.red else if (glad) Ink.yellow else mood.low, line = 2.dp)) { Avatar(rival, mood, Modifier.fillMaxSize(), if (them.out) Act.SLUMP else if (glad) Act.CHEER else Act.IDLE, bust = true, jolt = hits) }
-    }
+    LaunchedEffect(gotYou) { if (gotYou) { state.glad = true; delay(1_900); state.glad = false } }
+    LaunchedEffect(them.out) { state.down = them.out; if (them.out) state.hits++ }
+    return state
 }
+
+/** The rival watches the race from the corner, with what they say beside them. The plate behind the face shows how it is going for them, also when the face is a painting and cannot. */
+@Composable
+private fun RivalFace(mood: Mood, t: Talk) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { t.said?.let { Speech(it, small = true) } }
+    Box(Modifier.size(64.dp).plate(if (t.down) Ink.red else if (t.glad) Ink.yellow else mood.low, line = 2.dp)) { Avatar(t.rival, mood, Modifier.fillMaxSize(), t.act, bust = true, jolt = t.hits) }
+}
+
+/** One of several rivals, beside the name of the car they drive. */
+@Composable
+private fun SmallFace(mood: Mood, t: Talk) =
+    Box(Modifier.size(40.dp).plate(if (t.down) Ink.red else if (t.glad) Ink.yellow else if (t.said != null) Ink.bone else mood.low, line = 2.dp)) { Avatar(t.rival, mood, Modifier.fillMaxSize(), t.act, bust = true, jolt = t.hits) }
 
 /** Two words across the track when it gets serious. They slam in, stay a moment and are gone. */
 @Composable
@@ -403,9 +458,13 @@ private fun ItemKey(slot: Int, v: ItemView, size: Int) {
 }
 
 @Composable
-fun Results(v: GameView, m: Match?, who: String?, p: Progress, a: Award?, all: Boolean, again: () -> Unit, done: () -> Unit) {
+fun Results(v: GameView, m: Match?, picked: String?, p: Progress, a: Award?, all: Boolean, again: () -> Unit, done: () -> Unit) {
     val r = v.result ?: return
     val s = r.setup
+    val field = v.cars.filter { it.role != Role.OFF }.sortedBy { it.place }
+    // Whoever won has the last word. If that was you, it is the first rival you picked.
+    val who = if (r.won) picked else field.first().let { it.who ?: picked.takeIf { _ -> field.none { c -> c.who != null } } }
+    val crowd = field.count { it.who != null } > 1
     val mood = if (r.won) Script.victory else Script.of(who)
     val met = p.met[who]
     val (moment, n) = farewell(m, met, r.won, if (r.won) a?.prize != null else (met?.lost ?: 0) <= 1)
@@ -415,9 +474,9 @@ fun Results(v: GameView, m: Match?, who: String?, p: Progress, a: Award?, all: B
         Backdrop(mood, Modifier.fillMaxSize(), 0.16f)
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout).padding(20.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Say(if (r.won) "You win" else "${v.cars.filter { it.role != Role.OFF }.minBy { it.place }.name} wins", Type.poster, color = if (r.won) Ink.yellow else Ink.bone, lines = 2)
+                Say(if (r.won) "You win" else "${field.first().name} wins", Type.poster, color = if (r.won) Ink.yellow else Ink.bone, lines = 2)
                 if (who != null) Hub.spec.voices[who]?.any(moment, n)?.let { Say(Hub.spec.rivals.getValue(who).name + (met?.let { t -> ".  You ${t.won}, them ${t.lost}" } ?: ""), Type.small); Spacer(Modifier.height(6.dp)); Speech(it); Aloud(who, it, 1_100) }
-                val first = v.cars.filter { it.role != Role.OFF }.minBy { it.place }
+                val first = field.first()
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                     HeroCar(first.model.id, "front", mood, first.name, Modifier.weight(if (r.won) 1f else 1.5f).fillMaxHeight())
                     if (r.won) HeroPicture(Modifier.weight(1f).fillMaxHeight().offset(y = 20.dp), whole = true) else if (who != null) Avatar(who, mood, Modifier.weight(1f).fillMaxHeight(), act)
@@ -426,10 +485,13 @@ fun Results(v: GameView, m: Match?, who: String?, p: Progress, a: Award?, all: B
             Column(Modifier.weight(1.1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
               Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Panel(Modifier.fillMaxWidth()) {
-                    v.cars.filter { it.role != Role.OFF }.sortedBy { it.place }.forEach { c ->
+                    field.forEach { c ->
                         Row(Modifier.padding(vertical = 1.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Say("${c.place}", Type.head, Modifier.width(18.dp))
-                            Say(c.name, Type.head, Modifier.weight(1f), lines = 1)
+                            Column(Modifier.weight(1f)) {
+                                Say(c.name, Type.head, lines = 1)
+                                if (crowd) Say(Hub.spec.rivals[c.who]?.let { x -> x.name + (p.met[x.id]?.let { t -> ". You ${t.won}, them ${t.lost}" } ?: "") } ?: if (c.role == Role.HUMAN) "You" else "Rival", Type.small, lines = 1)
+                            }
                             Say((if (s.mode.byLaps) c.finishedMs?.let { clock(it) } ?: "${c.laps} of ${s.target} laps" else "${c.knockouts} knockouts") + (c.bestLapMs?.let { ", best lap ${clock(it)}" } ?: ""), Type.small)
                         }
                     }

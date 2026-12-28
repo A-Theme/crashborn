@@ -79,7 +79,7 @@ object Cmd {
 
     fun setOffset(offsetMm: Float) = frame(Msg.SET_OFFSET) { putFloat(offsetMm) }
 
-    /** One channel of a light pattern. Intensity 0..14. */
+    /** One channel of a light pattern. Intensity 0..14; for a flash [start] and [end] are moments, 0..11. [cycles] is per ten seconds. */
     class Channel(val channel: Int, val effect: Int, val start: Int, val end: Int, val cycles: Int)
 
     /** Always the full 3-channel frame, as drive-sdk sends it. */
@@ -95,10 +95,16 @@ object Cmd {
     }
 
     const val CH_RED = 0
+    const val CH_TAIL = 1
     const val CH_BLUE = 2
     const val CH_GREEN = 3
+    /** The two front lights: left and right, or red and green, depending on the car. */
+    const val CH_FRONT_A = 4
+    const val CH_FRONT_B = 5
     const val FX_STEADY = 0
     const val FX_THROB = 2
+    const val FX_FLASH = 3
+    const val FX_RANDOM = 4
 
     /** Hard ceiling for any speed command. The fastest value in the spec is 1.9 m/s plus a 0.6 m/s boost. */
     const val MAX_SPEED_MM = 2500

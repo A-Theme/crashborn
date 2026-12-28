@@ -37,10 +37,10 @@ fun TrackRivals(findCars: () -> Unit) {
     var mode by rememberSaveable { mutableStateOf(Mode.RACE) }
     var target by rememberSaveable { mutableIntStateOf(5) }
     var tier by rememberSaveable { mutableIntStateOf(1) }
-    var guest by rememberSaveable { mutableStateOf<String?>("rival_1") }  // who sits in the other car in a quick race
+    var guests by rememberSaveable { mutableStateOf(listOf("rival_1")) }  // who you want to meet in a quick race
     var reading by rememberSaveable { mutableStateOf<String?>(null) }      // a part of the story opened again
     val match = Hub.spec.matches.firstOrNull { it.number == matchNo }
-    val who = if (match != null) match.rival else guest
+    val who = if (match != null) match.rival else guests.firstOrNull()
     val home = { screen = Screen.HOME }
     var last by rememberSaveable { mutableStateOf(Screen.CAMPAIGN) }     // the door you took from the home screen
     var soundFrom by rememberSaveable { mutableStateOf(Screen.HOME) }    // the sound page opens from two places
@@ -48,7 +48,7 @@ fun TrackRivals(findCars: () -> Unit) {
     fun start() {
         // Looked up again here: a choice made in this same tap is not in [match] yet.
         val m = Hub.spec.matches.firstOrNull { it.number == matchNo }
-        if (m != null) Hub.startMatch(m) else Hub.startQuick(mode, target, tier, guest)
+        if (m != null) Hub.startMatch(m) else Hub.startQuick(mode, target, tier, guests)
     }
     // Practice cars need no lining up, but a campaign rival still has something to say first.
     fun lineUp(back: Screen) { from = back; if (settings.practice && matchNo == 0) start() else { Hub.prepare(); screen = Screen.GRID } }
@@ -87,7 +87,7 @@ fun TrackRivals(findCars: () -> Unit) {
         screen == Screen.CAMPAIGN && due != null -> androidx.compose.runtime.key(due.id) { Comic(due) { Hub.told(due.id) } }
         screen == Screen.STORY -> StoryPage(progress, home) { reading = it.id }
         screen == Screen.CAMPAIGN -> CampaignPage(v, cars, progress, home, go) { matchNo = it.number; lineUp(Screen.CAMPAIGN) }
-        screen == Screen.QUICK -> QuickPage(v, cars, progress, guest, home, go) { m, t, l, g -> guest = g; matchNo = 0; mode = m; target = t; tier = l; lineUp(Screen.QUICK) }
-        screen == Screen.GRID -> Grid(cars, match, who, progress, { screen = from }, ::start)
+        screen == Screen.QUICK -> QuickPage(v, cars, progress, guests, home, go) { m, t, l, g -> guests = g; matchNo = 0; mode = m; target = t; tier = l; lineUp(Screen.QUICK) }
+        screen == Screen.GRID -> Grid(cars, match, if (match != null) listOf(match.rival) else guests, progress, { screen = from }, ::start)
     } } }
 }

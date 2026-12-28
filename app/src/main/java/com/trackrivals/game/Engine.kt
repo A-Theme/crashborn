@@ -19,6 +19,7 @@ interface CarBus {
     fun lane(car: String, offsetMm: Float)
     fun calibrate(car: String)
     fun lights(car: String, fx: LightFx, rgb: Int)
+    fun lamps(car: String, fx: LampFx) = Unit
     fun log(line: String)
     /** Turns the car round on the spot. */
     fun turnRound(car: String) = Unit
@@ -30,7 +31,6 @@ enum class Cue { COUNT, GO, SHOT, HOLD, LET_GO, CHARGE, FIRED, MINE_LAID, MINE_H
 
 enum class Phase { IDLE, SCANNING, COUNTDOWN, RUNNING, FINISHED }
 enum class Role { HUMAN, RIVAL, OFF }
-enum class LightFx { TEAM, HIT, SHIELD, BOOST, OUT }
 
 /**
  * @param speedLimit 1.0 is the original's speed; lower is gentler on worn cars and first runs
@@ -47,7 +47,8 @@ class Setup(val mode: Mode, val target: Int, val tier: Int, val speedLimit: Doub
     }
 }
 
-class Entry(val id: String, val name: String, val model: CarModel, val rgb: Int, val role: Role, val kit: Kit)
+/** @param who the rival at the wheel, or null for you and for nobody in particular */
+class Entry(val id: String, val name: String, val model: CarModel, val rgb: Int, val role: Role, val kit: Kit, val who: String? = null)
 
 data class ItemView(val item: Item, val name: String, val held: Boolean, val ready: Boolean, val wait: Float, val heat: Float, val overheated: Boolean, val charge: Float, val inReach: Boolean)
 
@@ -55,9 +56,17 @@ data class CarView(
     val id: String, val name: String, val model: CarModel, val rgb: Int, val role: Role, val laps: Int, val knockouts: Int, val energy: Float, val lane: Int, val speed: Int,
     val items: List<ItemView>, val out: Boolean, val shielded: Boolean, val boosted: Boolean, val slowed: Boolean, val lost: Boolean, val linkDown: Boolean, val wrongWay: Boolean,
     val pose: Pose?, val finishedMs: Long?, val bestLapMs: Long?, val place: Int,
+    /** The rival at the wheel, if it is somebody. */
+    val who: String? = null,
+    /** The car that knocked it out the last time. */
+    val outBy: String? = null,
 )
 
-class Result(val won: Boolean, val setup: Setup, val durationMs: Long, val layout: Layout?, val myCar: CarModel, val rivalCars: List<CarModel>, val weaponsUsed: Set<String>)
+class Result(
+    val won: Boolean, val setup: Setup, val durationMs: Long, val layout: Layout?, val myCar: CarModel, val rivalCars: List<CarModel>, val weaponsUsed: Set<String>,
+    /** Every rival by name, and whether you beat them. Whoever has as many knockouts as you is not in it, unless one of you won. */
+    val beaten: Map<String, Boolean> = emptyMap(),
+)
 
 data class GameView(
     val phase: Phase = Phase.IDLE, val setup: Setup? = null, val cars: List<CarView> = emptyList(), val track: Track? = null, val layout: Layout? = null,
@@ -118,7 +127,15 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         var linkDown = false
         var batteryMv: Int? = null
         var sentSpeed = -1
+        // The lights as the car was told last, and what the next ones depend on.
         var sentFx: LightFx? = null
+        var sentLamps: LampFx? = null
+        var lampsAt = 0L
+        var stripLitAt = 0L
+        var shotAt = 0L
+        /** The speed it had a moment ago. It sinks towards the real one, so the tail light stays bright longer the harder it brakes. */
+        var fast = 0.0
+        var outBy: String? = null
         var barAt = 0L
         var pieceSeen = -1
         var finishedAt: Long? = null
@@ -170,6 +187,10 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
     private var homeFrom = 0L
     private var homeUntil = 0L
     private var endOrder: List<String>? = null
+    private var winner: String? = null
+    private var showUntil = 0L
+    /** False keeps every light on the cars dark. */
+    var lightsOn = true
     private var nextRoster: List<Entry>? = null
     private val mines = ArrayList<Mine>()
     private val loggedPieces = HashSet<Int>()
@@ -184,7 +205,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         if (homing) { nextRoster = entries; return }        // the cars still need what the game knows about them
         val old = HashMap(cars)
         cars.clear()
-        entries.forEach { e -> cars[e.id] = Car(e).also { c -> old[e.id]?.let { o -> c.linkDown = o.linkDown; c.offsetKnown = o.offsetKnown; c.lane = o.lane; c.offset = o.offset; c.batteryMv = o.batteryMv } } }
+        entries.forEach { e -> cars[e.id] = Car(e).also { c -> old[e.id]?.let { o -> c.linkDown = o.linkDown; c.offsetKnown = o.offsetKnown; c.lane = o.lane; c.offset = o.offset; c.batteryMv = o.batteryMv; if (o.e.rgb == e.rgb) { c.sentFx = o.sentFx; c.sentLamps = o.sentLamps } } } }
     }
 
     fun setTrack(t: Track?) { track = t; layout = t?.let { k -> spec.layouts.firstOrNull { Track.sameShape(k.shape, it.shape) } } }
@@ -230,18 +251,17 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         if (who.size < 2) { message = "A match needs a rival car too."; return }
         setup = s
         rule = spec.speed(s.mode, s.tier)
-        message = null; news = null; firstDoneAt = null; result = null; stripAt = 0; endOrder = null
+        message = null; news = null; firstDoneAt = null; result = null; stripAt = 0; endOrder = null; winner = null
         mines.clear()
         who.forEach { c ->
             c.tracker = CarTracker(t)
             c.energy = c.stats.maxEnergy
             c.knockouts = 0; c.outUntil = 0; c.disabledUntil = 0; c.pulledUntil = 0; c.hurtAt = 0; c.stripSafeUntil = 0; c.stripReadyAt = 0
             c.finishedAt = null; c.laps = 0; c.lineAt = null; c.bestLap = null; c.lost = false; c.lostAt = 0; c.triedAgain = false; c.rechargeAt = 0
-            c.throttle = 0.0; c.pace = 0.0; c.push = 0.0; c.sentSpeed = -1; c.sentFx = null; c.thinkAt = 0; c.pieceSeen = -1
+            c.throttle = 0.0; c.pace = 0.0; c.push = 0.0; c.sentSpeed = -1; c.sentFx = null; c.sentLamps = null; c.lampsAt = 0; c.stripLitAt = 0; c.shotAt = 0; c.fast = 0.0; c.outBy = null; c.thinkAt = 0; c.pieceSeen = -1
             c.used.clear()
             c.stripWish = 0; c.stripWishAt = 0
             c.slots.forEach { it.held = false; it.readyAt = 0; it.heat = 0.0; it.overheated = false; it.charge = 0.0; it.nextUseAt = 0; it.actAt = 0 }
-            lights(c, now)
         }
         phase = Phase.COUNTDOWN
         phaseAt = now
@@ -269,7 +289,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
     fun stop(now: Long) {
         stopHoming(now)
         if (phase == Phase.SCANNING) { finishScan(null, "Scan stopped."); message = null; return }
-        active().forEach { release(it); drive(it, 0); it.sentFx = null; lights(it, now) }
+        active().forEach { release(it); drive(it, 0) }
         phase = Phase.IDLE
         bus.log("event=match_stopped")
     }
@@ -278,12 +298,21 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         endOrder = order().map { it.e.id }
         phase = Phase.FINISHED
         phaseAt = now
-        active().forEach { release(it); settle(it, now); drive(it, 0); it.outUntil = 0; it.sentFx = null; lights(it, now) }
+        active().forEach { release(it); settle(it, now); drive(it, 0); it.outUntil = 0 }
+        this.winner = winner.e.id
+        showUntil = now + SHOW_MS
         sendHome(now)
         val me = human() ?: return
-        result = Result(winner === me, setup!!, (winner.finishedAt ?: now) - startedAt, layout, me.e.model, active().filter { it !== me }.map { it.e.model }, me.used.toSet())
+        result = Result(winner === me, setup!!, (winner.finishedAt ?: now) - startedAt, layout, me.e.model, active().filter { it !== me }.map { it.e.model }, me.used.toSet(), beaten(me, winner))
         bus.cue(if (winner === me) Cue.WON else Cue.LOST, me.e.id)
         bus.log("event=match_end winner=${winner.e.id} ms=${result!!.durationMs}")
+    }
+
+    /** You beat everyone who is behind you at the end. Equal knockouts beat nobody, except that whoever won has beaten all. */
+    private fun beaten(me: Car, winner: Car): Map<String, Boolean> {
+        val order = order()
+        return order.filter { it.e.who != null && (it === winner || me === winner || setup!!.mode.byLaps || it.knockouts != me.knockouts) }
+            .associate { it.e.who!! to (it !== winner && (me === winner || order.indexOf(me) < order.indexOf(it))) }
     }
 
     fun dismiss() { if (phase == Phase.FINISHED) { phase = Phase.IDLE; result = null } }
@@ -491,6 +520,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         // The car forgot everything it was told, so all of it is sent again on the next tick.
         c.sentSpeed = -1
         c.sentFx = null
+        c.sentLamps = null
         c.lostAt = 0
         c.tracker?.lostTouch()
         if (!up) release(c)
@@ -530,6 +560,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         if (phase != Phase.RUNNING || c.e.role == Role.OFF || c.finishedAt != null || c.out(now) || now < c.stripReadyAt) return
         c.stripReadyAt = now + spec.strip.cooldownMs
         stripAt = now
+        c.stripLitAt = now
         val me = pose(c, now)
         val hit = if (me == null) emptyList() else others(c, now).filter { o ->
             val p = pose(o, now) ?: return@filter false
@@ -722,6 +753,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
 
     private fun shoot(c: Car, i: Item, damage: Double, now: Long) {
         val hit = targets(c, i, now)
+        c.shotAt = now
         bus.cue(if (i.use == Use.CHARGE) Cue.FIRED else Cue.SHOT, c.e.id, item = i)
         val where = nearest(c, i, now)
         val cost = hit.map { (o, far) -> "${o.e.id}:${"%.1f".format(Locale.ROOT, hurt(o, c, damage * far, i, now))}" }
@@ -780,6 +812,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         if (o.out(now)) return
         o.energy = 0.0
         o.outUntil = now + spec.knockedOutMs
+        o.outBy = by.e.id
         release(o)
         if (counts) by.knockouts++
         tell("$how: ${by.e.name} knocked out ${o.e.name}", now)
@@ -824,6 +857,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
             Phase.IDLE, Phase.FINISHED -> driveHome(now)
         }
         if (news != null && now - newsAt > NEWS_MS) news = null
+        cars.values.forEach { lights(it, now, dt) }
     }
 
     private fun running(now: Long, dt: Double) {
@@ -831,14 +865,13 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         val on = active()
         on.forEach { c ->
             checkLost(c, now)
-            if (c.outUntil != 0L && now >= c.outUntil) { bus.cue(Cue.BACK_IN, c.e.id); c.outUntil = 0; c.energy = c.stats.maxEnergy; c.sentFx = null }
+            if (c.outUntil != 0L && now >= c.outUntil) { bus.cue(Cue.BACK_IN, c.e.id); c.outUntil = 0; c.energy = c.stats.maxEnergy }
         }
         if (s.mode.weapons) { on.forEach { work(it, dt, now) }; checkMines(now) }
         holdTogether(on, s, now)
         on.forEach { c ->
             if (c.e.role == Role.RIVAL) think(c, s, now)
             drive(c, wantedSpeed(c, s, now))
-            lights(c, now)
         }
         if (s.mode.byLaps) {
             val left = on.count { it.finishedAt == null }
@@ -907,17 +940,62 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         bus.speed(c.e.id, mm, if (mm == 0) BRAKE else if (weak || phase == Phase.SCANNING || c.going) GENTLE_ACCEL else ((rule?.accel ?: 1.5) * 1000).toInt())
     }
 
-    private fun lights(c: Car, now: Long) {
-        val fx = when {
-            c.out(now) -> LightFx.OUT
-            now - c.hurtAt < FLASH_MS && c.hurtAt != 0L -> LightFx.HIT
-            c.on("shield") -> LightFx.SHIELD
-            c.on("boost") -> LightFx.BOOST
-            else -> LightFx.TEAM
+    // ---- lights ----
+
+    private fun just(at: Long, ms: Long, now: Long) = at != 0L && now - at < ms
+
+    /** The first one over the line starts celebrating at once, while the others are still driving. */
+    private fun celebrates(c: Car, now: Long) = when (phase) {
+        Phase.RUNNING -> c.finishedAt != null && c.finishedAt == firstDoneAt
+        Phase.FINISHED -> c.e.id == winner && now < showUntil
+        else -> false
+    }
+
+    /** One more lap, or one more knockout, and it has won. */
+    private fun nearlyThere(c: Car) = setup?.let { it.target > 1 && (if (it.mode.byLaps) c.laps else c.knockouts) == it.target - 1 } == true
+
+    private fun topLight(c: Car, now: Long): LightFx = when {
+        !lightsOn -> LightFx.DARK
+        c.e.role == Role.OFF -> LightFx.TEAM
+        phase == Phase.COUNTDOWN -> LightFx.READY
+        celebrates(c, now) -> LightFx.WIN
+        phase != Phase.RUNNING -> LightFx.TEAM
+        c.out(now) -> LightFx.OUT
+        just(c.hurtAt, FLASH_MS, now) -> LightFx.HIT
+        just(c.stripLitAt, STRIP_LIT_MS, now) -> LightFx.STRIP
+        c.on("shield") -> LightFx.SHIELD
+        c.on("boost") -> LightFx.BOOST
+        nearlyThere(c) -> LightFx.LAST
+        else -> LightFx.TEAM
+    }
+
+    private fun lampLights(c: Car, now: Long): LampFx {
+        val braking = c.fast - max(c.sentSpeed, 0) > BRAKE_LIT_MM
+        return when {
+            !lightsOn || c.e.role == Role.OFF -> LampFx.OFF
+            phase == Phase.COUNTDOWN -> LampFx.READY
+            celebrates(c, now) -> LampFx.WIN
+            phase == Phase.SCANNING || c.going -> if (braking) LampFx.BRAKE else LampFx.DRIVE
+            phase != Phase.RUNNING -> LampFx.OFF
+            c.out(now) || c.lost -> LampFx.OUT
+            just(c.hurtAt, FLASH_MS, now) -> LampFx.HIT
+            just(c.shotAt, SHOT_LIT_MS, now) || c.slots.any { it.held && it.item.attack && it.item.use == Use.HOLD } -> LampFx.SHOT
+            braking || c.on("brake") || now < c.disabledUntil -> LampFx.BRAKE
+            c.on("boost") -> LampFx.BOOST
+            else -> LampFx.DRIVE
         }
-        if (fx == c.sentFx || c.linkDown) return
-        c.sentFx = fx
-        bus.lights(c.e.id, fx, c.e.rgb)
+    }
+
+    /** Tells a car about its lights, only when something changes and never faster than a slow link can take it. */
+    private fun lights(c: Car, now: Long, dt: Double) {
+        c.fast = max(max(c.sentSpeed, 0).toDouble(), c.fast - BRAKE_FADE * dt)
+        if (c.linkDown) return
+        // Before the first race the top light belongs to the car itself: on the charger it shows how the charging goes.
+        if ((phase == Phase.IDLE || c.e.role == Role.OFF) && c.sentFx == null && c.sentLamps == null) return
+        val top = topLight(c, now)
+        if (top != c.sentFx) { c.sentFx = top; bus.lights(c.e.id, top, c.e.rgb) }
+        val lamps = lampLights(c, now)
+        if (lamps != c.sentLamps && now - c.lampsAt >= LAMPS_GAP_MS) { c.sentLamps = lamps; c.lampsAt = now; bus.lamps(c.e.id, lamps) }
     }
 
     // ---- rivals ----
@@ -944,16 +1022,23 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         if (closest != null) mindTheStrip(c, closest.first, closest.second, t, now)
 
         val behind = near.filter { it.second in -SIDESTEP_M..0.0 && it.first.lane == c.lane }
-        if (s.mode.weapons && s.edge.evade > 0 && behind.isNotEmpty() && c.slots.none { it.held } && (ahead == null || ahead.second > SIGHT_M) && rng.nextDouble() < s.edge.evade) moveLane(c, side(c), now)      // out of its sights before it fires
+        if (s.mode.weapons && s.edge.evade > 0 && behind.isNotEmpty() && c.slots.none { it.held } && (ahead == null || ahead.second > SIGHT_M) && rng.nextDouble() < s.edge.evade) swerve(c, side(c), now)      // out of its sights before it fires
         else if (ahead != null && ahead.second < 0.45 && ahead.first.lane == c.lane) {
             val line = s.mode == Mode.BATTLE && rng.nextDouble() < 0.6
-            if (!line && ahead.first.sentSpeed <= c.sentSpeed + 50) moveLane(c, side(c), now)
+            if (!line && ahead.first.sentSpeed <= c.sentSpeed + 50) swerve(c, side(c), now)
         } else if (s.mode.weapons && ahead != null && ahead.second < 1.2 && ahead.first.lane != c.lane && rng.nextDouble() < 0.5 + 0.5 * s.edge.line) {
-            moveLane(c, if (ahead.first.lane > c.lane) 1 else -1, now)
-        } else if (now - c.hurtAt < 800 && c.hurtAt != 0L && rng.nextDouble() < (spec.evade[t.evasive] ?: 0.0).let { it + max(0.0, EVADE_BEST - it) * s.edge.evade }) moveLane(c, side(c), now)
-        else favouriteLane(c, t, s.edge.line)?.takeIf { it != c.lane && rng.nextDouble() < 0.5 + 0.5 * s.edge.line }?.let { moveLane(c, if (it > c.lane) 1 else -1, now) } ?: run { if (rng.nextDouble() < 0.04) moveLane(c, side(c), now) }
+            swerve(c, if (ahead.first.lane > c.lane) 1 else -1, now)
+        } else if (now - c.hurtAt < 800 && c.hurtAt != 0L && rng.nextDouble() < (spec.evade[t.evasive] ?: 0.0).let { it + max(0.0, EVADE_BEST - it) * s.edge.evade }) swerve(c, side(c), now)
+        else favouriteLane(c, t, s.edge.line)?.takeIf { it != c.lane && rng.nextDouble() < 0.5 + 0.5 * s.edge.line }?.let { swerve(c, if (it > c.lane) 1 else -1, now) } ?: run { if (rng.nextDouble() < 0.04) swerve(c, side(c), now) }
 
         if (s.mode.weapons) useItems(c, s, now, near)
+    }
+
+    /** Rivals do not turn into each other. Against you they still may, and with a single rival nothing is different. */
+    private fun swerve(c: Car, dir: Int, now: Long) {
+        val next = (c.lane + dir).coerceIn(0, LANES.lastIndex)
+        val taken = active().any { o -> o !== c && !o.lost && o.e.role == Role.RIVAL && (o.lane == next || abs(offset(o, now) - LANES[next]) < ABREAST_MM) && gap(c, o, now)?.let { abs(it) < longest(o, c) + HOME_GAP_M } == true }
+        if (!taken) moveLane(c, dir, now)
     }
 
     private fun side(c: Car) = if (c.lane == 0) 1 else if (c.lane == LANES.lastIndex) -1 else if (rng.nextBoolean()) 1 else -1
@@ -1066,7 +1151,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
                     id = c.e.id, name = c.e.name, model = c.e.model, rgb = c.e.rgb, role = c.e.role, laps = c.laps, knockouts = c.knockouts, energy = (c.energy / c.stats.maxEnergy).toFloat().coerceIn(0f, 1f),
                     lane = c.lane, speed = max(c.sentSpeed, 0), out = c.out(now), shielded = c.on("shield"), boosted = c.on("boost"), slowed = now < c.disabledUntil || now < c.pulledUntil,
                     lost = c.lost, linkDown = c.linkDown, wrongWay = live && (c.tracker?.wrongWay ?: 0) >= 3, pose = if (c.e.role == Role.OFF) null else pose(c, now), finishedMs = c.finishedAt?.let { it - startedAt },
-                    bestLapMs = c.bestLap, place = order.indexOf(c) + 1,
+                    bestLapMs = c.bestLap, place = order.indexOf(c) + 1, who = c.e.who, outBy = c.outBy,
                     items = c.slots.map { sl ->
                         ItemView(sl.item, spec.itemName(sl.item), sl.held, usable(c, sl, now), ((sl.readyAt - now) / 1000f / max(sl.item.cooldownS, 0.1).toFloat()).coerceIn(0f, 1f), sl.heat.toFloat(), sl.overheated,
                             if (sl.item.use == Use.CHARGE) (sl.charge / sl.item.chargeLimitS).toFloat().coerceIn(0f, 1f) else 0f, live && s?.mode?.weapons == true && (sl.item.shape == Shape.SELF || targets(c, sl.item, now).isNotEmpty()))
@@ -1125,6 +1210,13 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         const val LANE_MS = 700L
         const val NEWS_MS = 2_600L
         const val FLASH_MS = 500L
+        const val STRIP_LIT_MS = 700L
+        const val SHOT_LIT_MS = 400L
+        const val SHOW_MS = 8_000L
+        const val LAMPS_GAP_MS = 150L
+        /** The tail light turns bright when a car is this much slower than a moment ago, which fades by so much a second. */
+        const val BRAKE_LIT_MM = 120
+        const val BRAKE_FADE = 1_200.0
         const val SPEED_STEP_MM = 15
         const val MAX_MM = 2_500
         const val BRAKE = 2_500

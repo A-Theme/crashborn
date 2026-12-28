@@ -20,6 +20,25 @@ All 19 models in `data/cars.json`. On 26 December 2026 every one of them was sti
 
 The pictures are new artwork in the same inked comic style as the characters, drawn to match each real car's shape and colours. None is copied from the old app, and none carries a logo. How they are made: `tools/art/README.md`.
 
+## Lights
+
+Each car glows in its own colour, taken from its paint. The truck and the muscle car have none bright enough, so they got one: yellow for the truck, violet for the muscle car (`light_colour` in `data/car_art.json`).
+
+| When | Light on top | Headlights and tail light |
+|---|---|---|
+| Countdown | Swells once a second | Headlights swell, tail light bright |
+| Driving | The car's colour | On, tail light dim |
+| Braking | | Tail light bright |
+| Firing | | Headlights flash |
+| Hit | Red | Flicker |
+| Knocked out | Off | Slow blinking |
+| Shield, boost | Blue, green | Boost: headlights full, tail light pulses |
+| Crossing the strip | White flashes | |
+| One lap or knockout to go | Swells | |
+| Winning | Runs through all colours | Flash in turn for 8 seconds |
+
+**Car lights** in the Garage turns all of it off. Nothing blinks more than three times a second. The public notes for these cars disagree about the two front lights: left and right on some, red and green on others. The patterns work either way, but nobody has looked at them on every car yet.
+
 ## Limits
 
 - A car's model number does not say which paint job it has. If two paint jobs share a number, the game shows the common one.

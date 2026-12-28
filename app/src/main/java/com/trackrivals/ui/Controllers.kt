@@ -38,7 +38,7 @@ fun ControllerPanel() {
             }
         }
         if (failed) Say("Open Bluetooth in the phone's settings yourself.", Type.small, color = Ink.yellow)
-        if (none || pads.missing != null) Say("Connect opens the phone's Bluetooth page. Hold the small round button on the Joy-Con's rail until its lights run, then pick it from the list and come back.", Type.small)
+        if (none || pads.missing != null) Say("Connect opens the phone's Bluetooth page. Hold the small round button until the controller's lights run: it is on the top edge of a Pro Controller, and on the rail of each Joy-Con. Then pick it from the list and come back.", Type.small)
         Say("In a race: stick up and down: speed. L and R, or stick left and right: lanes. ZR, A and B: weapons 1, 2 and 3. ZL, X and Y: gadgets 1, 2 and 3. With only one, all three buttons use it. Minus: Log it.", Type.small)
         Say("In the menus: arrows or left stick to move, A to select, B to go back.", Type.small)
         if (!none) Say(if (pads.last == null) "Press L or R to try it." else "Last button: ${pads.last}", Type.small, color = Ink.yellow)

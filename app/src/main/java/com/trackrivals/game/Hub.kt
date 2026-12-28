@@ -46,6 +46,9 @@ data class GarageCar(
     val onCharger get() = battery.onCharger
 }
 
+/** Who will sit in which car of a quick race. */
+fun List<GarageCar>.drivers(picked: List<String>, p: Progress, spec: Spec): Map<String, String> = Guests.seat(picked, lineUp(null).filter { it.role == Role.RIVAL }.map { it.id }, Guests.open(spec, p).map { it.id })
+
 /** What to tell the player if a car that should drive is on the charger. */
 fun List<GarageCar>.onCharger(): String? = chargerLine(filter { it.onCharger && it.role != Role.OFF && it.link == LinkState.READY }.map { it.name })
 
@@ -58,12 +61,13 @@ fun List<GarageCar>.lineUp(m: Match?, stars: Set<String> = emptySet()): List<Gar
 
 /**
  * @param practice simulated cars instead of real ones
+ * @param lights whether the cars use their lights
  * @param readings show each car's voltage, signal and speed while testing
  * @param sounds how loud, from 0 (off) to 3, and the same for [music] and [voices]
  * @param style which kind of music, one of [com.trackrivals.sound.Names.STYLES]
  * @param theme how it all looks and sounds, one of [com.trackrivals.ui.Themes]
  */
-data class Settings(val practice: Boolean = false, val practiceLayout: String = "layout_2", val speedLimit: Double = 0.6, val effects: Int = 0, val readings: Boolean = true, val sounds: Int = 2, val music: Int = 2, val voices: Int = 2, val style: String = "rock", val theme: String = "lab")
+data class Settings(val practice: Boolean = false, val practiceLayout: String = "layout_2", val speedLimit: Double = 0.6, val effects: Int = 0, val readings: Boolean = true, val lights: Boolean = true, val sounds: Int = 2, val music: Int = 2, val voices: Int = 2, val style: String = "rock", val theme: String = "lab")
 
 /** What the debug screen shows. @param saving false if the phone could not store the log */
 data class DebugView(val cars: List<Reading> = emptyList(), val lines: List<String> = emptyList(), val saving: Boolean = true)
@@ -117,8 +121,9 @@ object Hub : CarEvents {
     val match: StateFlow<Match?> = _match
     lateinit var career: Career; private set
     private val feats = Feats()
-    /** The rival who sits in the other car in a quick race. */
-    private var guest: String? = null
+    /** The rivals you picked for a quick race, and who sits in which car. */
+    private var guests: List<String> = emptyList()
+    private var drivers: Map<String, String> = emptyMap()
     private val _fresh = MutableStateFlow<Wall?>(null)
     /** The mark you have just earned, while the match still runs. */
     val fresh: StateFlow<Wall?> = _fresh
@@ -148,7 +153,8 @@ object Hub : CarEvents {
         override fun speed(car: String, mm: Int, accel: Int) { healthOf(car).asked(mm); batteryOf(car).asked(mm, now()); port(car)?.send("speed", Cmd.speed(mm, accel)) }
         override fun lane(car: String, offsetMm: Float) { port(car)?.send("lane", Cmd.changeLane(offsetMm, 300, 1500)) }
         override fun calibrate(car: String) { port(car)?.send("offset", Cmd.setOffset(0f)) }
-        override fun lights(car: String, fx: LightFx, rgb: Int) { port(car)?.send("lights", pattern(fx, rgb)) }
+        override fun lights(car: String, fx: LightFx, rgb: Int) { port(car)?.send("lights", Lights.top(fx, rgb)) }
+        override fun lamps(car: String, fx: LampFx) { port(car)?.send("lamps", Lights.lamps(fx)) }
         override fun log(line: String) { Trace.i(TAG, line) }
         override fun turnRound(car: String) { port(car)?.send("turn", Cmd.turnRound()) }
         override fun cue(what: Cue, car: String, by: String?, item: Item?) { feats.cue(what, car, by, now()); ears?.invoke(what, car, by, item) }
@@ -176,7 +182,8 @@ object Hub : CarEvents {
         known = KnownCars(prefs.getString("known_cars", null))
         watch = MissingWatch(known)
         radio = Radio(app, this) { post("found") { connectFound(); roster() } }
-        _settings.value = Settings(prefs.getBoolean("practice", false), prefs.getString("practice_layout", null)?.takeIf { id -> spec.shapes.any { it.id == id } } ?: "layout_2", prefs.getFloat("speed_limit", 0.6f).toDouble().coerceIn(0.4, 1.0), prefs.getInt("effects", 0), prefs.getBoolean("readings", true), volume("sounds", "sounds"), volume("music", "sounds", "music"), volume("voices", "sounds"), prefs.getString("music_style", null)?.takeIf { it in Names.STYLES } ?: "rock", prefs.getString("theme", null) ?: "lab")
+        _settings.value = Settings(prefs.getBoolean("practice", false), prefs.getString("practice_layout", null)?.takeIf { id -> spec.shapes.any { it.id == id } } ?: "layout_2", prefs.getFloat("speed_limit", 0.6f).toDouble().coerceIn(0.4, 1.0), prefs.getInt("effects", 0), prefs.getBoolean("readings", true), prefs.getBoolean("lights", true), volume("sounds", "sounds"), volume("music", "sounds", "music"), volume("voices", "sounds"), prefs.getString("music_style", null)?.takeIf { it in Names.STYLES } ?: "rock", prefs.getString("theme", null) ?: "lab")
+        engine.lightsOn = _settings.value.lights
         _progress.value = loadProgress()
         post("start") { world() }
         h.post(object : Runnable {
@@ -200,10 +207,9 @@ object Hub : CarEvents {
     private fun loadColours(): Map<String, Int> = try {
         val a = JSONObject(app.assets.open("car_art.json").bufferedReader().use { it.readText() }).getJSONArray("cars")
         (0 until a.length()).map { a.getJSONObject(it) }.associate { o ->
-            val main = Color.parseColor(o.getString("main_colour")); val accent = Color.parseColor(o.getString("accent_colour"))
-            // Dark paint makes a dark light, so those cars glow in their accent colour.
-            fun bright(c: Int) = maxOf(Color.red(c), Color.green(c), Color.blue(c))
-            o.getString("id") to ((if (bright(main) >= 120) main else accent) and 0xffffff)
+            fun colour(name: String) = Color.parseColor(o.getString(name)) and 0xffffff
+            // Dark paint makes a dark light. The two cars without any bright paint have a colour of their own.
+            o.getString("id") to if (o.has("light_colour")) colour("light_colour") else Lights.colourOf(colour("main_colour"), colour("accent_colour"))
         }
     } catch (e: Exception) { Trace.w(TAG, "event=no_car_colours", e); emptyMap() }
 
@@ -222,7 +228,7 @@ object Hub : CarEvents {
             radio.cars.values.forEach { if (it.wanted) it.disconnect() }
             CarService.stop(app)
             val t = spec.shapes.first { it.id == s.practiceLayout }.let { SimCar.trackFor(it.shape, strip = true, it.strip) }
-            sims = listOf(SimCar("sim1", 18, t, t.size - 2, this), SimCar("sim2", 19, t, t.size - 1, this))
+            sims = PRACTICE_CARS.mapIndexed { i, model -> SimCar("sim${i + 1}", model, t, t.size - 2 + i % 2, this) }
             sims.forEach { it.connect() }
             ready = t                                                       // the game built this track itself, so there is nothing to learn
         } else {
@@ -245,7 +251,7 @@ object Hub : CarEvents {
             val m = spec.car(p.model)
             // A car that never answers cannot race. It gets its place back at the next start after it has answered.
             val role = (if (isRival(p)) Role.RIVAL else roles[p.id] ?: Role.OFF).let { if (it == Role.RIVAL && !p.simulated && healthOf(p.id).silent(now())) Role.OFF else it }
-            Entry(p.id, nameOf(p), m, colours[m.id] ?: DEFAULT_RGB, if (against != null && role == Role.RIVAL && p.id != against) Role.OFF else role, kitFor(p, m))
+            Entry(p.id, nameOf(p), m, colours[m.id] ?: DEFAULT_RGB, if (against != null && role == Role.RIVAL && p.id != against) Role.OFF else role, kitFor(p, m), drivers[p.id])
         })
         all.forEach { engine.onLink(it.id, here(it), now()) }
     }
@@ -281,7 +287,7 @@ object Hub : CarEvents {
 
     private fun nameOf(p: CarPort): String = nameOf(p.id, p.model)
     private fun nameOf(id: String, model: Int?): String = prefs.getString("name:$id", null)?.takeIf { it.isNotBlank() }
-        ?: spec.suggestedNames[spec.car(model).id] ?: "Car ${id.uppercase()}"
+        ?: spec.suggestedNames[spec.car(model).id] ?: "Car ${id.removePrefix("sim").uppercase()}"
 
     private var quickTier = 1
 
@@ -355,8 +361,10 @@ object Hub : CarEvents {
     /** Blinks one car's lights so you can see which one it is. */
     fun blink(id: String) = post("blink") {
         val p = port(id) ?: return@post
-        p.send("lights", pattern(LightFx.HIT, 0))
-        h.postDelayed({ safely("blink") { p.send("lights", pattern(LightFx.TEAM, colours[spec.car(p.model).id] ?: DEFAULT_RGB)) } }, 2500)
+        p.send("lights", Lights.top(LightFx.HIT, 0)); p.send("lamps", Lights.lamps(LampFx.WIN))
+        h.postDelayed({ safely("blink") {
+            p.send("lights", Lights.top(if (_settings.value.lights) LightFx.TEAM else LightFx.DARK, colours[spec.car(p.model).id] ?: DEFAULT_RGB)); p.send("lamps", Lights.lamps(LampFx.OFF))
+        } }, 2500)
     }
 
     // ---- settings and saving ----
@@ -367,7 +375,8 @@ object Hub : CarEvents {
     fun set(s: Settings) = post("settings") {
         val old = _settings.value
         _settings.value = s
-        prefs.edit().putBoolean("practice", s.practice).putString("practice_layout", s.practiceLayout).putFloat("speed_limit", s.speedLimit.toFloat()).putInt("effects", s.effects).putBoolean("readings", s.readings).putInt("volume_sounds", s.sounds).putInt("volume_music", s.music).putInt("volume_voices", s.voices).putString("music_style", s.style).putString("theme", s.theme).apply()
+        prefs.edit().putBoolean("practice", s.practice).putString("practice_layout", s.practiceLayout).putFloat("speed_limit", s.speedLimit.toFloat()).putInt("effects", s.effects).putBoolean("readings", s.readings).putBoolean("lights", s.lights).putInt("volume_sounds", s.sounds).putInt("volume_music", s.music).putInt("volume_voices", s.voices).putString("music_style", s.style).putString("theme", s.theme).apply()
+        engine.lightsOn = s.lights
         Trace.i(TAG, "event=settings $s")
         if (s.practice != old.practice || (s.practice && s.practiceLayout != old.practiceLayout)) world()
     }
@@ -382,10 +391,20 @@ object Hub : CarEvents {
 
     // ---- playing ----
 
-    fun scan() = post("scan") { against = null; roster(); engine.startScan(now()) }
-    fun startMatch(m: Match) = post("match") { if (Campaign.locked(m, _progress.value) == null) { _match.value = m; guest = null; begin(Campaign.setup(m, _settings.value.speedLimit, spec.climb)) } }
-    fun startQuick(mode: Mode, target: Int, tier: Int, who: String? = null) = post("quick") { _match.value = null; guest = who; quickTier = tier; begin(Setup(mode, target, tier, _settings.value.speedLimit, Setup.QUICK.getValue(tier))) }
-    private fun begin(s: Setup) { ended = false; _award.value = null; engine.stop(now()); fillSeats(); against = currentMatch?.let { rivalCar(it) }; roster(); sims.forEach { it.putDown(0) }; feats.start(ports().firstOrNull { roles[it.id] == Role.HUMAN }?.id); _fresh.value = null; engine.start(s, now()) }
+    fun scan() = post("scan") { against = null; drivers = emptyMap(); roster(); engine.startScan(now()) }
+    fun startMatch(m: Match) = post("match") { if (Campaign.locked(m, _progress.value) == null) { _match.value = m; guests = emptyList(); begin(Campaign.setup(m, _settings.value.speedLimit, spec.climb)) } }
+    fun startQuick(mode: Mode, target: Int, tier: Int, who: List<String> = emptyList()) = post("quick") { _match.value = null; guests = who; quickTier = tier; begin(Setup(mode, target, tier, _settings.value.speedLimit, Setup.QUICK.getValue(tier))) }
+    private fun begin(s: Setup) {
+        ended = false; _award.value = null; engine.stop(now()); fillSeats()
+        val m = currentMatch
+        against = m?.let { rivalCar(it) }
+        drivers = if (m != null) against?.let { mapOf(it to m.rival) } ?: emptyMap() else garageNow(now()).drivers(guests, _progress.value, spec)
+        roster()
+        if (drivers.isNotEmpty()) Trace.i(TAG, "event=drivers ${drivers.entries.joinToString(" ") { "${it.key}=${it.value}" }}")
+        // Side by side, as on a real track.
+        sims.forEachIndexed { i, c -> c.putDown(0, Engine.LANES[i % Engine.LANES.size]) }
+        feats.start(ports().firstOrNull { roles[it.id] == Role.HUMAN }?.id); _fresh.value = null; engine.start(s, now())
+    }
     /** This part of the story has been told. */
     fun told(id: String) = post("told") { if (id !in _progress.value.seen) keep(_progress.value.let { it.copy(seen = it.seen + id) }) }
     fun stop() = post("stop") { engine.stop(now()) }
@@ -468,10 +487,10 @@ object Hub : CarEvents {
         if (v.phase == Phase.FINISHED && !ended) {
             ended = true
             if (v.result != null) {
-                val (p, a) = career.after(currentMatch, v.result, _progress.value, rng, feats.done(v.result, v, t), currentMatch?.rival ?: guest)
+                val (p, a) = career.after(currentMatch, v.result, _progress.value, rng, feats.done(v.result, v, t))
                 keep(p)
                 _award.value = a
-                Trace.i(TAG, "event=award coins=${a.total} xp=${a.xp} level=${a.levelBefore}->${a.levelNow} goals=${a.goals.map { it.id }} prize=${a.prize?.let { it.item?.id ?: it.upgrade?.id ?: "${it.coins} coins" }} marks=${a.marks.map { it.id }} against=${currentMatch?.rival ?: guest}")
+                Trace.i(TAG, "event=award coins=${a.total} xp=${a.xp} level=${a.levelBefore}->${a.levelNow} goals=${a.goals.map { it.id }} prize=${a.prize?.let { it.item?.id ?: it.upgrade?.id ?: "${it.coins} coins" }} marks=${a.marks.map { it.id }} against=${v.result.beaten.entries.joinToString(",") { "${it.key}:${if (it.value) "beaten" else "lost_to"}" }.ifEmpty { "nobody" }}")
             }
         }
         _view.value = v
@@ -485,19 +504,8 @@ object Hub : CarEvents {
         GarageCar(p.id, nameOf(p), m, m !== spec.unknownCar, colours[m.id] ?: DEFAULT_RGB, roles[p.id] ?: Role.OFF, if (p.state == LinkState.READY && !here(p)) LinkState.CONNECTING else p.state, power, p.simulated, myKit(m), volts[p.id].takeIf { !power.onCharger }, !p.simulated && healthOf(p.id).silent(t), !p.wanted, swap?.takeIf { it.first == p.id }?.second, reserve(p), tired(p))
     }
 
-    private fun pattern(fx: LightFx, rgb: Int): ByteArray {
-        fun level(shift: Int) = (rgb shr shift and 0xff) * 14 / 255
-        fun steady(c: Int, l: Int) = Cmd.Channel(c, Cmd.FX_STEADY, l, l, 0)
-        fun pulse(c: Int) = Cmd.Channel(c, Cmd.FX_THROB, 0, 14, 40)
-        return Cmd.lightsPattern(when (fx) {
-            LightFx.TEAM -> listOf(steady(Cmd.CH_RED, level(16)), steady(Cmd.CH_GREEN, level(8)), steady(Cmd.CH_BLUE, level(0)))
-            LightFx.HIT -> listOf(pulse(Cmd.CH_RED), steady(Cmd.CH_GREEN, 0), steady(Cmd.CH_BLUE, 0))
-            LightFx.SHIELD -> listOf(steady(Cmd.CH_RED, 0), steady(Cmd.CH_GREEN, 0), pulse(Cmd.CH_BLUE))
-            LightFx.BOOST -> listOf(steady(Cmd.CH_RED, 0), pulse(Cmd.CH_GREEN), steady(Cmd.CH_BLUE, 0))
-            LightFx.OUT -> listOf(steady(Cmd.CH_RED, 0), steady(Cmd.CH_GREEN, 0), steady(Cmd.CH_BLUE, 0))
-        })
-    }
-
+    /** The truck, the muscle car, the black and red one and the blue one. */
+    private val PRACTICE_CARS = listOf(18, 19, 9, 8)
     private const val DEFAULT_RGB = 0xC8CCD2
     private const val SEARCH_MS = 8_000L
     /** Car level for quick matches: what the campaign gives the first rival at each tier. */

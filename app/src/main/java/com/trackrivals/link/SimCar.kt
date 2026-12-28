@@ -52,8 +52,8 @@ class SimCar(
     private fun up() { state = LinkState.READY; events.onLink(this, true); send("sdk_mode", Cmd.sdkMode()) }
     override fun disconnect() { wanted = false; down(0) }
 
-    /** Picks the car up and puts it down at the start of a piece, driving the usual way. */
-    fun putDown(on: Int) { piece = on; along = 0.05; codeRead = false; dir = 1 }
+    /** Picks the car up and puts it down at the start of a piece, driving the usual way. @param side millimetres from the middle, or null to leave that as it is */
+    fun putDown(on: Int, side: Float? = null) { piece = on; along = 0.05; codeRead = false; dir = 1; if (side != null) { offsetMm = side; wantOffset = side } }
 
     /** Drops the connection. It comes back by itself after [ms] if the game still wants the car. */
     fun dropOut(ms: Long) = down(ms)

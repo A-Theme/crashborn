@@ -74,6 +74,8 @@ Each one races you at bronze, silver and gold. That makes 27 matches and 81 goal
 
 - **Three ways to win:** Race, Battle, and Battle Race, which is both at once.
 - **Rivals that keep getting better.** Early ones drive like the old game's. Later ones take cleaner corners, think faster and stop waiting for you.
+- **Up to three rivals at once.** Pick who you want to meet in a quick race. Each drives a car of their own, talks back and remembers who won.
+- **Lights that follow the race.** Headlights, tail lights and the light on top react to braking, shots, hits, the last lap and the win.
 - **178 weapons and gadgets**, with upgrades, coins and prize boxes.
 - **The Shock Strip.** The speed strip works from the first race, and the game never uses it to push a car past its speed limit.
 - **Scan your own track.** One car drives a lap and the game draws the map. Eight ready-made layouts help you build one.

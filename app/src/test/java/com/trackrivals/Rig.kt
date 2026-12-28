@@ -5,7 +5,9 @@ import com.trackrivals.game.Cue
 import com.trackrivals.game.Engine
 import com.trackrivals.game.Entry
 import com.trackrivals.game.GameView
+import com.trackrivals.game.LampFx
 import com.trackrivals.game.LightFx
+import com.trackrivals.game.Lights
 import com.trackrivals.game.Phase
 import com.trackrivals.game.Role
 import com.trackrivals.game.Setup
@@ -24,10 +26,13 @@ val ROOT = File(System.getProperty("projectRoot") ?: "..")
 val SPEC by lazy { Spec { File(ROOT, "data/$it").readText() } }
 
 /** The whole game without Android: engine, spec and simulated cars joined by real message bytes. */
-class Rig(val track: Track, faults: SimFaults = SimFaults(), seed: Int = 1, models: List<Int> = listOf(18, 19), myKit: com.trackrivals.game.Kit? = null, rivalKit: (com.trackrivals.game.CarModel) -> com.trackrivals.game.Kit = { SPEC.startKit(it) }) : CarEvents {
+class Rig(val track: Track, faults: SimFaults = SimFaults(), seed: Int = 1, models: List<Int> = listOf(18, 19), myKit: com.trackrivals.game.Kit? = null, who: List<String> = emptyList(), rivalKit: (com.trackrivals.game.CarModel) -> com.trackrivals.game.Kit = { SPEC.startKit(it) }) : CarEvents {
     var now = 1_000L
     val speeds = HashMap<String, ArrayList<Pair<Long, Int>>>()
     val log = ArrayList<String>()
+    /** Every light message: when, to which car, and what for. */
+    val tops = ArrayList<Triple<Long, String, LightFx>>()
+    val lamps = ArrayList<Triple<Long, String, LampFx>>()
     val feats = com.trackrivals.game.Feats()
     val cues = ArrayList<Triple<Cue, String, com.trackrivals.game.Item?>>()
     val sims = models.mapIndexed { i, m -> SimCar("c$i", m, track, track.size - 2 + i % 2, this, faults, Random(seed + i)) }
@@ -37,7 +42,8 @@ class Rig(val track: Track, faults: SimFaults = SimFaults(), seed: Int = 1, mode
         override fun speed(car: String, mm: Int, accel: Int) { speeds.getOrPut(car) { ArrayList() }.add(now to mm); car(car).send("speed", Cmd.speed(mm, accel)) }
         override fun lane(car: String, offsetMm: Float) = car(car).send("lane", Cmd.changeLane(offsetMm, 300, 1500))
         override fun calibrate(car: String) = car(car).send("offset", Cmd.setOffset(0f))
-        override fun lights(car: String, fx: LightFx, rgb: Int) = Unit
+        override fun lights(car: String, fx: LightFx, rgb: Int) { tops.add(Triple(now, car, fx)); car(car).send("lights", Lights.top(fx, rgb)) }
+        override fun lamps(car: String, fx: LampFx) { lamps.add(Triple(now, car, fx)); car(car).send("lamps", Lights.lamps(fx)) }
         override fun log(line: String) { log.add(line) }
         override fun turnRound(car: String) = car(car).send("turn", Cmd.turnRound())
         override fun cue(what: Cue, car: String, by: String?, item: com.trackrivals.game.Item?) { cues.add(Triple(what, car, item)); feats.cue(what, car, by, now) }
@@ -46,7 +52,7 @@ class Rig(val track: Track, faults: SimFaults = SimFaults(), seed: Int = 1, mode
     val view: GameView get() = engine.view(now)
 
     init {
-        engine.setRoster(sims.mapIndexed { i, s -> val m = SPEC.car(s.model); Entry(s.id, s.id, m, 0, if (i == 0) Role.HUMAN else Role.RIVAL, if (i == 0) myKit ?: SPEC.startKit(m) else rivalKit(m)) })
+        engine.setRoster(sims.mapIndexed { i, s -> val m = SPEC.car(s.model); Entry(s.id, s.id, m, 0, if (i == 0) Role.HUMAN else Role.RIVAL, if (i == 0) myKit ?: SPEC.startKit(m) else rivalKit(m), who.getOrNull(i - 1)) })
         sims.forEach { it.connect() }
     }
 

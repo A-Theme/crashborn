@@ -28,7 +28,8 @@ You play the crash test dummy. Juno, Odell and Mags have their pictures; the oth
 | 11 | **Campaign**, **Juno Vale**, **Bronze** | The opening pages of the story come up first. Juno says something before, during and after the race. A win gives at least one star, coins, a prize box and a new page of the story, and all of it is still there after you close and reopen the app |
 | 12 | **Garage**, **Workshop** on your car | The prize is there. You can buy something, fit it and take it off, and the next race uses it |
 | 13 | **Story**, **Fifteen walls** | The marks you earned are filled in, and each has a page. **Rivals** shows what you found out about Juno |
-| 14 | If 1 to 13 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
+| 14 | Dim the room, **Quick race**, **Battle Race**, 3 laps, and pick three rivals if you have four cars | Headlights and tail lights are on from the countdown to the finish. The tail light turns bright when you let go of the speed, the headlights flash when you fire, and the winner blinks in many colours. Each rival has their own car and face |
+| 15 | If 1 to 14 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
 
 **If a car does not show up**
 

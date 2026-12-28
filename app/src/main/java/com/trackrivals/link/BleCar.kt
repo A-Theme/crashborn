@@ -33,7 +33,7 @@ class BleCar(private val ctx: Context, private val dev: BluetoothDevice, overrid
     @Volatile private var retry = 0
     private var gatt: BluetoothGatt? = null
     private var writeChar: BluetoothGattCharacteristic? = null
-    private val queue = ArrayDeque<Pair<String, ByteArray>>()
+    private val queue = Outbox()
     private var busy = false
     @Volatile private var lastRxMs = 0L
     /** The game has heard that this car is connected. A car's first words can be faster than that, and would then be forgotten. */
@@ -95,20 +95,15 @@ class BleCar(private val ctx: Context, private val dev: BluetoothDevice, overrid
         if (!Cmd.mayBeSent(bytes)) { Trace.e(TAG, "event=tx_refused car=$id cmd=$name raw=${Decode.hex(bytes)}"); return }
         if (state != LinkState.READY) return
         Trace.raw("TR/TX", "car=$id cmd=$name raw=${Decode.hex(bytes)}")
-        synchronized(queue) {
-            // A throttle makes commands faster than a slow link drains them: only the newest speed matters.
-            if (name == "speed") queue.removeAll { it.first == "speed" }
-            if (queue.size < MAX_QUEUE) queue.addLast(name to bytes)
-        }
+        synchronized(queue) { queue.add(name, bytes) }
         pump()
     }
 
     private fun pump() {
         val c = writeChar ?: return
         val next = synchronized(queue) {
-            if (busy || queue.isEmpty()) return
-            busy = true
-            queue.removeFirst()
+            if (busy) return
+            queue.next()?.also { busy = true } ?: return
         }
         c.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
         c.value = next.second
@@ -116,7 +111,7 @@ class BleCar(private val ctx: Context, private val dev: BluetoothDevice, overrid
         handler.postDelayed(writeWatchdog, WRITE_TIMEOUT_MS)
         if (gatt?.writeCharacteristic(c) != true) {
             handler.removeCallbacks(writeWatchdog)
-            synchronized(queue) { busy = false; if (next.first == "speed" && queue.none { it.first == "speed" }) queue.addFirst(next) }
+            synchronized(queue) { busy = false; queue.back(next) }
             handler.postDelayed({ pump() }, 50)
         }
     }
@@ -193,7 +188,6 @@ class BleCar(private val ctx: Context, private val dev: BluetoothDevice, overrid
         const val HEARTBEAT_MS = 2_000L
         const val HEARTBEAT_LOST_MS = 6_000L
         const val CONNECT_TIMEOUT_MS = 12_000L
-        const val MAX_QUEUE = 32
         val RETRY_MS = longArrayOf(500, 1_000, 2_000, 4_000, 8_000)
     }
 }

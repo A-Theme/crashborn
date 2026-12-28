@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.trackrivals.game.Campaign
 import com.trackrivals.game.GameView
 import com.trackrivals.game.GarageCar
+import com.trackrivals.game.Guests
 import com.trackrivals.game.Hub
 import com.trackrivals.game.Match
 import com.trackrivals.game.Mode
@@ -57,6 +59,8 @@ import com.trackrivals.game.Phase
 import com.trackrivals.game.Progress
 import com.trackrivals.game.Seats
 import com.trackrivals.game.Settings
+import com.trackrivals.game.drivers
+import com.trackrivals.game.lineUp
 import com.trackrivals.game.onCharger
 import com.trackrivals.link.LinkState
 import com.trackrivals.link.Missing
@@ -157,7 +161,7 @@ fun Garage(cars: List<GarageCar>, s: Settings, searching: Boolean, notice: Strin
                 Panel(Modifier.fillMaxWidth()) {
                     Say(if (searching) "Looking for cars" else "No cars yet", Type.head)
                     Spacer(Modifier.height(4.dp))
-                    Say("Take the cars off the charger, switch them on and close the old game on the tablet. A car talks to one device at a time.", color = Ink.dim)
+                    Say("Take the cars off the charger, switch them on and close any other game that drives them. A car talks to one device at a time.", color = Ink.dim)
                 }
             }
             items(cars, key = { it.id }) { CarRow(it, s.readings, !top && it.id == cars.first().id, work) }
@@ -197,6 +201,17 @@ fun Garage(cars: List<GarageCar>, s: Settings, searching: Boolean, notice: Strin
                             Say("Auto turns light and glow down if the phone gets slow or hot. It never changes how the cars drive.", Type.small)
                         }
                         Pick(listOf(Effects.AUTO to "Auto", Effects.FULL to "Full", Effects.LIGHT to "Light"), s.effects) { Hub.set(s.copy(effects = it)) }
+                    }
+                }
+            }
+            item {
+                Panel(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Say("Car lights", Type.head)
+                            Say("Headlights, tail lights and the light on top follow the race: braking, shots, hits, the last lap and the win. They use a little of the cars' batteries.", Type.small)
+                        }
+                        Pick(listOf(true to "On", false to "Off"), s.lights) { Hub.set(s.copy(lights = it)) }
                     }
                 }
             }
@@ -285,7 +300,7 @@ private fun MissingPanel(m: Missing) {
         Say("2. Press the button again to switch the car on.")
         Say("3. Choose Find cars at the top of this page.")
         Spacer(Modifier.height(4.dp))
-        Say("A solid green light only means the car sat on the charger for 6 minutes, not that the game can find it. Keep the old game on the tablet closed: a car talks to one device at a time.", Type.small)
+        Say("A solid green light only means the car sat on the charger for 6 minutes, not that the game can find it. Close any other game that drives the cars, on every device: a car talks to one at a time.", Type.small)
     }
 }
 
@@ -461,47 +476,64 @@ fun CampaignPage(v: GameView, cars: List<GarageCar>, p: Progress, back: () -> Un
 // ---- quick race ----
 
 @Composable
-fun QuickPage(v: GameView, cars: List<GarageCar>, p: Progress, before: String?, back: () -> Unit, go: (Screen) -> Unit, play: (Mode, Int, Int, String?) -> Unit) {
+fun QuickPage(v: GameView, cars: List<GarageCar>, p: Progress, before: List<String>, back: () -> Unit, go: (Screen) -> Unit, play: (Mode, Int, Int, List<String>) -> Unit) {
     var who by rememberSaveable { mutableStateOf(before) }
+    // One for each car that is not yours.
+    val free = cars.lineUp(null).filter { it.role == Seat.RIVAL }
+    val seats = free.size.coerceAtLeast(1)
+    val open = remember(p) { Guests.open(Hub.spec, p) }
+    val picked = who.takeLast(seats)
     var mode by rememberSaveable { mutableStateOf(Mode.RACE) }
     var laps by rememberSaveable { mutableIntStateOf(5) }
     var kos by rememberSaveable { mutableIntStateOf(3) }
     var tier by rememberSaveable { mutableIntStateOf(1) }
-    Page("Quick race", back, Script.of(who), 0.50f) {
+    Page("Quick race", back, Script.of(picked.firstOrNull()), 0.50f) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Pick(Mode.entries.map { it to it.label }, mode) { mode = it }
                 Say(when (mode) { Mode.RACE -> "First to finish wins. No weapons."; Mode.BATTLE_RACE -> "First to finish wins. Weapons on."; Mode.BATTLE -> "Most knockouts wins. Weapons on." }, color = Ink.dim, modifier = Modifier.weight(1f))
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Say(if (mode.byLaps) "Laps" else "Knockouts", Type.head, Modifier.width(110.dp))
-                if (mode.byLaps) Pick(listOf(3, 5, 10, 15, 25).map { it to "$it" }, laps) { laps = it } else Pick(listOf(3, 5, 10).map { it to "$it" }, kos) { kos = it }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Say("Driving", Type.head, Modifier.width(110.dp))
-                Pick(listOf(1 to "Relaxed", 2 to "Sharp", 3 to "Ruthless"), tier) { tier = it }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Say(if (mode.byLaps) "Laps" else "Knockouts", Type.head, Modifier.width(110.dp))
+                        if (mode.byLaps) Pick(listOf(3, 5, 10, 15, 25).map { it to "$it" }, laps) { laps = it } else Pick(listOf(3, 5, 10).map { it to "$it" }, kos) { kos = it }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Say("Driving", Type.head, Modifier.width(110.dp))
+                        Pick(listOf(1 to "Relaxed", 2 to "Sharp", 3 to "Ruthless"), tier) { tier = it }
+                    }
+                }
+                // Who drives what, once there is more than one of them.
+                val drivers = cars.drivers(picked, p, Hub.spec)
+                if (free.size == 1 || drivers.size > 1) Panel(Modifier.weight(1f)) {
+                    if (free.size == 1) Say("One rival car. Set more cars to Rival in the Garage to race up to ${Seats.RACERS - 1} rivals at once.", Type.small)
+                    else free.forEach { c -> Hub.spec.rivals[drivers[c.id]]?.let { r ->
+                        Say("${r.name} ${if (r.id in picked) "drives" else "comes along in"} ${c.name}. ${p.met[r.id]?.let { "You ${it.won}, them ${it.lost}" } ?: "Not raced yet"}", Type.small, lines = 1)
+                    } }
+                }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Say("Against", Type.head, Modifier.width(110.dp))
                 Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    // Everybody you can already meet in the campaign. They bring their mouth, not their campaign loadout.
-                    Hub.spec.rivals.values.filter { r -> Hub.spec.matches.any { it.rival == r.id && Campaign.locked(it, p) == null } }.forEach { r ->
+                    // They bring their mouth, not their campaign loadout.
+                    open.forEach { r ->
                         val touch = remember { MutableInteractionSource() }
-                        val on = who == r.id
-                        Box(Modifier.squashy(touch).marked(touch).size(60.dp).plate(if (on) Ink.main else Ink.road, line = 2.dp).selectable(on, touch, LocalIndication.current, role = Role.RadioButton) { who = if (on) null else r.id }.padding(5.dp)) {
+                        val on = r.id in picked
+                        Box(Modifier.squashy(touch).marked(touch).size(60.dp).plate(if (on) Ink.main else Ink.road, line = 2.dp).toggleable(on, touch, LocalIndication.current, role = Role.Checkbox) { who = Guests.tap(picked, r.id, seats) }.padding(5.dp)) {
                             Avatar(r.id, Script.of(r.id), Modifier.fillMaxSize(), bust = true)
                         }
                     }
                 }
-                Column(Modifier.width(230.dp)) {
-                    val r = Hub.spec.rivals[who]
+                val r = Hub.spec.rivals[picked.firstOrNull()]
+                if (seats == 1 || r == null) Column(Modifier.width(230.dp)) {
                     Say(r?.name ?: "Nobody in particular", Type.head, lines = 1)
-                    Say(if (r == null) "Tap a face for some company." else record(r.name, p.met[r.id]), Type.small, lines = 2)
+                    Say(if (r == null) "Tap ${if (seats == 1) "a face" else "up to $seats faces"} for some company." else record(r.name, p.met[r.id]), Type.small, lines = 2)
                 }
             }
             val stop = blocker(v, cars)
             if (stop != null) Key("${stop.first} first", Modifier.width(320.dp), main = true, start = true) { go(stop.second) }
-            else Key("Start", Modifier.width(320.dp), main = true, start = true) { play(mode, if (mode.byLaps) laps else kos, tier, who) }
+            else Key("Start", Modifier.width(320.dp), main = true, start = true) { play(mode, if (mode.byLaps) laps else kos, tier, picked) }
         }
     }
 }

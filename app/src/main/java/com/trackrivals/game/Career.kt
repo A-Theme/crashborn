@@ -145,9 +145,9 @@ class Career(private val spec: Spec) {
 
     /**
      * @param feats what [Feats] saw
-     * @param rival who drove against you, also in a quick race
+     * @param rivals who drove against you, also in a quick race, and whether you beat them
      */
-    fun after(m: Match?, r: Result, p: Progress, rng: Random, feats: Set<String> = emptySet(), rival: String? = m?.rival): Pair<Progress, Award> {
+    fun after(m: Match?, r: Result, p: Progress, rng: Random, feats: Set<String> = emptySet(), rivals: Map<String, Boolean> = m?.let { mapOf(it.rival to r.won) } ?: r.beaten): Pair<Progress, Award> {
         val f = p.car(r.myCar.id)
         val before = level(f)
         val coins = spec.matchCoins(r.won, before).let { rng.nextInt(it.min, it.max + 1) }
@@ -167,7 +167,7 @@ class Career(private val spec: Spec) {
         }
         val opened = spec.matches.filter { p.stars.size < it.starsNeeded && next.stars.size >= it.starsNeeded }
         next = next.copy(streak = if (r.won) p.streak + 1 else 0, wonIn = if (r.won) p.wonIn + r.myCar.id else p.wonIn)
-        if (rival != null) next = next.copy(met = p.met + (rival to (p.met[rival] ?: Met()).let { Met(it.won + if (r.won) 1 else 0, it.lost + if (r.won) 0 else 1, r.won) }))
+        next = next.copy(met = p.met + rivals.map { (id, beaten) -> id to (p.met[id] ?: Met()).let { Met(it.won + if (beaten) 1 else 0, it.lost + if (beaten) 0 else 1, beaten) } })
         val earned = feats + setOfNotNull("hot_streak".takeIf { next.streak >= 3 }, "two_cars".takeIf { next.wonIn.size >= 2 })
         val marks = spec.story.walls.filter { it.id in earned && it.id !in p.marks }
         next = next.copy(marks = p.marks + marks.map { it.id })

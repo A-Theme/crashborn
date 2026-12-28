@@ -10,7 +10,7 @@
 2. **Track:** the cars drive round once or twice and draw the map, with the Shock Strip on it. **Shapes to build** suggests tracks for the parts of both boxes, bridges included.
 3. **Campaign:** race one rival at a time. Each has three levels (Bronze, Silver, Gold) with three goals each, 81 in all. Every goal earns a star and coins, and stars open the next match. Your own track is enough to open every match; 29 of the 81 stars need a set layout.
 4. **Workshop:** spend coins on weapons, gadgets and upgrades for each car. Every match makes the car more experienced, and each level gives one more place for an upgrade. The first win of each match also opens a prize box.
-5. **Quick race:** pick the kind of match, the length, how hard the rival drives, and which of the rivals you have met sits in the other car.
+5. **Quick race:** pick the kind of match, the length, how hard the rivals drive, and up to three rivals to meet, one for each car set to **Rival**. If you pick fewer than there are cars, others come along. The first three rivals are always open here, the rest once you can meet them in the campaign.
 6. **Story:** short comic scenes between the matches, a file on every rival that grows as you beat them, and fifteen marks to earn by driving in a certain way. All of it can be read again. The whole script, with spoilers, is in [STORY.md](STORY.md).
 
 | Match | You win by | Weapons |
@@ -29,12 +29,15 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 
 ## What works now, and what comes next
 
-| | This version (0.6.3) | Next |
+| | This version (0.6.4) | Next |
 |---|---|---|
 | Campaign | All nine rivals, 27 matches, 81 goals. Rivals get tougher all the way to the end | Checking the climb in real races |
 | After a race | Every car on the track drives back slowly and lines up behind the starting line, two side by side. **Stop them** halts them | Seeing how neatly real cars line up |
 | Garage | Connect, scan in, battery in percent with charging time and wear, silent cars named, speed setting, workshop | |
 | Seats | Four cars race. One that is switched off, or whose battery is low or worn, gives its seat to a good one that would only watch, unless you chose it yourself. In the campaign the rival takes the car that a star you still need asks for, else its favourite, else the truck | Trying it with five real cars |
+| Quick race | Up to three rivals, each with a face, a car and a record of who finished in front. One speaks at a time, and none turns into the lane of a rival right beside it | Racing four real cars |
+| Practice | Four simulated cars | |
+| Car lights | Headlights and tail light from the countdown to the finish, brighter tail light while braking, headlights that flash with a shot, and a light on top for the team colour, hits, shield, boost, the strip, the last lap and the win. A switch in the Garage turns them off. The patterns are my own (`game/Lights.kt`) | Judging them on real cars: they have only been tested as messages |
 | Story | Six chapters, 27 rival scenes, a page about the truck, an ending and an epilogue; 117 comic pictures | Your verdict on it |
 | Marks | Fifteen, each with a page of Tally's past | |
 | Hero | Still picture on the home, race, story and win screens | |
