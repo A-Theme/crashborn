@@ -64,8 +64,9 @@ object Ears {
     private var tuneName: String? = null
     /** Whoever is speaking, and what. Only one at a time. */
     private var mouth: MediaPlayer? = null
-    private var line: String? = null
+    private var line: List<Pair<String, String>>? = null
     private var turn = 0
+    private const val BREATH_MS = 350L
     private var awake = false
     /** The player listens to something of their own. The game's music then stays off. */
     private var theirs = false
@@ -111,21 +112,31 @@ object Ears {
         else { silence(); quiet(); tune?.pause(); pool.autoPause() }
     }
 
-    /** Says a line out loud after a moment. It cuts off the line before, because nobody waits for the other to finish in a race. */
-    fun say(who: String, text: String, after: Long = 0) = voiceKey(who, text).let { k ->
-        post { quiet(); line = k; val mine = turn; h.postDelayed({ try { if (turn == mine) talk(k, who) } catch (e: Exception) { quiet(); Trace.w(TAG, "event=voice_error who=$who line=$k", e) } }, after) }
+    /** Says lines out loud after a moment, one after the other, as who and text. They cut off what was said before, because nobody waits for the other to finish in a race. */
+    fun say(lines: List<Pair<String, String>>, after: Long = 0) = post {
+        // What has not been recorded is only on the screen.
+        val known = lines.filter { voiceKey(it.first, it.second) in Hub.spec.spoken }
+        if (known.isNotEmpty()) { quiet(); line = lines; soon(known, 0, after) }
     }
 
-    /** Stops this line, but not one that came after it. */
-    fun hush(who: String, text: String) = voiceKey(who, text).let { k -> post { if (line == k) quiet() } }
+    /** Stops these lines, but not what came after them. */
+    fun hush(lines: List<Pair<String, String>>) = post { if (line == lines) quiet() }
 
-    private fun talk(k: String, who: String) {
+    private fun soon(lines: List<Pair<String, String>>, n: Int, after: Long) {
+        val mine = turn
+        h.postDelayed({ try { if (turn == mine) talk(lines, n) } catch (e: Exception) { quiet(); Trace.w(TAG, "event=voice_error who=${lines[n].first} line=${voiceKey(lines[n].first, lines[n].second)}", e) } }, after)
+    }
+
+    private fun talk(lines: List<Pair<String, String>>, n: Int) {
         if (!awake || set.voices == 0) return
+        val who = lines[n].first
+        val k = voiceKey(who, lines[n].second)
         val p = MediaPlayer()
         mouth = p
         p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
         app.assets.openFd("voices/$k.ogg").use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
-        p.setOnCompletionListener { if (mouth === p) quiet() }
+        // Between two lines the music stays low.
+        p.setOnCompletionListener { if (mouth === p) { if (n < lines.lastIndex) { p.release(); mouth = null; soon(lines, n + 1, BREATH_MS) } else quiet() } }
         p.setOnErrorListener { _, what, extra -> Trace.w(TAG, "event=voice_error who=$who line=$k what=$what extra=$extra"); if (mouth === p) quiet(); true }
         Names.loud(set.voices).let { p.setVolume(it, it) }
         p.prepare(); p.start(); level()
@@ -133,7 +144,7 @@ object Ears {
     }
 
     /** Lets the player hear what they just chose. */
-    fun sample(voice: Boolean) { h.postDelayed({ try { if (!voice) play("shot_short") else Hub.spec.voices.entries.toList().let { all -> all[tried++ % all.size] }.let { (who, v) -> v.any("passes_you", tried)?.let { say(who, it) } } } catch (e: Exception) { Trace.w(TAG, "event=sound_error", e) } }, 200) }
+    fun sample(voice: Boolean) { h.postDelayed({ try { if (!voice) play("shot_short") else Hub.spec.voices.entries.toList().let { all -> all[tried++ % all.size] }.let { (who, v) -> v.any("passes_you", tried)?.let { say(listOf(who to it)) } } } catch (e: Exception) { Trace.w(TAG, "event=sound_error", e) } }, 200) }
     private var tried = 0
 
     private fun quiet() { turn++; line = null; mouth?.release(); mouth = null; level() }

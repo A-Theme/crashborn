@@ -31,14 +31,14 @@ fun farewell(m: Match?, met: Met?, won: Boolean, first: Boolean): Pair<String, I
 fun voiceKey(who: String, text: String): String = "%08x".format(java.util.zip.CRC32().apply { update("$who|$text".toByteArray()) }.value)
 
 /** Keeps a rival from talking all the time: something urgent always gets said, small talk only after a pause. */
-class Chatter(private val voice: Voice?, private val seed: Int = 0) {
+class Chatter(private val voice: Voice?, private val seed: Int = 0, private val pause: Long = PAUSE_MS) {
     private val turns = HashMap<String, Int>()
     private var quietUntil = 0L
     fun say(moment: String, now: Long, urgent: Boolean): String? {
         if (!urgent && now < quietUntil) return null
         val n = turns[moment] ?: seed
         turns[moment] = n + 1
-        quietUntil = now + PAUSE_MS
+        quietUntil = now + pause
         return voice?.any(moment, n)
     }
     companion object {

@@ -1,8 +1,8 @@
 # The story
 
-Written for this game, in `data/story.json`. **This page gives everything away.** Words in italics are what Tally thinks. Tally says nothing out loud until the last picture of the last match.
+Written for this game, in `data/story.json`. **This page gives everything away.** Words in italics are what Dent thinks. Dent says nothing out loud until the last picture of the last match.
 
-The place is an old crash test lab. Vesper Crane did the countdowns there when she was eighteen, and said sorry before every one. In the fifteenth test Tally turned to see who was saying it. She cancelled the sixteenth, opened the belts, and bent the road into a loop.
+The place is an old crash test lab. Vesper Crane did the countdowns there when she was eighteen, and said sorry before every one. In the fifteenth test Dent turned to see who was saying it. She cancelled the sixteenth, opened the belts, and bent the road into a loop.
 
 ## Chapter 1: Unbuckled
 
@@ -33,8 +33,8 @@ The place is an old crash test lab. Vesper Crane did the countdowns there when s
 ### A name (Mags Tolliver, Bronze)
 
 - **Mags Tolliver:** You hit like a door. I like doors. What do I call you?
-- *I pointed at the marks on my chest. Three bundles of five.*
-- **Mags Tolliver:** Tally. Right. You're on my list, Tally.  
+- *I pointed at my biggest dent. There were fifteen to choose from.*
+- **Mags Tolliver:** Dent. Right. You're on my list, Dent.  
   *And that is how I got a name.*
 
 ### Look over there (Ciro Bell, Bronze)
@@ -230,7 +230,7 @@ The place is an old crash test lab. Vesper Crane did the countdowns there when s
 - *I gave her the old scarf back. She gave me the keys. It seemed fair.*
 - *Eleven faces. Eleven open belts. Nobody moved.*
 - *I have never said a word out loud. I wasn't sure how you start.*
-- **Tally:** It's allowed.
+- **Dent:** It's allowed.
 
 ## The cars
 
@@ -250,13 +250,13 @@ The place is an old crash test lab. Vesper Crane did the countdowns there when s
 - *The back hall is empty. Somebody has finally switched the light off.*
 - **Vesper Crane:** Twelve on the grid. Somebody will have to count them down.  
   *She did it herself. She didn't say sorry this time.*
-- **Tally:** Fifteen walls, and then one road that goes round. Go on. Ask me how the drive was.
+- **Dent:** Fifteen walls, and then one road that goes round. Go on. Ask me how the drive was.
 
 ## Fifteen walls
 
 A mark for driving in a certain way. Label: my own idea, not from the old app. Marks give no coins, stars or experience.
 
-| # | Mark | How | What Tally remembers |
+| # | Mark | How | What Dent remembers |
 |---|---|---|---|
 | 1 | **First one's free** | Finish a match. | A beige family car. I thought the wall was the finish line. In a way, it was. |
 | 2 | **The long road** | Finish a race of 25 laps or more. | A long run-up, nearly a minute. I looked out of the side window and there was a field. I'd like to see it slower. |

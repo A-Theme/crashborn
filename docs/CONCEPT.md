@@ -1,6 +1,6 @@
 # Crashborn on one page
 
-**You are Tally, a crash test dummy.** You were driven into fifteen walls. Before the sixteenth somebody cancelled the test, tied a scarf round your neck and locked the lab. Years later you hear engines that never hit anything, and you tear your belt. Nine rivals stand between you and the keys, and behind one locked door eleven others are still sitting in their seats.
+**You are Dent, a crash test dummy.** You were driven into fifteen walls. Before the sixteenth somebody cancelled the test, tied a scarf round your neck and locked the lab. Years later you hear engines that never hit anything, and you tear your belt. Nine rivals stand between you and the keys, and behind one locked door eleven others are still sitting in their seats.
 
 **The cars are real.** You steer a real car on your own track with your phone. The phone drives the rival's car against you. Without cars, practice mode plays the same game with simulated ones.
 
@@ -29,7 +29,7 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 
 ## What works now, and what comes next
 
-| | This version (0.6.5) | Next |
+| | This version (0.6.6) | Next |
 |---|---|---|
 | Campaign | All nine rivals, 27 matches, 81 goals. Rivals get tougher all the way to the end | Checking the climb in real races |
 | After a race | Every car on the track drives back slowly and lines up behind the starting line, two side by side. **Stop them** halts them | Seeing how neatly real cars line up |
@@ -40,14 +40,15 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 | Closing the game | Swiping it away stops the cars, says goodbye to each and ends the connection. Opening it again brings them back. On the home screen or with the phone locked it keeps them | Seeing it with real cars |
 | Car lights | Headlights and tail light from the countdown to the finish, brighter tail light while braking, headlights that flash with a shot, and a light on top for the team colour, hits, shield, boost, the strip, the last lap and the win. A switch in the Garage turns them off. The patterns are my own (`game/Lights.kt`) | Judging them on real cars: they have only been tested as messages |
 | Story | Six chapters, 27 rival scenes, a page about the truck, an ending and an epilogue; 117 comic pictures | Your verdict on it |
-| Marks | Fifteen, each with a page of Tally's past | |
+| Marks | Fifteen, each with a page of Dent's past | |
 | Hero | Still picture on the home, race, story and win screens | |
 | Rivals | Juno, Odell and Mags painted in the hero's style, the other six as figures in shadow. 297 lines: they remember the last race and react to lead changes and the strip | Paint the other six |
 | Weapons | All of them, except the rage moves of the big trucks | Their own pictures |
 | Sound | Engines, weapons and laps, made by a script (`tools/make_sounds.py`). Its own page sets the volume of music, effects and voices | |
 | Themes | Six looks for the whole game, chosen on the home screen: Crash Lab (the first), Neon Night, Dust Devil, Blueprint, Arcade and Toxic Shift. Each changes the colours of every page and place (`ui/Theme.kt`) and brings its own 31 effects, made by `tools/make_theme_sounds.py`. Choosing one starts the music that fits it. Characters, cars and rules stay the same | Judging by eye and ear |
 | Music | Ten styles to choose from: metal, rock (the first choice), jazz, classical, hip-hop, ska and reggae, lo-fi, dubstep, hard house, drum and bass. Each has a tune for menus, races and battles, all written for this game and made by `tools/make_music.py` | Listening and tuning by ear |
-| Voices | Every line of the nine rivals, and Tally's two at the very end, spoken by [Kokoro](https://github.com/hexgrad/kokoro) on this computer (`tools/voice/record.py`; who sounds how is in `tools/voice/cast.json`). They have their own switch | |
+| Thoughts | Dent has something to think about in a race too: at the start, after a knockout or a pass, near the end and on the results page. In a race a thought waits until the rival has finished, and is dropped if that takes too long | A voice for them |
+| Voices | Every line of the nine rivals, and Dent's two at the very end, spoken by [Kokoro](https://github.com/hexgrad/kokoro) on this computer (`tools/voice/record.py`; who sounds how is in `tools/voice/cast.json`). They have their own switch | |
 
 ## Look
 

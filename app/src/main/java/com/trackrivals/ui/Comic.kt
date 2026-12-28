@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -84,7 +85,8 @@ fun Comic(s: Scene, done: () -> Unit) {
     var shown by rememberSaveable(s.id) { mutableIntStateOf(1) }
     val page = (shown - 1) / PER_PAGE
     val pages = s.panels.chunked(PER_PAGE)
-    s.panels[shown - 1].let { Aloud(it.who, it.says, 250) }
+    // Whoever is in the picture speaks first, then comes what the hero thinks, once that is recorded.
+    s.panels[shown - 1].let { f -> Aloud(listOfNotNull(f.says?.let { f.who to it }, f.cap?.let { "hero" to it }), 250) }
     val next: () -> Unit = { if (shown < s.panels.size) shown += 1 else done() }
     BackHandler { done() }
     val touch = remember { MutableInteractionSource() }
@@ -150,7 +152,8 @@ private fun Picture(f: Frame, place: Int, of: Int) {
 
 /** What the hero thinks: a caption box, because nobody else can hear it. */
 @Composable
-private fun Thought(text: String) = Say(text, Type.body.copy(color = Ink.asphalt), Modifier.fillMaxWidth().plate(Ink.yellow, line = 2.dp).padding(horizontal = 10.dp, vertical = 7.dp), color = Ink.asphalt)
+internal fun Thought(text: String, modifier: Modifier = Modifier.fillMaxWidth(), small: Boolean = false) =
+    Say(text, (if (small) Type.small.copy(fontWeight = FontWeight.SemiBold) else Type.body).copy(color = Ink.asphalt), modifier.plate(Ink.yellow, line = 2.dp).padding(horizontal = if (small) 8.dp else 10.dp, vertical = if (small) 5.dp else 7.dp), color = Ink.asphalt)
 
 /** What somebody says: a bubble with its tail towards the one who speaks. */
 @Composable

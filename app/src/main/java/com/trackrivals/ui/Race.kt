@@ -81,6 +81,7 @@ import com.trackrivals.pad.PadTarget
 import com.trackrivals.pad.Pads
 import com.trackrivals.game.CarView
 import com.trackrivals.game.Floor
+import com.trackrivals.game.Musing
 import com.trackrivals.game.GameView
 import com.trackrivals.game.GarageCar
 import com.trackrivals.game.Award
@@ -199,7 +200,9 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
     val crowd = others.count { it.who != null } > 1
     val floor = remember { Floor() }
     val close = { o: CarView -> s.target > 1 && (if (s.mode.byLaps) maxOf(me.laps, o.laps) else maxOf(me.knockouts, o.knockouts)) == s.target - 1 }
-    val talks = others.filter { it.who != null }.associate { o -> o.id to key(o.id) { rivalTalk(o.who!!, me, o, v.stripAt, v.phase == Phase.RUNNING, s.mode.byLaps, close(o), floor.takeIf { crowd }) } }
+    val talks = others.filter { it.who != null }.associate { o -> o.id to key(o.id) { rivalTalk(o.who!!, me, o, v.stripAt, v.phase == Phase.RUNNING, s.mode.byLaps, close(o), floor, crowd) } }
+    val nearly = s.target > 1 && (if (s.mode.byLaps) me.laps else v.cars.maxOf { it.knockouts }) == s.target - 1 && me.finishedMs == null
+    val thought = if (who != null) heroThinks(me, others, v.phase == Phase.RUNNING, s.mode.byLaps, nearly, floor) else null
 
     Box(Modifier.fillMaxSize().background(Ink.asphalt)) {
     Backdrop(table, Modifier.fillMaxSize(), 0.12f, scenery = false)
@@ -216,7 +219,10 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
-                    if (who != null) Box(Modifier.size(64.dp).plate(if (me.out) Ink.red else mood.low, line = 2.dp)) { Face("hero", mood, Modifier.fillMaxSize().padding(3.dp)) }
+                    if (who != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.size(64.dp).plate(if (me.out) Ink.red else mood.low, line = 2.dp)) { Face("hero", mood, Modifier.fillMaxSize().padding(3.dp)) }
+                        Box(Modifier.weight(1f)) { thought?.let { Thought(it, Modifier, small = true) } }
+                    }
                     NameAndBattery(me.name, me.id, cars)
                     Bar(me.energy, if (me.energy < 0.3f) Ink.red else Ink.green, Modifier.fillMaxWidth(), 12.dp)
                 }
@@ -245,7 +251,7 @@ fun RacePage(v: GameView, cars: List<GarageCar>, m: Match?, who: String?, quit: 
                 RaceStage(v, mood, Modifier.fillMaxSize())
                 if (v.phase == Phase.COUNTDOWN) Count(v.countdown)
                 else if (me.out) Say("Knocked out", Type.poster, color = Ink.red)
-                else if (s.target > 1 && (if (s.mode.byLaps) me.laps else v.cars.maxOf { it.knockouts }) == s.target - 1 && me.finishedMs == null) Slam(if (s.mode.byLaps) "LAST LAP" else "ONE TO GO")
+                else if (nearly) Slam(if (s.mode.byLaps) "LAST LAP" else "ONE TO GO")
                 val fresh by Hub.fresh.collectAsState()
                 fresh?.let { Earned(it, Modifier.align(Alignment.TopCenter)) }
                 // Right below the faces. The one who is speaking has a bright plate behind it.
@@ -292,18 +298,19 @@ private class Talk(val rival: String) {
 
 /**
  * A rival has something to say about the race: when the lead changes, when somebody is hit, and near the end.
- * @param floor shared by all of them if there are several, so that only one speaks at a time
+ * @param floor shared by everybody, the hero too, so that only one speaks at a time
+ * @param crowd there are several rivals. A single one may cut in on what the hero thinks, but only with something urgent.
  */
 @Composable
-private fun rivalTalk(rival: String, me: CarView, them: CarView, stripAt: Long, running: Boolean, laps: Boolean, close: Boolean, floor: Floor?): Talk {
+private fun rivalTalk(rival: String, me: CarView, them: CarView, stripAt: Long, running: Boolean, laps: Boolean, close: Boolean, floor: Floor, crowd: Boolean): Talk {
     val state = remember(rival) { Talk(rival) }
     val talk = remember(rival) { Chatter(Hub.spec.voices[rival], Hub.progress.value.met[rival]?.let { it.won + it.lost } ?: 0) }
     var count by remember { mutableIntStateOf(0) }
     fun shown(line: String) = Chatter.shownFor(Hub.spec.spoken[voiceKey(rival, line)])
     fun say(moment: String, urgent: Boolean = false) {
         val now = SystemClock.elapsedRealtime()
-        if (floor?.free(now, urgent) == false) return
-        talk.say(moment, now, urgent)?.let { floor?.take(now, shown(it)); state.said = it; count++ }
+        if (if (crowd) !floor.free(now, urgent) else !urgent && !floor.quiet(now)) return
+        talk.say(moment, now, urgent)?.let { floor.take(now, shown(it)); state.said = it; count++ }
     }
     LaunchedEffect(count) { state.said?.let { delay(shown(it)); state.said = null } }
     key(count) { Aloud(rival, state.said) }
@@ -321,15 +328,49 @@ private fun rivalTalk(rival: String, me: CarView, them: CarView, stripAt: Long, 
     val zap = remember { longArrayOf(0) }
     LaunchedEffect(stripAt) { if (stripAt != 0L) zap[0] = SystemClock.elapsedRealtime() }
     // With several of them, only the one who did it has a reason to be glad, and only you are worth a word.
-    val gotYou = me.out && (floor == null || me.outBy == them.id)
+    val gotYou = me.out && (!crowd || me.outBy == them.id)
     LaunchedEffect(gotYou) { if (gotYou) say("hits_you", true) }
     // On a short track the strip can catch the rival on every lap: the first time always gets a word, after that only now and then.
     var caught by remember { mutableIntStateOf(0) }
-    LaunchedEffect(them.out) { if (them.out && (floor == null || them.outBy == me.id)) { delay(60); if (SystemClock.elapsedRealtime() - zap[0] < 400) say("strip", caught++ == 0) else say("gets_hit", true) } }
+    LaunchedEffect(them.out) { if (them.out && (!crowd || them.outBy == me.id)) { delay(60); if (SystemClock.elapsedRealtime() - zap[0] < 400) say("strip", caught++ == 0) else say("gets_hit", true) } }
     LaunchedEffect(close) { if (close) say("close", true) }
     LaunchedEffect(gotYou) { if (gotYou) { state.glad = true; delay(1_900); state.glad = false } }
     LaunchedEffect(them.out) { state.down = them.out; if (them.out) state.hits++ }
     return state
+}
+
+/** What the hero thinks right now, or null. Only the player sees it, after whoever is speaking. */
+@Composable
+private fun heroThinks(me: CarView, others: List<CarView>, running: Boolean, laps: Boolean, nearly: Boolean, floor: Floor): String? {
+    fun shown(line: String) = Chatter.shownFor(Hub.spec.spoken[voiceKey("hero", line)])
+    val musing = remember { Musing(Hub.spec.thoughts, Hub.progress.value.met.values.sumOf { it.won + it.lost }, floor, ::shown) }
+    var said by remember { mutableStateOf<String?>(null) }
+    fun notice(what: String) = musing.notice(what, SystemClock.elapsedRealtime())
+    LaunchedEffect(running) {
+        if (running) notice("start")
+        var until = 0L
+        while (running) {
+            val now = SystemClock.elapsedRealtime()
+            if (said != null && (now >= until || musing.cutOff)) said = null
+            musing.next(now)?.let { said = it; until = now + shown(it) }
+            delay(100)
+        }
+        said = null
+    }
+    Aloud("hero", said)
+    LaunchedEffect(me.out) { if (me.out) notice("hit") }
+    others.forEach { o -> key(o.id) { val got = o.out && o.outBy == me.id; LaunchedEffect(got) { if (got) notice("knockout") } } }
+    LaunchedEffect(nearly) { if (nearly) notice("close") }
+    // As with the rivals, a new place has to last a moment before it is worth a thought.
+    var before by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(me.place, running) {
+        if (!running || !laps) return@LaunchedEffect
+        delay(if (before == null) 4_000 else 800)
+        val was = before
+        before = me.place
+        if (was != null && was != me.place) notice(if (me.place < was) "lead" else "behind")
+    }
+    return said
 }
 
 /** The rival watches the race from the corner, with what they say beside them. The plate behind the face shows how it is going for them, also when the face is a painting and cannot. */
@@ -475,7 +516,9 @@ fun Results(v: GameView, m: Match?, picked: String?, p: Progress, a: Award?, all
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout).padding(20.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Say(if (r.won) "You win" else "${field.first().name} wins", Type.poster, color = if (r.won) Ink.yellow else Ink.bone, lines = 2)
-                if (who != null) Hub.spec.voices[who]?.any(moment, n)?.let { Say(Hub.spec.rivals.getValue(who).name + (met?.let { t -> ".  You ${t.won}, them ${t.lost}" } ?: ""), Type.small); Spacer(Modifier.height(6.dp)); Speech(it); Aloud(who, it, 1_100) }
+                if (who != null) Hub.spec.voices[who]?.any(moment, n)?.let { Say(Hub.spec.rivals.getValue(who).name + (met?.let { t -> ".  You ${t.won}, them ${t.lost}" } ?: ""), Type.small); Spacer(Modifier.height(6.dp)); Speech(it)
+                    val thought = Hub.spec.thoughts.any(if (r.won) "win" else "lose", p.met.values.sumOf { t -> t.won + t.lost })!!
+                    Spacer(Modifier.height(6.dp)); Thought(thought, Modifier, small = true); Aloud(listOf(who to it, "hero" to thought), 1_100) }
                 val first = field.first()
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                     HeroCar(first.model.id, "front", mood, first.name, Modifier.weight(if (r.won) 1f else 1.5f).fillMaxHeight())

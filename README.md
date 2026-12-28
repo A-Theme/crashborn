@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/banner.webp" alt="Crashborn: Tally, a battered crash test dummy in a red scarf, between a camouflage truck and a grey muscle car. Fifteen walls. One scarf. Nine rivals." width="100%">
+  <img src="docs/readme/banner.webp" alt="Crashborn: Dent, a battered crash test dummy in a red scarf, between a camouflage truck and a grey muscle car. Fifteen walls. One scarf. Nine rivals." width="100%">
 </p>
 
 <p align="center"><b>An Android racing and battle game for real Bluetooth track cars.</b><br>
@@ -27,7 +27,7 @@ Your cars, your track, a full campaign, no internet and nothing to buy.</p>
 
 ## The story
 
-You are **Tally**, a crash test dummy. Fifteen walls, one scarf, and not a word out loud so far.
+You are **Dent**, a crash test dummy. Fifteen walls, one scarf, and not a word out loud so far.
 
 The lab is done with you. The track isn't. Nine rivals stand between you and the top, each with a grudge, a favourite weapon and something to say about your driving. Six chapters, 27 scenes and an epilogue, with voices. Spoilers live in [docs/STORY.md](docs/STORY.md).
 
@@ -164,7 +164,7 @@ On Windows, use `gradlew.bat`. The app lands in `app/build/outputs/apk/release/`
 | [`tools`](tools) | The scripts that draw the cars and make the music and sounds |
 | [`docs`](docs) | The rules, the characters, the cars and a track test |
 
-**Where the art and sound come from:** the cars are drawn from numbers by [our own renderer](tools/art/README.md), and the music and effects are made by the scripts in `tools`. The voices were made with [Kokoro](https://github.com/hexgrad/kokoro). Tally and the three painted rivals were made with the ElevenLabs image generator.
+**Where the art and sound come from:** the cars are drawn from numbers by [our own renderer](tools/art/README.md), and the music and effects are made by the scripts in `tools`. The voices were made with [Kokoro](https://github.com/hexgrad/kokoro). Dent and the three painted rivals were made with the ElevenLabs image generator.
 
 ## Where it stands
 

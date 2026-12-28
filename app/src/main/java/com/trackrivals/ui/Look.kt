@@ -269,9 +269,13 @@ fun HeroPicture(modifier: Modifier = Modifier, whole: Boolean = false) {
 
 /** Lets [who] say [text] out loud while it is on the screen. */
 @Composable
-fun Aloud(who: String?, text: String?, after: Long = 0) = DisposableEffect(who, text) {
-    if (who != null && text != null) Ears.say(who, text, after)
-    onDispose { if (who != null && text != null) Ears.hush(who, text) }
+fun Aloud(who: String, text: String?, after: Long = 0) = Aloud(listOfNotNull(text?.let { who to it }), after)
+
+/** Lets them speak one after the other, as who and text, while it is all on the screen. */
+@Composable
+fun Aloud(lines: List<Pair<String, String>>, after: Long = 0) = DisposableEffect(lines) {
+    if (lines.isNotEmpty()) Ears.say(lines, after)
+    onDispose { if (lines.isNotEmpty()) Ears.hush(lines) }
 }
 
 /** What someone says, on a plate beside them. */

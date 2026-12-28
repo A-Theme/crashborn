@@ -60,7 +60,7 @@ class StoryTest {
                 assertTrue("$at: nobody cannot speak", f.says == null || f.who != "nobody" && f.who != "car")
             }
         }
-        val words = STORY.all.flatMap { s -> s.panels.flatMap { listOfNotNull(it.cap, it.says) } } + SPEC.voices.values.flatMap { it.all } + STORY.walls.map { it.page } + SPEC.rivals.values.flatMap { it.file }
+        val words = STORY.all.flatMap { s -> s.panels.flatMap { listOfNotNull(it.cap, it.says) } } + SPEC.voices.values.flatMap { it.all } + SPEC.thoughts.all + STORY.walls.map { it.page } + SPEC.rivals.values.flatMap { it.file }
         assertEquals("nothing is told twice", words.size, words.toSet().size)
     }
 

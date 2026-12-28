@@ -3,8 +3,19 @@
   "Every line here was written for this game. Nothing is taken or adapted from the old one.",
   "intro, beaten and wins have one line for bronze, silver and gold, in that order. The others are picked in turn.",
   "intro: before the start. beaten: you won. wins: the rival won. hits_you: the rival knocked you out. gets_hit: you knocked the rival out. close: the last lap or the last knockout.",
-  "start: the lights go out. passes_you and you_pass: the lead changes. strip: you caught the rival with the Shock Strip. again: before a match you have lost to this rival. back: before one you have won. lost and won: after a quick race."
+  "start: the lights go out. passes_you and you_pass: the lead changes. strip: you caught the rival with the Shock Strip. again: before a match you have lost to this rival. back: before one you have won. lost and won: after a quick race.",
+  "hero: what Dent thinks. Only the player sees it. start, close, win and lose as above. hit: you were knocked out. knockout: you knocked somebody out. lead and behind: you passed somebody, or they passed you."
  ],
+ "hero": {
+  "start": ["No belt. No wall. Go.", "The road bends. That still surprises me.", "Eyes open. They're painted that way.", "This is the part where I usually hit something.", "Fifteen straight lines, and then this. I prefer this."],
+  "hit": ["I've been hit harder by a building.", "Was that all of it?", "My head is meant to do that.", "Nothing broken. Nothing new, anyway.", "That's going on the chart.", "I've had worse from an air bag."],
+  "knockout": ["Now you know how it feels.", "Keep your arms loose. It helps.", "Welcome to my old job.", "That one goes in the report.", "It's only a crash. You get used to it.", "You'll want to sit down. Oh. You are."],
+  "lead": ["So this is what the front looks like.", "Nothing ahead of me. That used to be a bad sign.", "I'm in front. Somebody write that down.", "Excuse me. I'm learning."],
+  "behind": ["After you. I'll only be a moment.", "Nice bumper. I've met a few.", "Go on, then. The road comes back round.", "I've waited longer for less."],
+  "close": ["Nearly there. And still no wall.", "Last bit. Hands steady. They're bolted on.", "One more. I'm good at one more.", "Don't slow down. I never learned how."],
+  "win": ["I won. My face is doing its best.", "So that's what the far side of a finish line looks like.", "Write it down. Subject intact.", "I'd smile, but it's screwed on.", "No wall ever clapped.", "Same time tomorrow? I'm free. I'm always free."],
+  "lose": ["Not first. Still in one piece. I'll take it.", "I've had worse endings. Flatter ones.", "Again. I'm built for again.", "The road is still there. That's the main thing.", "Nothing hurts. I checked. I'm not sure why I checked."]
+ },
  "rivals": {
   "rival_1": {
    "intro": ["Ten laps, no weapons, no excuses. I've got a parcel due at four.", "Fifteen this time. I skipped lunch to be early.", "Twenty-five laps. I counted them in my sleep last night. I won."],

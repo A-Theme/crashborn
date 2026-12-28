@@ -354,13 +354,17 @@ class VoiceTest {
     private val dir = File(ROOT, "app/src/main/assets/voices")
     private val files = dir.list()!!.map { it.removeSuffix(".ogg") }.toSet()
     private val lines = SPEC.voices.flatMap { (who, v) -> v.all.map { who to it } } + SPEC.story.all.flatMap { s -> s.panels.mapNotNull { p -> p.says?.let { p.who to it } } }
+    private val thoughts = SPEC.story.all.flatMap { s -> s.panels.mapNotNull { it.cap } } + SPEC.thoughts.all
     private val keys = lines.toSet().map { com.trackrivals.game.voiceKey(it.first, it.second) }
 
     @Test fun everyLineIsRecorded() {
         assertEquals("no recording", emptyList<String>(), lines.filter { com.trackrivals.game.voiceKey(it.first, it.second) !in files }.map { "${it.first}: ${it.second}" })
-        assertEquals("nobody says this", emptySet<String>(), files - keys.toSet())
-        assertEquals("two lines share a name", keys.size, keys.toSet().size)
-        assertEquals("the list", keys.toSet(), SPEC.spoken.keys)
+        // What the hero thinks has no voice yet. It gets one for every line or for none.
+        val thought = thoughts.map { com.trackrivals.game.voiceKey("hero", it) }.toSet(); val told = thought.filter { it in files }.toSet()
+        assertTrue("half a voice: ${told.size} of ${thought.size}", told.isEmpty() || told == thought)
+        assertEquals("nobody says this", emptySet<String>(), files - keys.toSet() - told)
+        assertEquals("two lines share a name", keys.size + thought.size, (keys + thought).toSet().size)
+        assertEquals("the list", keys.toSet() + told, SPEC.spoken.keys)
     }
 
     /** The recorder counts names out in Python. This one was worked out there. */
@@ -385,7 +389,7 @@ class VoiceTest {
         assertEquals(com.trackrivals.game.Chatter.SHOWN_MS, com.trackrivals.game.Chatter.shownFor(null))
     }
 
-    @Test fun theHeroIsHeardOnlyAtTheVeryEnd() = assertEquals(listOf(27, 0), SPEC.story.all.filter { s -> s.panels.any { it.who == "hero" && it.says != null } }.map { it.match })
+    @Test fun theHeroSpeaksToOthersOnlyAtTheVeryEnd() = assertEquals(listOf(27, 0), SPEC.story.all.filter { s -> s.panels.any { it.who == "hero" && it.says != null } }.map { it.match })
 }
 
 class SoundTest {

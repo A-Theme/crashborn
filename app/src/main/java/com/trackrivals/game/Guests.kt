@@ -26,7 +26,12 @@ object Guests {
  */
 class Floor {
     private var talkUntil = 0L
+    /** How many lines there have been. */
+    var turns = 0
+        private set
     fun free(now: Long, urgent: Boolean) = now >= talkUntil + if (urgent) 0 else PAUSE_MS
-    fun take(now: Long, ms: Long) { talkUntil = now + ms }
+    /** Nobody has said anything for [ms]. */
+    fun quiet(now: Long, ms: Long = 0) = now >= talkUntil + ms
+    fun take(now: Long, ms: Long) { talkUntil = now + ms; turns++ }
     companion object { const val PAUSE_MS = 3_500L }
 }

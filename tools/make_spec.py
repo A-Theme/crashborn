@@ -123,6 +123,8 @@ w('## What they say\n'); w('Written for this game, in `data/dialogue.json`.\n')
 MOM = {'intro': 'Before the start', 'beaten': 'You win', 'wins': 'The rival wins'}; MORE = {'start': 'At the lights', 'passes_you': 'Passes you', 'you_pass': 'Is passed', 'hits_you': 'Knocks you out', 'gets_hit': 'Is knocked out', 'strip': 'Caught by the strip', 'close': 'At the end', 'again': 'After beating you', 'back': 'When you come back', 'lost': 'Loses a quick race', 'won': 'Wins a quick race'}
 for r, v in talk['rivals'].items():
     w(f'### {RN[r]}\n'); table(['Moment', *T.values()], [(n, *v[k]) for k, n in MOM.items()]); w(' '.join(f"{n}: {' / '.join(v[k])}" + '  ' for k, n in MORE.items()) + '\n')
+HM = {'start': 'At the lights', 'hit': 'Knocked out', 'knockout': 'Knocks somebody out', 'lead': 'Passes somebody', 'behind': 'Is passed', 'close': 'At the end', 'win': 'You win', 'lose': 'You lose'}
+w(f"### {ch['hero']['name']}, only thinking\n"); w(' '.join(f"{n}: {' / '.join(talk['hero'][k])}" + '  ' for k, n in HM.items()) + '\n')
 w('## Tracks and strip\n'); w(f"The speed strip is the **{ch['strip']['name']}**. The tiers are {', '.join(T.values())}.\n"); table(['Layout', 'New name'], LN.items())
 open(os.path.join(R, 'docs', 'CHARACTERS.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(o))
 
@@ -134,8 +136,8 @@ def scene(title, s):
         if 'says' in p: w(f"- **{NAME[p['who']]}:** {p['says']}" + (f"  \n  *{p['cap']}*" if 'cap' in p else ''))
         else: w(f"- *{p['cap']}*")
     w('')
-w('# The story\n'); w('Written for this game, in `data/story.json`. **This page gives everything away.** Words in italics are what Tally thinks. Tally says nothing out loud until the last picture of the last match.\n')
-w('The place is an old crash test lab. Vesper Crane did the countdowns there when she was eighteen, and said sorry before every one. In the fifteenth test Tally turned to see who was saying it. She cancelled the sixteenth, opened the belts, and bent the road into a loop.\n')
+w('# The story\n'); w('Written for this game, in `data/story.json`. **This page gives everything away.** Words in italics are what Dent thinks. Dent says nothing out loud until the last picture of the last match.\n')
+w('The place is an old crash test lab. Vesper Crane did the countdowns there when she was eighteen, and said sorry before every one. In the fifteenth test Dent turned to see who was saying it. She cancelled the sixteenth, opened the belts, and bent the road into a loop.\n')
 for c in st['chapters']:
     w(f"## Chapter {c['chapter']}: {c['title']}\n"); scene('Opening', c)
     for m in camp['matches']:
@@ -144,6 +146,6 @@ w('## The cars\n')
 for r in st['rides']: scene(f"{r['title']} (finish a match in it)", r)
 w('## After all 81 stars\n'); scene(st['epilogue']['title'], st['epilogue'])
 w('## Fifteen walls\n'); w('A mark for driving in a certain way. Label: my own idea, not from the old app. Marks give no coins, stars or experience.\n')
-table(['#', 'Mark', 'How', 'What Tally remembers'], [(i + 1, f"**{x['name']}**", x['how'], x['page']) for i, x in enumerate(st['walls'])] + [(16, f"**{st['sixteen']['name']}**", st['sixteen']['how'], st['sixteen']['page'])])
+table(['#', 'Mark', 'How', 'What Dent remembers'], [(i + 1, f"**{x['name']}**", x['how'], x['page']) for i, x in enumerate(st['walls'])] + [(16, f"**{st['sixteen']['name']}**", st['sixteen']['how'], st['sixteen']['page'])])
 w('## What you find out about each rival\n'); table(['Rival', *T.values()], [(r['name'], *r['file']) for r in ch['rivals']])
 open(os.path.join(R, 'docs', 'STORY.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(o))

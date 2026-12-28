@@ -11,7 +11,7 @@
   "rival_7": {"voice": "af_river,am_echo", "speed": 0.9, "why": "a mix of a woman's and a man's voice, calm and short"},
   "rival_8": {"voice": "am_michael", "speed": 1.06, "why": "out of breath with excitement"},
   "rival_9": {"voice": "bf_isabella", "speed": 0.92, "why": "polite, patient, in no hurry at all"},
-  "hero": {"voice": "am_michael,af_heart", "speed": 0.86, "speaker": true, "why": "Tally, twice, on the very last page: a mixed voice through a small old speaker"}
+  "hero": {"voice": "am_michael,af_heart", "speed": 0.86, "speaker": true, "why": "Dent, twice, on the very last page: a mixed voice through a small old speaker"}
  },
  "second_speaks_first": ["\"I'm going.\" \"And I'm driving you.\" \"You don't know the way.\" \"Left.\""],
  "say": {"Kaj": "[Kaj](/kˈI/)"}

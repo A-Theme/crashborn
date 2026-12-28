@@ -312,6 +312,9 @@ class Spec(read: (String) -> String) {
         o.keys().asSequence().associateWith { r -> o.getJSONObject(r).let { v -> Voice(v.keys().asSequence().associateWith { k -> v.getJSONArray(k).strings() }) } }
     }
 
+    /** What the hero thinks about a race. Only the player sees it. */
+    val thoughts: Voice = load("dialogue.json").getJSONObject("hero").let { o -> Voice(o.keys().asSequence().associateWith { o.getJSONArray(it).strings() }) }
+
     /** How long each recorded line is, in milliseconds, by its [voiceKey]. */
     val spoken: Map<String, Int> = load("voices.json").getJSONObject("lines").let { o -> o.keys().asSequence().associateWith { o.getInt(it) } }
 

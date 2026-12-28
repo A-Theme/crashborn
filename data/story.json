@@ -53,8 +53,8 @@
   ]},
   {"match": 3, "title": "A name", "panels": [
    {"who": "rival_3", "cut": "body", "says": "You hit like a door. I like doors. What do I call you?"},
-   {"who": "hero", "cut": "body", "cap": "I pointed at the marks on my chest. Three bundles of five."},
-   {"who": "rival_3", "cut": "face", "says": "Tally. Right. You're on my list, Tally.", "cap": "And that is how I got a name."}
+   {"who": "hero", "cut": "body", "cap": "I pointed at my biggest dent. There were fifteen to choose from."},
+   {"who": "rival_3", "cut": "face", "says": "Dent. Right. You're on my list, Dent.", "cap": "And that is how I got a name."}
   ]},
   {"match": 4, "title": "Look over there", "panels": [
    {"who": "rival_4", "cut": "body", "says": "Observe the door to the back hall. And now observe me, somewhere else entirely!"},
