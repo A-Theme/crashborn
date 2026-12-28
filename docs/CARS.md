@@ -18,7 +18,7 @@ All 19 models in `data/cars.json`. On 26 December 2026 every one of them was sti
 - `_front`: line-up and results
 - `_top`: the car that moves on the track map
 
-The pictures are new artwork, rendered to match each real car's shape and colours. None is copied from the old app, and none carries a logo. How they are made: `tools/art/README.md`.
+The pictures are new artwork in the same inked comic style as the characters, drawn to match each real car's shape and colours. None is copied from the old app, and none carries a logo. How they are made: `tools/art/README.md`.
 
 ## Limits
 

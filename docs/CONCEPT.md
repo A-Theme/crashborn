@@ -27,7 +27,7 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 
 ## What works now, and what comes next
 
-| | This version (0.4.2) | Next |
+| | This version (0.6.1) | Next |
 |---|---|---|
 | Campaign | All nine rivals, 27 matches, 81 goals | Tuning against the original on the tablet |
 | Garage | Connect, scan in, battery in percent with charging time and wear, silent cars named, speed setting, workshop | |

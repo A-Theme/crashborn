@@ -68,33 +68,49 @@ float march(vec3 ro, vec3 rd, float a, float b) { float t = a; for (int i = 0; i
 float shadow(vec3 p, vec3 l, float k) { float r = 1., t = .06; for (int i = 0; i < 48; i++) { float d = mapd(p + l * t); r = min(r, k * d / t); t += clamp(d, .04, .5); if (r < .01 || t > 9.) break; } return clamp(r, 0., 1.); }
 float ao(vec3 p, vec3 n) { float o = 0., s = 1.; for (int i = 1; i < 6; i++) { float h = .11 * float(i); o += (h - mapd(p + n * h) * 1.35) * s; s *= .72; } return clamp(1. - .75 * o, 0., 1.); }
 float soft(float x, float w, float e) { return 1. - S(w - e, w + e, abs(x)); }
-// A photo studio seen in the paint: dark floor, bright horizon, long light above, one tall light in front, strip lights behind for the edges.
-vec3 env(vec3 d, float r) {
-  float e = .045 + r; vec3 c = d.y < 0. ? mix(vec3(.20, .21, .23), vec3(.012), S(.0, -.3 - r, d.y)) : mix(vec3(.46, .50, .58), vec3(.03, .034, .045), S(.0, .36 + r, d.y));
-  if (d.y > .02) { vec2 q = d.xz / d.y; c += vec3(4.6, 4.7, 4.9) * soft(q.x + .1, 1.9, .2 + e * 2.) * soft(q.y - .5, .36, e * 1.3); c += vec3(2.4, 2.5, 2.7) * soft(q.x, 2.4, .3 + e * 2.) * soft(q.y + .95, .13, e); }
-  float h = atan(d.z, d.x); c += vec3(2.3, 2.3, 2.35) * soft(h - .2, .2, e * .8) * soft(d.y - .3, .24, .06 + e * .6); c += vec3(1.1) * soft(h - 1.75, .55, .1 + e) * soft(d.y - .24, .05, .04 + e * .5);
-  c += vec3(2.3, 2.5, 2.8) * S(.35, .8, -d.z) * soft(d.y - .17, .1, .05 + e * .6); return c; }
-float seen(vec3 p, vec3 r) { float t = .05; for (int i = 0; i < 34; i++) { float d = mapd(p + r * t); if (d < .004) return .1; t += max(d, .03); if (t > 5.) break; } return 1.; }
-vec3 shade(vec3 p, vec3 rd, float id) {
+// Comic look, to sit beside the painted characters: flat light and shadow, brush hatching where they meet, spots of black, crisp shine, a cool light
+// from behind, scratches and road dirt. The ink lines round the shapes are drawn afterwards by render.py from normalAt().
+float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
+const vec3 INK = vec3(.045, .036, .05);
+vec3 shade(vec3 p, vec3 rd, float id, vec2 uv) {   // uv: place in the finished picture, in its own pixels
   vec3 n = nrm(p); Mat m = Mat(vec3(.5), 0., 1., .05);
   if (id > 89.5 && id < 90.5) m = Mat(vec3(.012), 0., .35, .35); else if (id > 93.5) m = Mat(vec3(.3), .9, .8, .2); else if (id > 92.5) m = Mat(vec3(.006), 0., .1, .6); else if (id > 2.5 && id < 3.5) m = Mat(vec3(.005), 0., .1, .6);
-  paint(p, n, id, m); if (id == 1.) { float q = 1. - .9 * seam(p); m.col *= q; m.gloss *= q; }
-  vec3 l = normalize(vec3(.5, .95, .6)), bk = normalize(vec3(-.45, .45, -.8)); float a = ao(p, n), sh = shadow(p + n * .01, l, 11.), nv = max(-dot(n, rd), 0.);
-  vec3 dif = vec3(1.42, 1.39, 1.34) * max(dot(n, l), 0.) * sh + vec3(.55, .6, .7) * max(dot(n, bk), 0.) * a + mix(vec3(.05), vec3(.26, .28, .32), n.y * .5 + .5) * a * a;
-  vec3 r = reflect(rd, n); float occ = m.gloss > .3 || m.metal > .5 ? seen(p + n * .012, r) : 1.; occ *= .35 + .65 * a;
-  float chrome = S(.82, .9, m.metal); vec3 c = m.col * dif * mix(1. - .45 * m.metal, .12, chrome) + m.col * m.metal * mix(.75 * env(r, .28 + m.rough), env(r, m.rough) * 1.1 + .05, chrome) * (.2 + .8 * occ);
-  c += env(r, m.rough) * (.045 + .6 * pow(1. - nv, 5.)) * m.gloss * occ;
-  c += vec3(.8, .88, 1.) * pow(1. - nv, 3.5) * S(.05, .75, dot(n, bk)) * m.gloss * a * 2.1;
-  c += m.gloss * vec3(1.6) * pow(max(dot(r, l), 0.), 420.) * sh; return c; }
-vec3 film(vec3 x) { x *= .92; return pow(clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.), vec3(1. / 2.2)); }
+  paint(p, n, id, m); float sm = id == 1. ? seam(p) : 0.;
+  bool glass = m.gloss > 1.1 && (m.metal < .5 || p.y > 1.7 && id == 2.) && !(abs(m.metal - .3) < .001 && abs(m.rough - .03) < .001), lens = abs(m.metal - .3) + abs(m.gloss - 1.2) + abs(m.rough - .03) < .002, bare = m.metal > .85, body = id < 2.5 && !glass && !lens;
+  vec3 l = normalize(vec3(.5, .95, .6)), bk = normalize(vec3(-.55, .5, -.7)), r = reflect(rd, n), base = pow(clamp(m.col, 0., 1.), vec3(1. / 2.2));
+  float a = ao(p, n), sh = shadow(p + n * .01, l, 14.), nv = max(-dot(n, rd), 0.), wob = (vn(uv * .02) * .07 + vn(uv * .11) * .035 - .05) * (id > 3.5 && id < 89. || id > 89. ? .4 : 1.);
+  float t = max(dot(n, l), 0.) * sh * .86 + .2 * a * (n.y * .5 + .5) + wob - (id < 89. ? .2 * S(1.45, .55, p.y + .2 * n.y) : 0.);
+  float lit = S(.42, .47, t), mid = S(.17, .21, t), s = abs(fract((uv.x * .62 - uv.y * .78 + n.x * 34. + n.y * 22. + 5. * vn(uv * .05)) / 8.5) - .5) * 2.;
+  base = max(base, vec3(.085, .085, .105));
+  vec3 c = base * mix(mix(.40, .70, mid), 1.1, lit) * (.88 + .2 * S(.0, 1.05, t)); c = mix(c, c * vec3(.90, .86, 1.06), 1. - lit); c *= .9 + .16 * S(.4, 2.8, p.y);
+  c += (1. - lit) * mid * vec3(.012, .014, .03);
+  if (bare) { float b = r.y + .25 * r.x + wob; c = base * mix(.42, 1.12, S(-.12, -.06, b)); c = mix(c, vec3(.93, .95, 1.), S(.38, .42, b) * (1. - S(.72, .76, b))); }
+  vec3 tint = max(base - .13, 0.) * 1.1; if (glass) { float g = (uv.x + uv.y * .5 + 30. * n.x) / 178., b = fract(g); c = mix(vec3(.045, .06, .10), vec3(.17, .27, .38), S(1.3, 2.7, p.y + .5 * n.y)) + tint; c = mix(c, vec3(.74, .88, .98), .62 * (S(.12, .13, b) * (1. - S(.3, .31, b)) + S(.35, .36, b) * (1. - S(.385, .395, b)))); }
+  if (lens) c = mix(vec3(1., .97, .86), vec3(.72, .78, .84), S(.55, .5, t));
+  float w = S(.40, .12, t) * .62, hat = 1. - S(w - .09, w + .09, s);
+  if (!glass && !lens) { c = mix(c, INK, hat * (bare ? .4 : .86) * step(.02, w)); c = mix(c, INK, S(.085, .055, t) * .94); }
+  float dust = S(1.35, .3, p.y + 1.1 * vn(p.xy * 2.6 + p.z * 1.7) - .25) * (body || id > 2.5 ? 1. : .0); if (!lens && !glass) c = mix(c, vec3(.36, .27, .2) * (.45 + .6 * lit), dust * (id > 89.5 ? .3 : .42));
+  if (body) {   // chipped paint and a few scratches
+    vec2 q = abs(n.y) > .62 ? p.xz * vec2(1., sign(p.z + .001)) + 7. : p.xy; float ch = vn(q * 11. + 3.) * .75 + .25 * vn(q * 31.), area = S(.60, .74, vn(q * 1.15 + 11.));
+    c = mix(c, INK, S(.70, .73, ch) * area * .8); c = mix(c, min(base * 1.25 + .2, 1.), S(.76, .79, ch) * area * .9);
+    for (int i = 0; i < 12; i++) { float f = float(i); vec2 o = vec2(hs(vec2(f, 1.)) * 8.4 - 4.2, hs(vec2(f, 2.)) * 2.1 + .5), d = vec2(.35 + .7 * hs(vec2(f, 3.)), (hs(vec2(f, 4.)) - .35) * .5); if (abs(n.y) > .62) o.y = hs(vec2(f, 5.)) * 3.6 + 5.2;
+      float e = seg(q, o, o + d), th = .013 * S(0., .3, length(q - o)) * S(0., .3, length(q - o - d)); c = mix(c, INK, (1. - S(th, th + .008, abs(seg(q - vec2(0., -.026), o, o + d)))) * .75); c = mix(c, min(base * 1.3 + .22, 1.), 1. - S(th, th + .008, e)); } }
+  float hi = S(.42, .5, pow(max(dot(r, l), 0.), 26.)) * sh * S(.45, .7, m.gloss); if (!bare && !glass) c = mix(c, min(base * .35 + .7, 1.), hi * .88);
+  float top = S(.80, .84, n.y + wob * .6) * sh * S(.45, .7, m.gloss); if (body) c = mix(c, min(base * 1.16 + .07, 1.), top * .75);
+  float rim = S(.34, .42, pow(1. - nv, 2.6) * S(.05, .55, dot(n, bk)) * (1. - .55 * S(.7, .95, n.y)) + wob * .2); if (id != 3.) c = mix(c, vec3(.62, .73, .95), rim * (glass ? .4 : .62));
+  return mix(c, INK, S(.25, .7, sm)); }
+// For the ink lines: which way the surface faces the camera (r, g), which part it is (b) and how far away it is (a, never 0 on the car).
+vec4 normalAt(vec3 p, float id, float t) { vec3 n = nrm(p); float near = uCam.z > 0. ? uCam.z - 9. : 20.; return vec4(dot(n, uR) * .5 + .5, dot(n, uU) * .5 + .5, id / 100., clamp(.1 + .9 * (t - near) / 18., .1, 1.)); }
 // Lamp finder: the plain paint colour, with alpha 1 on clear lamp lenses (the clr() material) and 0.6 on everything else.
 vec4 lampAt(vec3 p, float id) { Mat m = Mat(vec3(.5), 0., 1., .05); paint(p, nrm(p), id, m); bool c = abs(m.metal - .3) + abs(m.gloss - 1.2) + abs(m.rough - .03) < .002; return vec4(sqrt(clamp(m.col, 0., 1.)), c ? 1. : .6); }
 vec4 px(vec2 f) {
   vec2 q = (f / uSize * 2. - 1.) * uCam.xy; vec3 ro = uRo, rd = uF;
   if (uCam.z > 0.) rd = normalize(uF + (uR * q.x + uU * q.y) / uCam.z); else ro += uR * q.x + uU * q.y;
   float t = march(ro, rd, uCam.z > 0. ? uCam.z * .5 : 0., uCam.z > 0. ? uCam.z * 1.9 : 60.);
+  if (uMask > 1.5) { vec3 p = ro + rd * t; return t > 0. ? normalAt(p, map(p).y, t) : vec4(0); }
   if (uMask > .5) { vec3 p = ro + rd * t; return t > 0. ? lampAt(p, map(p).y) : vec4(0); }
-  if (t > 0.) { vec3 p = ro + rd * t; return vec4(film(shade(p, rd, map(p).y)), 1.); }
+  if (t > 0.) { vec3 p = ro + rd * t; return vec4(clamp(shade(p, rd, map(p).y, f / uSize.x * (uSize.x > uSize.y ? 900. : 300.)), 0., 1.), 1.); }
   if (uCam.w > 0.) {                       // soft shadow under the car: one patch for each box in uSh (centre x, half length, half width, strength)
     float o = 0.; for (int i = 0; i < 2; i++) { vec4 b = uSh[i]; if (rd.y < -.01) { vec3 p = ro + rd * (-ro.y / rd.y); o = max(o, b.w * (1. - S(-.95, .75, box2(p.xz - vec2(b.x, -.12), b.yz, .7)))); }
       else o = max(o, b.w * 1.1 * (1. - S(.35, 1., length(vec2((ro.x - b.x) / (b.y + .15), ro.y / .17))))); }

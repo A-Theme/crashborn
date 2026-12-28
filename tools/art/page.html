@@ -26,18 +26,19 @@ try {
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); await say('gpu ' + gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
   for (const id of ids) {
-    const car = cars[id]; if (!car) { await say('missing ' + id); continue; }
+    const t0 = performance.now(), car = cars[id]; if (!car) { await say('missing ' + id); continue; }
     try {
       const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));
-      gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float; precision highp int;\n' + core.replace('#CAR#', car.glsl))); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
+      gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float; precision highp int;\n' + core.replace('#CAR#', car.glsl))); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr); const t1 = performance.now();
       const [d, rows] = table(car), tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 512, rows, 0, gl.RED, gl.FLOAT, d); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
       const u = (n) => gl.getUniformLocation(pr, n); gl.uniform2f(u('uX'), ...car.x);
       for (const v of views) {
         const [W, H] = SIZE[v].map((n) => n * ss); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); const k = cam(car, v), r = nz(cross(k.f, k.u)), up = cross(r, k.f);
-        gl.uniform3f(u('uRo'), ...k.ro); gl.uniform3f(u('uR'), ...r); gl.uniform3f(u('uU'), ...up); gl.uniform3f(u('uF'), ...k.f); gl.uniform4f(u('uCam'), ...k.c); gl.uniform2f(u('uSize'), W, H); gl.uniform1f(u('uMask'), Q.has('mask') ? 1 : 0); gl.uniform4fv(u('uSh'), car.shade || [0, 4.2, 2.05, .62, 0, 4.2, 2.05, .62]);
+        gl.uniform3f(u('uRo'), ...k.ro); gl.uniform3f(u('uR'), ...r); gl.uniform3f(u('uU'), ...up); gl.uniform3f(u('uF'), ...k.f); gl.uniform4f(u('uCam'), ...k.c); gl.uniform2f(u('uSize'), W, H); gl.uniform4fv(u('uSh'), car.shade || [0, 4.2, 2.05, .62, 0, 4.2, 2.05, .62]);
+        for (const mode of Q.has('mask') ? [1] : [2, 0]) { gl.uniform1f(u('uMask'), mode);      // 1 lamp finder, 2 shapes for the ink lines, 0 the picture itself
         gl.enable(gl.SCISSOR_TEST); const T = 256; for (let y = 0; y < H; y += T) for (let x = 0; x < W; x += T) { gl.scissor(x, y, T, T); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); if (x % 1024 === 0) gl.finish(); } gl.disable(gl.SCISSOR_TEST);
-        const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); await fetch(`/img?id=${id}&view=${v}&w=${W}&h=${H}`, { method: 'POST', body: px }); }
-      gl.deleteProgram(pr); gl.deleteTexture(tx);
+        const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); await fetch(`/img?id=${id}&view=${v}&w=${W}&h=${H}&mode=${mode}`, { method: 'POST', body: px }); } }
+      gl.deleteProgram(pr); gl.deleteTexture(tx); await say(`${id}: shader ${((t1 - t0) / 1000).toFixed(1)} s, drawing ${((performance.now() - t1) / 1000).toFixed(1)} s`);
     } catch (e) { await say('ERROR ' + id + ' ' + e.message.slice(0, 1500)); } }
 } catch (e) { await say('ERROR ' + e.message); }
 await fetch('/done', { method: 'POST' });

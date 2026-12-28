@@ -1,4 +1,4 @@
-# Track test for version 0.4.2
+# Track test for version 0.6.1
 
 About 15 minutes with two charged cars. Write down what happens at each step, even if it looks fine. Stop at any point if a car gets hot or keeps dying.
 

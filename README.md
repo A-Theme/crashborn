@@ -1,0 +1,192 @@
+<p align="center">
+  <img src="docs/readme/banner.webp" alt="Crashborn: Tally, a battered crash test dummy in a red scarf, between a camouflage truck and a grey muscle car. Fifteen walls. One scarf. Nine rivals." width="100%">
+</p>
+
+<p align="center"><b>An Android racing and battle game for real Bluetooth track cars.</b><br>
+Your cars, your track, a full campaign, no internet and nothing to buy.</p>
+
+<p align="center">
+  <a href="#the-story">Story</a> ·
+  <a href="#the-rivals">Rivals</a> ·
+  <a href="#in-the-game">In the game</a> ·
+  <a href="#the-garage">Garage</a> ·
+  <a href="#six-themes">Themes</a> ·
+  <a href="#build-it">Build it</a> ·
+  <a href="#where-it-stands">Where it stands</a> ·
+  <a href="#built-on-electric-racer">Credits</a> ·
+  <a href="#how-it-compares">Compare</a>
+</p>
+
+<!-- credits -->
+> **Works with** the cars and track pieces of Anki Drive, Anki Overdrive and its Fast & Furious Edition, whose original apps are discontinued. Crashborn is a fan project. It is not connected to or endorsed by the owners of those names.
+<!-- /credits -->
+
+## The story
+
+You are **Tally**, a crash test dummy. Fifteen walls, one scarf, and not a word out loud so far.
+
+The lab is done with you. The track isn't. Nine rivals stand between you and the top, each with a grudge, a favourite weapon and something to say about your driving. Six chapters, 27 scenes and an epilogue, with voices. Spoilers live in [docs/STORY.md](docs/STORY.md).
+
+<p align="center"><img src="docs/readme/shot-story.webp" alt="A story scene in the game" width="80%"></p>
+
+## The rivals
+
+<p align="center"><img src="docs/readme/rivals.webp" alt="Juno Vale, Odell Finch and Mags Tolliver" width="100%"></p>
+
+| | Rival | First words |
+|:-:|:--|:--|
+| 1 | **Juno Vale** | "Laps don't lie. Let's count some." |
+| 2 | **Odell Finch** | "Hypothesis: you lose. Shall we test it?" |
+| 3 | **Mags Tolliver** | "You bumped me in lap two. I keep a list." |
+| 4 | **Ciro Bell** | "Pick a lane. Any lane. Wrong one." |
+| 5 | **The Lund Twins** | "Left!" "Your left or my left?" |
+| 6 | **Nana Brisk** | "Slow down, dear. No? Suit yourself." |
+| 7 | **Rook Adeyemi** | "Check." |
+| 8 | **Teo Marsh** | "Wind's picking up. So am I." |
+| 9 | **Vesper Crane** | "Everyone gets one lap to impress me." |
+
+Each one races you at bronze, silver and gold. That makes 27 matches and 81 goals. Rivals 4 to 9 are still shadows in the game: their portraits are not painted yet.
+
+## In the game
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/shot-lineup.webp" alt="The line-up before a race"></td>
+    <td width="50%"><img src="docs/readme/shot-race.webp" alt="A race in the Neon Night theme"></td>
+  </tr>
+  <tr>
+    <td><b>Line up.</b> Pick your car, weapon and gadget, then face your rival.</td>
+    <td><b>Race.</b> Steer lanes, hold the throttle, fire. The map follows every car around the track.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/readme/shot-campaign.webp" alt="The campaign page"></td>
+    <td><img src="docs/readme/shot-sound.webp" alt="The sound page"></td>
+  </tr>
+  <tr>
+    <td><b>Campaign.</b> Earn stars and coins, open the next rival.</td>
+    <td><b>Sound.</b> Ten music styles, from lo-fi to metal, and a switch for everything.</td>
+  </tr>
+</table>
+
+- **Three ways to win:** Race, Battle, and Battle Race, which is both at once.
+- **178 weapons and gadgets**, with upgrades, coins and prize boxes.
+- **The Shock Strip.** The speed strip works from the first race, and the game never uses it to push a car past its speed limit.
+- **Scan your own track.** One car drives a lap and the game draws the map. Eight ready-made layouts help you build one.
+- **Straight answers about batteries.** Each car shows its charge, and the game reconnects a car that drops out by itself.
+- **No cars at hand?** Practice cars drive on the screen, so you can play the whole campaign without any.
+- **Touch or controller.** A Pro Controller or Joy-Con works too.
+
+## The garage
+
+<p align="center"><img src="docs/readme/garage.webp" alt="Ironhorn, Nightjar and the 17 other car models" width="100%"></p>
+
+Ironhorn and Nightjar lead a line of **19 car models**. Switch a car on and the game reads its model number and shows the right one, with its own weapons. A model it has never seen still races, with a plain grey picture. More in [docs/CARS.md](docs/CARS.md).
+
+## Six themes
+
+<p align="center"><img src="docs/readme/themes.webp" alt="Crash Lab, Neon Night, Dust Devil, Blueprint, Arcade and Toxic Shift" width="100%"></p>
+
+A theme changes the colours, the backdrop, the music and all 31 sound effects. Mix them any way you like.
+
+<p align="center"><img src="docs/readme/tape.svg" alt="" width="100%"></p>
+
+## What you need
+
+- An Android phone with **Android 12 or newer** and Bluetooth. It is made for a Galaxy S25 Ultra and only runs on 64-bit devices.
+- At least one car, and enough track for a loop.
+- Good batteries. These cars are old, and a worn battery gives up after a lap or two.
+
+Crashborn asks for Bluetooth, vibration and permission to stay connected while you play. It has **no internet permission**, no account, no ads and no camera.
+
+## Build it
+
+There is no download yet, so you build it yourself. You need JDK 17 or newer and the Android SDK with platform 36.
+
+```
+git clone https://github.com/A-Theme/crashborn.git
+cd crashborn
+./gradlew :app:testDebugUnitTest :app:assembleRelease
+```
+
+On Windows, use `gradlew.bat`. The app lands in `app/build/outputs/apk/release/`, signed with your own debug key. Copy it to the phone and open it, or run `adb install`.
+
+| Folder | What is in it |
+|:--|:--|
+| [`app/src/main/java/com/trackrivals/link`](app/src/main/java/com/trackrivals/link) | Bluetooth, messages and track scanning |
+| [`app/src/main/java/com/trackrivals/game`](app/src/main/java/com/trackrivals/game) | Rules, weapons, rivals and simulated cars |
+| [`app/src/main/java/com/trackrivals/ui`](app/src/main/java/com/trackrivals/ui) | Every screen, and the themes |
+| [`data`](data) | The campaign, cars, weapons, tracks and story, as plain JSON |
+| [`tools`](tools) | The scripts that draw the cars and make the music and sounds |
+| [`docs`](docs) | The rules, the characters, the cars and a track test |
+
+**Where the art and sound come from:** the cars are drawn from numbers by [our own renderer](tools/art/README.md), and the music and effects are made by the scripts in `tools`. The voices were made with [Kokoro](https://github.com/hexgrad/kokoro). Tally and the three painted rivals were made with the ElevenLabs image generator.
+
+## Where it stands
+
+This is a hobby project in testing, not a finished product.
+
+| | |
+|:--|:--|
+| ✅ Tested by machine | 169 automatic tests, including the whole campaign with simulated cars, damaged messages and unknown track pieces |
+| ✅ Tried with real cars | Scanning a home track, driving laps, and five cars connected at once |
+| ⬜ Not proven yet | A full race with five cars, the whole campaign on real track, and any phone other than the S25 Ultra |
+| ⬜ Known limits | One human player per phone. The three big trucks race by the normal cars' rules. |
+
+Something odd on your track? [Open an issue](https://github.com/A-Theme/crashborn/issues) and say which car, which track pieces and which phone.
+
+<p align="center"><img src="docs/readme/tape.svg" alt="" width="100%"></p>
+
+<!-- credits -->
+## Built on Electric Racer
+
+Crashborn started from **[Electric Racer](https://github.com/simpsojo1/electric-racer)** by [simpsojo1](https://github.com/simpsojo1), a free and open Android app for these cars. Without it there would be no Crashborn. If you want a clean, simple way to drive, go and look at it.
+
+| From Electric Racer | New in Crashborn |
+|:--|:--|
+| The Bluetooth link to the cars | More car models, including both Fast & Furious Edition cars |
+| Track scanning and lap counting | The Power Zone speed strip, unknown pieces and broken messages handled safely |
+| The first race and battle rules, and computer opponents | A 27-match campaign with nine rivals, weapons, upgrades and coins |
+| Reconnecting and battery readings | Story, voices, music, six themes, new screens and new art |
+
+The files under `link` and `game` began as Electric Racer's and have been changed. Its licence and notice are kept in [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+**Also thanks to:** [Anki's drive-sdk](https://github.com/anki/drive-sdk), which first described how to talk to the cars, and [Anki-Partydrive](https://github.com/MasterAirscrachDev/Anki-Partydrive) by MasterAirscrachDev, whose notes taught us facts about newer cars and pieces. No Partydrive code is used here.
+
+The campaign's goals, order and numbers follow the discontinued Fast & Furious Edition app, so it plays the way owners remember. The code, characters, art, sound and words are not taken from it.
+
+## How it compares
+
+People have kept these cars alive in very different ways. This is what each project says about itself, read on 27 December 2026. If we got yours wrong, please open an issue.
+
+| Project | Runs on | Modes | Computer rivals | Campaign | Cost and licence |
+|:--|:--|:--|:--|:--|:--|
+| **Crashborn** | Android 12+ | Race, Battle, Battle Race | Nine characters, three levels each | 27 matches with a story | Nothing to buy, Apache-2.0 |
+| [Electric Racer](https://github.com/simpsojo1/electric-racer) (our base) | Android 12+ | Race, Battle, Battle Race, King of the Hill, Time Trial | Three levels | No | Free, Apache-2.0 |
+| [OverDrive 2.6](https://support.anki.bot/article/329-overdrive-2-6-frequently-asked-questions) (the official app) | iOS 18+, Android 11+ | Not stated there | Not stated there | Not stated there | [US$2.99](https://apps.apple.com/us/app/overdrive-2-6/id1512032170), closed |
+| [Anki-Partydrive](https://github.com/MasterAirscrachDev/Anki-Partydrive) | Windows, macOS, Linux (experimental) | Laps, Time Trial, Party, Hyperdrive | Yes | No, by choice | Donations welcome, no licence file |
+| [Overdrive Hub](https://github.com/gaston1799/overdrive-hub) | Windows | Race, Time Trial, Battle, King of the Hill, Elimination, Free Drive | Six personalities, four levels | Not mentioned | No licence file |
+| [Overdrive Control](https://github.com/RobertoPeralCastro/overdrive-control) | Chrome or Edge, on Android and PC | Racing with four weapons | Three levels | 10 races | No licence file |
+| [Overdrive Arena](https://github.com/Leicas/overdrive-arena) | Windows | Race, Battle | Not mentioned | Not mentioned | MIT |
+| [OpenOverdrive](https://github.com/dschwen/OpenOverdrive) | Android | Driving and lap counting | Not mentioned | Not mentioned | No licence file |
+
+Partydrive's author also [mentions Project V8](https://github.com/MasterAirscrachDev/Anki-Partydrive/issues/5), which shares Partydrive's server. We found no public page for it to read, so it is not in the table.
+
+**Pick something else if you want…**
+
+- **Several people on one track:** Partydrive on a TV with controllers, Overdrive Hub, Overdrive Arena or Overdrive Control. Crashborn has one human player per phone.
+- **A live 3D view of the track:** Partydrive or Overdrive Hub. Ours is a flat map.
+- **An iPhone:** OverDrive 2.6, or [RaceCar Controller](https://github.com/gogobarry/racecar-controller) for plain driving.
+- **To write your own:** [node-mqtt-for-anki-overdrive](https://github.com/IBM-Cloud/node-mqtt-for-anki-overdrive), [AnkiNodeDrive](https://github.com/gravesjohnr/AnkiNodeDrive) and [anki-drive-java](https://github.com/adessoSE/anki-drive-java).
+
+**Pick Crashborn if you want…**
+
+- **A campaign with characters** on a current Android phone.
+- **The Power Zone.** OverDrive 2.6's own help page says that app crashes if the strip is scanned. In Crashborn it is part of the race.
+- **Everything offline and unlocked by playing.** There are no paid tiers.
+
+## Licence
+
+[Apache License 2.0](LICENSE), like the project it grew from. Please keep the [NOTICE](NOTICE) when you share it.
+
+Anki, Anki Drive, Anki Overdrive, Fast & Furious and the names of cars and apps above belong to their owners. They are used here only to say what works with what.
+<!-- /credits -->

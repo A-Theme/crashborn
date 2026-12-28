@@ -23,8 +23,9 @@ a = ap.parse_args()
 ids = a.cars or [c['id'] for c in json.loads((ROOT / 'data/cars.json').read_text('utf-8'))['cars']] + ['car_unknown']
 out = pathlib.Path(a.draft) if a.draft else ROOT / 'app/src/main/assets/cars'
 out.mkdir(parents=True, exist_ok=True)
-SS = 1 if a.draft or a.lamps else 3
-done, errors, made, t0 = threading.Semaphore(0), [], {}, time.time()
+SS = 1 if a.lamps else 2 if a.draft else 3
+work = pathlib.Path(tempfile.mkdtemp(prefix='carink_'))      # the raw drawings, before ink.py finishes them
+done, errors, made, shapes, t0 = threading.Semaphore(0), [], {}, {}, time.time()
 
 
 def lamps(rgba, view):
@@ -52,18 +53,15 @@ def lamps(rgba, view):
     return [f for _, f in sorted(found, key=lambda f: -f[0])[:6]]
 
 
-def save(car, view, w, h, raw):
+def save(car, view, w, h, raw, mode):
+    if mode == 2:
+        shapes[(car, view)] = np.frombuffer(raw, np.uint8).reshape(h, w, 4)[::-1]
+        return
     if a.lamps:
         made[(car, view)] = lamps(np.frombuffer(raw, np.uint8).reshape(h, w, 4)[::-1], view)
         return
-    v = np.frombuffer(raw, np.uint8).reshape(h, w, 4)[::-1].astype(np.float32) / 255
-    v[..., :3] *= v[..., 3:]                                   # average with see-through pixels counted correctly
-    v = v.reshape(h // SS, SS, w // SS, SS, 4).mean((1, 3))
-    v[..., :3] /= np.maximum(v[..., 3:], 1e-4)
-    im = Image.fromarray((v * 255 + .5).clip(0, 255).astype(np.uint8), 'RGBA')
-    f = out / f'{car}_{view}.webp'
-    im.save(f, quality=90, method=4 if a.draft else 6, alpha_quality=95)
-    made[(car, view)] = im
+    np.savez(work / f'{car}-{view}.npz', v=np.frombuffer(raw, np.uint8).reshape(h, w, 4)[::-1], g=shapes.pop((car, view)))
+    made[(car, view)] = True
 
 
 class H(http.server.SimpleHTTPRequestHandler):
@@ -75,7 +73,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         if u.path == '/img':
             q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
-            if re.fullmatch(r'car_\w+', q['id']) and q['view'] in VIEWS: save(q['id'], q['view'], int(q['w']), int(q['h']), body)
+            if re.fullmatch(r'car_\w+', q['id']) and q['view'] in VIEWS: save(q['id'], q['view'], int(q['w']), int(q['h']), body, int(q['mode']))
         elif u.path == '/log':
             t = body.decode(); print(t, flush=True)
             if 'ERROR' in t or 'missing' in t: errors.append(t)
@@ -105,7 +103,10 @@ for prof, _ in runs:
         shutil.rmtree(prof, ignore_errors=True)
         if not os.path.exists(prof): break
         time.sleep(.25)
-print(f'{len(made)} pictures in {time.time() - t0:.0f} s' + ('' if ok else ' (timed out)'))
+t1 = time.time()
+if made and not a.lamps and subprocess.run([sys.executable, str(HERE / 'ink.py'), str(work), str(out), str(SS), '4' if a.draft else '6']).returncode: errors.append('ink')
+shutil.rmtree(work, ignore_errors=True)
+print(f'{len(made)} pictures in {time.time() - t0:.0f} s, {t1 - t0:.0f} s of it drawing' + ('' if ok else ' (timed out)'))
 if a.lamps and ok and not errors:
     f = ROOT / 'data/car_art.json'
     art = json.loads(f.read_text('utf-8'))
@@ -120,7 +121,7 @@ if a.draft and made:
         x = 0
         for v, w, h in (('side', 600, 300), ('front', 464, 330), ('top', 165, 330)):
             im = made.get((i, v))
-            if im: im = im.resize((w, h), Image.LANCZOS); sh.paste(im, (x, 330 * r + (330 - h) // 2), im)
+            if im: im = Image.open(out / f'{i}_{v}.webp').convert('RGBA').resize((w, h), Image.LANCZOS); sh.paste(im, (x, 330 * r + (330 - h) // 2), im)
             x += w + 10
     sh.save(out / 'sheet.png')
 sys.exit(1 if errors or not ok else 0)
