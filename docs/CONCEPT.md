@@ -23,13 +23,16 @@ Left thumb: speed and lanes. Right thumb: weapons and gadgets, up to three of ea
 
 ## What comes from the old game
 
-The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, listed in [SPEC.md](SPEC.md) with the source of each. The characters, names, story, art, sound and dialogue are all new. The fifteen marks are new too. They pay nothing and open nothing but story pages, so the campaign stays as hard as the original.
+The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, listed in [SPEC.md](SPEC.md) with the source of each. The characters, names, story, art, sound and dialogue are all new. The fifteen marks are new too. They pay nothing and open nothing but story pages.
+
+**Where the difficulty differs.** The original's rivals stop getting harder half way: a simulated player with a typical car lost as few races at the end as at the start. So ours learn as you go. The later the match, the closer a rival drives to the top speed, the surer it takes the inside of a curve, the faster it thinks and shoots, and the less it waits for you when it leads. In the last battles its hits also hurt more. It never gets a faster car than yours. The first match is exactly the original's, and matches that were already hard were left alone. All of this is in `data/climb.json`; with every step at 0 the original is back. The strengths are fitted by simulation, not yet by real races.
 
 ## What works now, and what comes next
 
-| | This version (0.6.1) | Next |
+| | This version (0.6.2) | Next |
 |---|---|---|
-| Campaign | All nine rivals, 27 matches, 81 goals | Tuning against the original on the tablet |
+| Campaign | All nine rivals, 27 matches, 81 goals. Rivals get tougher all the way to the end | Checking the climb in real races |
+| After a race | Every car on the track drives back slowly and lines up behind the starting line, two side by side. **Stop them** halts them | Seeing how neatly real cars line up |
 | Garage | Connect, scan in, battery in percent with charging time and wear, silent cars named, speed setting, workshop | |
 | Story | Six chapters, 27 rival scenes, an ending and an epilogue; 111 comic pictures | Your verdict on it |
 | Marks | Fifteen, each with a page of Tally's past | |

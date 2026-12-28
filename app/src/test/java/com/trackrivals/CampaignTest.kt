@@ -3,6 +3,7 @@ package com.trackrivals
 import com.trackrivals.game.Campaign
 import com.trackrivals.game.CarFile
 import com.trackrivals.game.Career
+import com.trackrivals.game.Climb
 import com.trackrivals.game.Match
 import com.trackrivals.game.Mode
 import com.trackrivals.game.Phase
@@ -185,7 +186,7 @@ class CareerTest {
 class CampaignTest {
     private val marks = java.util.TreeMap<String, Int>()
 
-    private fun race(m: Match, p: Progress, g: com.trackrivals.game.Goal?, seed: Int): Result? {
+    private fun race(m: Match, p: Progress, g: com.trackrivals.game.Goal?, seed: Int, climb: Climb? = null): Result? {
         val shape = SPEC.layouts.firstOrNull { it.id == g?.track }?.shape ?: "SLLSLL"
         val need = g?.weapon
         // The cars this star allows, by its own words and by the weapon it asks for. With a free choice, one race in each.
@@ -196,7 +197,7 @@ class CampaignTest {
         val f = p.car(mine.id).let { f -> CAREER.items(mine).filter { it.kind == need && CAREER.owns(mine, f, it.id) }.maxByOrNull { it.level }?.let { CAREER.fit(mine, f, it.id) } ?: f }
         val r = Rig(SimCar.trackFor(shape, strip = true), SimFaults(), seed, listOf(mine.byte!!, other.byte!!), CAREER.kit(mine, f)) { SPEC.rivalKit(m.loadout, it, m.carLevel) }
         assertTrue(r.scan())
-        return r.play(Campaign.setup(m, 1.0), 900_000).also { v -> assertEquals("${m.rival} ${m.tier}", Phase.FINISHED, v.phase); v.result?.let { x -> r.feats.done(x, v, r.now).forEach { marks.merge(it, 1, Int::plus) } } }.result
+        return r.play(Campaign.setup(m, 1.0, climb), 900_000).also { v -> assertEquals("${m.rival} ${m.tier}", Phase.FINISHED, v.phase); v.result?.let { x -> r.feats.done(x, v, r.now).forEach { marks.merge(it, 1, Int::plus) } } }.result
     }
 
     /** Spends coins the way a sensible player does: the weapon a star needs, then what helps in every race. */
@@ -216,9 +217,14 @@ class CampaignTest {
         return q
     }
 
-    @Test fun theWholeCampaignCanBeFinished() {
+    /** What happened on the way to all 81 stars. [races] and [lost] are counted by chapter. */
+    private class Trip(val p: Progress, val races: IntArray, val lost: IntArray, val hardest: String) {
+        val share get() = races.indices.map { 100 * lost[it] / races[it].coerceAtLeast(1) }
+    }
+
+    private fun campaign(climb: Climb?, seed: Int = 7): Trip {
         var p = Progress()
-        var races = 0; var lost = 0
+        val races = IntArray(6); val lost = IntArray(6)
         val tries = HashMap<String, Int>()
         val times = HashMap<String, ArrayList<String>>()
         while (true) {
@@ -229,16 +235,48 @@ class CampaignTest {
             val n = (tries[g.id] ?: 0) + 1
             tries[g.id] = n
             assertTrue("${g.id} not won in ${n - 1} tries with ${p.stars.size} stars: ${Campaign.text(g, SPEC) { it }} ${times[g.id]}", n <= 25)
-            val r = race(x, p, g, races * 31 + 7) ?: continue
-            races++; if (!r.won) lost++
+            val r = race(x, p, g, races.sum() * 31 + seed, climb) ?: continue
+            races[x.chapter - 1]++; if (!r.won) lost[x.chapter - 1]++
             if (g.underS != null) times.getOrPut(g.id) { ArrayList() }.add("${if (r.won) "" else "lost "}${r.durationMs / 1000}")
-            p = shop(CAREER.after(x, r, p, Random(races)).first)
+            p = shop(CAREER.after(x, r, p, Random(races.sum())).first)
         }
+        return Trip(p, races, lost, tries.entries.sortedByDescending { it.value }.take(6).joinToString { "${it.key} x${it.value}" })
+    }
+
+    @Test fun theWholeCampaignCanBeFinished() {
+        val t = campaign(SPEC.climb); val p = t.p
         assertEquals(81, p.stars.size)
         assertEquals("every box opened", 27, p.boxes.size)
         println("campaign: marks $marks")
         assertTrue("an ordinary player earns some of the marks along the way, but has to try for the rest: $marks", marks.size in 5..14)
-        println("campaign: $races races, $lost lost, ${p.coins} coins left, truck level ${CAREER.level(p.car(TRUCK.id))}, muscle level ${CAREER.level(p.car(MUSCLE.id))}, hardest ${tries.entries.sortedByDescending { it.value }.take(6).map { "${it.key} x${it.value}" }}")
+        println("campaign: ${t.races.sum()} races, ${t.lost.sum()} lost, by chapter ${t.races.toList()} lost ${t.lost.toList()}, ${p.coins} coins left, truck level ${CAREER.level(p.car(TRUCK.id))}, muscle level ${CAREER.level(p.car(MUSCLE.id))}, hardest ${t.hardest}")
+    }
+
+    /** The original stops getting harder half way. Ours must not, and yet no star may become a wall. */
+    @Test fun rivalsGetTougherAllTheWay() {
+        val c = SPEC.climb
+        assertEquals("one step for each match", 27, c.steps.size); assertTrue(c.steps.all { it in 0.0..1.0 }); assertEquals("the first rival is the original's", 0.0, c.steps[0], 0.0)
+        val seeds = listOf(1007, 3007, 5007)
+        fun lost(climb: Climb?) = seeds.map { campaign(climb, it) }.let { t -> IntArray(3) { third -> 100 * t.sumOf { it.lost[2 * third] + it.lost[2 * third + 1] } / t.sumOf { it.races[2 * third] + it.races[2 * third + 1] } } }
+        val before = lost(null); val now = lost(c)
+        println("lost by thirds of the campaign, in percent: original ${before.toList()}, now ${now.toList()}")
+        assertTrue("${now.toList()}", now[0] <= 20 && now[2] >= now[1] + 5 && now[2] >= before[2] + 8)
+    }
+
+    /** With no steps every rival drives exactly like the original's. */
+    @Test fun withoutTheClimbNothingChanges() = SPEC.matches.filter { it.number % 5 == 0 }.forEach { m ->
+        val a = race(m, Progress(), null, 5, null)!!; val b = race(m, Progress(), null, 5, Climb(List(27) { 0.0 }, SPEC.climb.full))!!
+        assertEquals(a.won to a.durationMs, b.won to b.durationMs)
+    }
+
+    /** Better driving, not a faster car: a rival never gets more top speed than the match and the quicker of the two cars allow. */
+    @Test fun aBetterRivalIsNoFasterThanTheCarsAllow() = SPEC.matches.filter { it.mode == Mode.RACE }.forEach { m ->
+        val r = Rig(SimCar.trackFor("SSLLSSLL", strip = true), SimFaults(), m.number, listOf(18, 19), CAREER.kit(TRUCK, CarFile())) { SPEC.rivalKit(m.loadout, it, m.carLevel) }
+        assertTrue(r.scan()); val t = r.now; r.play(Campaign.setup(m, 1.0, SPEC.climb), 900_000)
+        val extra = maxOf(SPEC.rivalKit(m.loadout, MUSCLE, m.carLevel).stats.extraSpeed, CAREER.kit(TRUCK, CarFile()).stats.extraSpeed)
+        val help = (0..10).maxOf { SPEC.catchUp(m.mode, it / 10.0).let { c -> c.maxChange * (1 - c.frontShare) } }
+        val most = (SPEC.speed(m.mode, m.tier).topMps + extra) * 1.03 * (1 + help) * 1000 + 1
+        assertTrue("match ${m.number}", r.speeds.getValue("c1").filter { it.first >= t }.all { it.second <= most })
     }
 
     /** Later tiers must be harder, or the numbers from the old game would mean nothing. */

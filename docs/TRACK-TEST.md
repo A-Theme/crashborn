@@ -1,4 +1,4 @@
-# Track test for version 0.6.1
+# Track test for version 0.6.2
 
 About 15 minutes with two charged cars. Write down what happens at each step, even if it looks fine. Stop at any point if a car gets hot or keeps dying.
 
@@ -20,14 +20,15 @@ You play the crash test dummy. Juno, Odell and Mags have their pictures; the oth
 | 3 | Leave **Car speed** on **Gentle** | |
 | 4 | Put both cars on the track facing the same way, open **Track**, tap **Scan the track** | Both cars drive slowly for one or two laps and stop. The map matches your track, and the strip is shown on it |
 | 5 | **Quick race**, **Race**, 3 laps, **Relaxed**. Line up and start | Your car follows the slider and changes lanes with the arrows. Laps count correctly |
-| 6 | Cross the strip at least five times | Your car keeps its speed and stays on the road. The app does not close. A rival right beside you stops for 2 seconds, and the strip cannot hit it again until 3 seconds after it drives on |
-| 7 | Lift the rival off the track, put it back and tap **Go** | It stops when lifted and drives on after **Go** |
-| 8 | Switch one car off in the middle of a race, then on again | The screen says it dropped out. It comes back by itself and keeps its laps |
-| 9 | **Quick race**, **Battle**, 3 knockouts | Weapon and gadget buttons work, and knocked-out cars stop for 2 seconds |
-| 10 | **Campaign**, **Juno Vale**, **Bronze** | The opening pages of the story come up first. Juno says something before, during and after the race. A win gives at least one star, coins, a prize box and a new page of the story, and all of it is still there after you close and reopen the app |
-| 11 | **Garage**, **Workshop** on your car | The prize is there. You can buy something, fit it and take it off, and the next race uses it |
-| 12 | **Story**, **Fifteen walls** | The marks you earned are filled in, and each has a page. **Rivals** shows what you found out about Juno |
-| 13 | If 1 to 12 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
+| 6 | Finish that race and leave the cars on the track | After a moment they drive on slowly and stop just before the starting line, side by side. **Stop them** on the results page halts them. A car you pick up stays where you put it |
+| 7 | Cross the strip at least five times | Your car keeps its speed and stays on the road. The app does not close. A rival right beside you stops for 2 seconds, and the strip cannot hit it again until 3 seconds after it drives on |
+| 8 | Lift the rival off the track, put it back and tap **Go** | It stops when lifted and drives on after **Go** |
+| 9 | Switch one car off in the middle of a race, then on again | The screen says it dropped out. It comes back by itself and keeps its laps |
+| 10 | **Quick race**, **Battle**, 3 knockouts | Weapon and gadget buttons work, and knocked-out cars stop for 2 seconds |
+| 11 | **Campaign**, **Juno Vale**, **Bronze** | The opening pages of the story come up first. Juno says something before, during and after the race. A win gives at least one star, coins, a prize box and a new page of the story, and all of it is still there after you close and reopen the app |
+| 12 | **Garage**, **Workshop** on your car | The prize is there. You can buy something, fit it and take it off, and the next race uses it |
+| 13 | **Story**, **Fifteen walls** | The marks you earned are filled in, and each has a page. **Rivals** shows what you found out about Juno |
+| 14 | If 1 to 13 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
 
 **If a car does not show up**
 

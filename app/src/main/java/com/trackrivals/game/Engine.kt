@@ -32,8 +32,11 @@ enum class Phase { IDLE, SCANNING, COUNTDOWN, RUNNING, FINISHED }
 enum class Role { HUMAN, RIVAL, OFF }
 enum class LightFx { TEAM, HIT, SHIELD, BOOST, OUT }
 
-/** @param speedLimit 1.0 is the original's speed; lower is gentler on worn cars and first runs */
-class Setup(val mode: Mode, val target: Int, val tier: Int, val speedLimit: Double = 1.0, val traits: Traits = QUICK.getValue(1)) {
+/**
+ * @param speedLimit 1.0 is the original's speed; lower is gentler on worn cars and first runs
+ * @param edge how much better than in the original the rival drives. It never drives faster than the match allows.
+ */
+class Setup(val mode: Mode, val target: Int, val tier: Int, val speedLimit: Double = 1.0, val traits: Traits = QUICK.getValue(1), val edge: Edge = Edge.NONE) {
     companion object {
         /** Rival behaviour outside the campaign: the traits the spec gives the first rival at each tier. */
         val QUICK = mapOf(
@@ -59,7 +62,7 @@ class Result(val won: Boolean, val setup: Setup, val durationMs: Long, val layou
 data class GameView(
     val phase: Phase = Phase.IDLE, val setup: Setup? = null, val cars: List<CarView> = emptyList(), val track: Track? = null, val layout: Layout? = null,
     val countdown: Int = 0, val clockMs: Long = 0, val scanPieces: Int = 0, val message: String? = null, val news: String? = null, val trackSuspect: Boolean = false,
-    val stripAt: Long = 0, val mines: List<Pose> = emptyList(), val result: Result? = null,
+    val stripAt: Long = 0, val mines: List<Pose> = emptyList(), val result: Result? = null, val homing: Boolean = false,
 )
 
 /**
@@ -94,6 +97,8 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         var offset = 0f
         var offsetFrom = 0f
         var offsetKnown = false
+        /** The last side position the car itself reported, whatever was planned for it. */
+        var heardOffset: Float? = null
         var laneFrom = 0L
         var laneUntil = 0L
         var energy = 0.0
@@ -129,6 +134,15 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         val turned get() = (tracker?.dir ?: 1) < 0
         val used = HashSet<String>()
 
+        /** After a race: on its way back to the starting line, and how far along the track it came to rest. */
+        var going = false
+        var waits = false
+        /** It has passed a bar between two pieces since it set off, so its place is measured and not worked out. */
+        var sure = false
+        var restsAt: Double? = null
+        /** Share of its piece that was behind it when it last stopped. */
+        var stoodAt = 0.0
+
         val stats get() = e.kit.stats
         fun out(now: Long) = now < outUntil
         fun slot(kind: String) = slots.firstOrNull { it.item.kind == kind }
@@ -153,14 +167,21 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
     private var lastTick = 0L
     private var counted = 0
     private var result: Result? = null
+    private var homeFrom = 0L
+    private var homeUntil = 0L
+    private var endOrder: List<String>? = null
+    private var nextRoster: List<Entry>? = null
     private val mines = ArrayList<Mine>()
     private val loggedPieces = HashSet<Int>()
 
     val currentPhase get() = phase
     val currentTrack get() = track
+    /** True while cars are driving back to the starting line after a race. */
+    val homing get() = cars.values.any { it.going }
 
     fun setRoster(entries: List<Entry>) {
         if (phase != Phase.IDLE && phase != Phase.FINISHED) return
+        if (homing) { nextRoster = entries; return }        // the cars still need what the game knows about them
         val old = HashMap(cars)
         cars.clear()
         entries.forEach { e -> cars[e.id] = Car(e).also { c -> old[e.id]?.let { o -> c.linkDown = o.linkDown; c.offsetKnown = o.offsetKnown; c.lane = o.lane; c.offset = o.offset; c.batteryMv = o.batteryMv } } }
@@ -175,6 +196,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
     // ---- learning the track ----
 
     fun startScan(now: Long) {
+        stopHoming(now)
         val who = active().filter { !it.linkDown }
         if (who.isEmpty()) { message = "Connect a car first."; return }
         if (phase != Phase.IDLE && phase != Phase.FINISHED) return
@@ -201,13 +223,14 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
 
     fun start(s: Setup, now: Long) {
         if (phase != Phase.IDLE && phase != Phase.FINISHED) return
+        stopHoming(now)
         val t = track ?: run { message = "Scan the track first."; return }
         val who = active()
         if (human() == null) { message = "Pick the car you want to drive."; return }
         if (who.size < 2) { message = "A match needs a rival car too."; return }
         setup = s
         rule = spec.speed(s.mode, s.tier)
-        message = null; news = null; firstDoneAt = null; result = null; stripAt = 0
+        message = null; news = null; firstDoneAt = null; result = null; stripAt = 0; endOrder = null
         mines.clear()
         who.forEach { c ->
             c.tracker = CarTracker(t)
@@ -237,13 +260,14 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
             // Until a car has read a code it does not know where the middle of the road is.
             if (!c.offsetKnown) bus.calibrate(c.e.id)
             val (lo, hi) = spec.firstShotS[s.traits.aggressive] ?: (3.0 to 5.0)
-            c.firstShotAt = now + ((lo + rng.nextDouble() * (hi - lo)) * 1000).toLong()
+            c.firstShotAt = now + ((lo + rng.nextDouble() * (hi - lo)) * 1000 * (1 - s.edge.firstShot)).toLong()
         }
         bus.log("event=match_go")
         human()?.let { bus.cue(Cue.GO, it.e.id) }
     }
 
     fun stop(now: Long) {
+        stopHoming(now)
         if (phase == Phase.SCANNING) { finishScan(null, "Scan stopped."); message = null; return }
         active().forEach { release(it); drive(it, 0); it.sentFx = null; lights(it, now) }
         phase = Phase.IDLE
@@ -251,9 +275,11 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
     }
 
     private fun finish(now: Long, winner: Car) {
+        endOrder = order().map { it.e.id }
         phase = Phase.FINISHED
         phaseAt = now
-        active().forEach { release(it); drive(it, 0); it.outUntil = 0; it.sentFx = null; lights(it, now) }
+        active().forEach { release(it); settle(it, now); drive(it, 0); it.outUntil = 0; it.sentFx = null; lights(it, now) }
+        sendHome(now)
         val me = human() ?: return
         result = Result(winner === me, setup!!, (winner.finishedAt ?: now) - startedAt, layout, me.e.model, active().filter { it !== me }.map { it.e.model }, me.used.toSet())
         bus.cue(if (winner === me) Cue.WON else Cue.LOST, me.e.id)
@@ -262,17 +288,117 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
 
     fun dismiss() { if (phase == Phase.FINISHED) { phase = Phase.IDLE; result = null } }
 
+    // ---- back to the starting line ----
+
+    /** After a race every car that is still on the track drives on slowly and lines up behind the starting line, two side by side. */
+    private fun sendHome(now: Long) {
+        val t = track ?: return
+        active().forEach { it.restsAt = null; it.sure = false; it.going = !it.lost && !it.linkDown }
+        homeFrom = now + HOME_PAUSE_MS
+        homeUntil = homeFrom + (t.length * 1_000_000 / HOME_MM * 1.4).toLong() + 6_000
+        if (homing) bus.log("event=home_start cars=${active().filter { it.going }.joinToString(",") { it.e.id }}")
+    }
+
+    /**
+     * The race is over: forget a lane change that is not finished. A car only moves sideways while it drives, so one that stops
+     * in the middle would finish the change when it sets off again, perhaps into a car beside it.
+     */
+    private fun settle(c: Car, now: Long) {
+        if (c.lost || c.linkDown) return
+        val at = if (now < c.laneUntil && c.sentSpeed > 0) offset(c, now) else c.heardOffset ?: c.offset
+        val lane = nearestLane(at)
+        if (lane == c.lane && now >= c.laneUntil && at == c.offset) return
+        c.lane = lane
+        c.offset = LANES[lane]
+        c.laneUntil = 0
+        bus.lane(c.e.id, LANES[lane])
+    }
+
+    private fun driveHome(now: Long) {
+        if (!homing) return
+        val t = track ?: return stopHoming(now)
+        active().filter { it.going }.forEach { c ->
+            checkLost(c, now)
+            // Someone picked it up, or it cannot be reached. It must not drive off by itself when it is put down again.
+            if (c.lost || c.linkDown) { c.going = false; bus.log("event=home_gave_up car=${c.e.id} lost=${c.lost}") }
+        }
+        if (now >= homeUntil) return stopHoming(now)
+        if (now < homeFrom) return
+        val line = t.distance(max(t.line, 0), 0.0)
+        val row = active().maxOf { it.e.model.lengthM } + HOME_GAP_M
+        val free = active().indices.map { HOME_FIRST_M + it / 2 * row to if (it % 2 == 0) 0 else LANES.lastIndex }.toMutableList()
+        active().filter { !it.going && it.restsAt != null }.forEach { c -> free.minByOrNull { (back, lane) -> abs(back - t.ahead(c.restsAt!!, line)) * 10 + abs(lane - c.lane) }?.let { free.remove(it) } }
+        // The one that gets there first takes the front row. A car whose place is not known yet comes last.
+        val queue = (active().filter { it.going }.map { c -> c to (distance(c, now)?.takeIf { !c.turned }?.let { t.ahead(it, line) } ?: Double.MAX_VALUE) }
+            .sortedWith(compareBy({ it.second }, { it.first.e.id })))
+        // Cars that stopped side by side leave one after the other, so that each has room to change lanes.
+        queue.forEachIndexed { i, (c, _) -> c.waits = c.sentSpeed <= 0 && queue.take(i).any { (o, _) -> place(o, now)?.let { d -> t.ahead(place(c, now) ?: return@let null, d) < longest(o, c) + HOME_GAP_M } == true } }
+        val coming = ArrayDeque(queue)
+        for ((back, spots) in free.groupBy({ it.first }, { it.second }).toSortedMap()) {
+            // Two that come in together keep their sides, so that they never have to cross.
+            val pair = spots.mapNotNull { coming.removeFirstOrNull() }
+            val lanes = if (pair.size == spots.size) spots.sorted() else spots.sortedBy { lane -> pair.minOfOrNull { abs(it.first.lane - lane) } ?: 0 }
+            pair.sortedBy { offset(it.first, now) }.zip(lanes).forEach { (p, lane) -> homeward(p.first, p.second, back, lane, now) }
+        }
+        if (!homing) stopHoming(now)
+    }
+
+    private fun homeward(c: Car, left: Double, back: Double, lane: Int, now: Long) {
+        val t = track ?: return
+        if (c.waits) return
+        if (c.sentSpeed <= 0) {
+            c.tracker?.index?.let { c.barAt = now - (c.stoodAt.coerceIn(0.0, 0.95) * t.pieceLength(it) * 1_000_000 / HOME_MM).toLong() }
+            drive(c, HOME_MM)
+            return
+        }
+        if (c.turned && now - homeFrom > LANE_MS && now >= c.laneUntil) { turnRound(c, now); c.laneUntil = now + LANE_MS; return }
+        if (left < Double.MAX_VALUE && (left <= back + HOME_STOP_M || room(c, offset(c, now), now) { it.restsAt != null } < HOME_STOP_M * 2)) { rest(c, now); return }
+        // Close behind another car it drops back. The game's idea of where it is on the piece must not jump with its speed.
+        val mm = if (room(c, offset(c, now), now) { it.going } < HOME_GAP_M) HOME_SLOW_MM else HOME_MM
+        if (mm != c.sentSpeed) { val f = frac(c, now); drive(c, mm); c.tracker?.index?.let { c.barAt = now - (f * t.pieceLength(it) * 1_000_000 / mm).toLong() } }
+        if (left > HOME_SORT_M || c.lane == lane || now < c.laneUntil) return
+        val next = if (lane > c.lane) 1 else -1
+        val beside = active().any { o -> o !== c && !o.lost && o.tracker?.index != null && abs(offset(o, now) - LANES[c.lane + next]) < ABREAST_MM && place(o, now)?.let { d -> val g = t.ahead(place(c, now) ?: d, d); minOf(g, t.length - g) < longest(o, c) + HOME_GAP_M } == true }
+        if (!beside) moveLane(c, next, now)
+    }
+
+    private fun place(c: Car, now: Long) = c.restsAt ?: distance(c, now)
+    private fun longest(a: Car, b: Car) = max(a.e.model.lengthM, b.e.model.lengthM)
+
+    /** Free road in front of a car, up to the nearest of [which] on its side of the road. */
+    private fun room(c: Car, at: Float, now: Long, which: (Car) -> Boolean): Double {
+        val t = track ?: return Double.MAX_VALUE
+        val me = place(c, now) ?: return Double.MAX_VALUE
+        return active().filter { it !== c && which(it) && abs(offset(it, now) - at) < ABREAST_MM }.mapNotNull { o -> place(o, now)?.let { t.ahead(me, it) - longest(o, c) - if (o.restsAt != null && !o.sure) HOME_UNSURE_M else 0.0 } }.minOrNull() ?: Double.MAX_VALUE
+    }
+
+    private fun rest(c: Car, now: Long) {
+        c.restsAt = distance(c, now)
+        c.going = false
+        drive(c, 0)
+        bus.log("event=home car=${c.e.id} lane=${c.lane}")
+    }
+
+    /** Stops cars that are still on their way. */
+    fun stopHoming(now: Long) {
+        cars.values.filter { it.going }.forEach { it.going = false; drive(it, 0); bus.log("event=home_stopped car=${it.e.id}") }
+        nextRoster?.let { nextRoster = null; setRoster(it) }
+    }
+
     // ---- what the cars report ----
 
     fun onTransition(id: String, leftCm: Int, rightCm: Int, now: Long) {
         val c = cars[id] ?: return
         found(c)
         if (phase == Phase.SCANNING && c.e.role != Role.OFF) { c.learner.onTransition(leftCm, rightCm)?.let { finishScan(it, "", c.learner.backwards) }; return }
-        if (phase != Phase.RUNNING) return
+        if (phase != Phase.RUNNING && !c.going) return
         c.barAt = now
         c.pieceSeen = -1
         val t = c.tracker ?: return
         t.onTransition()
+        if (c.sentSpeed > 0) c.sure = true
+        c.stoodAt = 0.15                                    // counts only if it is braking: then it stops soon after this bar
+        if (phase != Phase.RUNNING) { if (t.onLine && !c.turned && now > homeFrom && c.sentSpeed > 0) rest(c, now); return }
         progress(c, now, atLine = t.onLine)
     }
 
@@ -282,7 +408,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         onOffset(id, offsetMm, now)
         if (Pieces.kind(piece) == Kind.UNKNOWN && loggedPieces.add(piece)) bus.log("event=unknown_piece id=$piece treated_as=straight")
         if (phase == Phase.SCANNING) { c.learner.onPosition(piece, reversed); return }
-        if (phase != Phase.RUNNING) return
+        if (phase != Phase.RUNNING) { if (c.going) c.tracker?.onPosition(piece, reversed); return }
         // A strip that is read but sends no message of its own still counts. The cooldown stops a double hit.
         if (piece in Pieces.STRIPS && c.pieceSeen !in Pieces.STRIPS) onStrip(id, now)
         c.pieceSeen = piece
@@ -294,6 +420,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         val c = cars[id] ?: return
         if (!offsetMm.isFinite() || abs(offsetMm) > Decode.OFFSET_LIMIT) return
         c.offsetKnown = true
+        c.heardOffset = offsetMm
         // Trust the car over the plan, except while it is still changing lanes.
         if (now >= c.laneUntil) { c.offset = offsetMm; c.lane = nearestLane(offsetMm) }
     }
@@ -423,10 +550,10 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
     fun setThrottle(f: Double) { human()?.throttle = f.coerceIn(0.0, 1.0) }
 
     /** -1 is one lane to the left, +1 one lane to the right. */
-    fun changeLane(dir: Int, now: Long) { human()?.let { moveLane(it, dir, now) } }
+    fun changeLane(dir: Int, now: Long) { if (phase == Phase.RUNNING) human()?.let { moveLane(it, dir, now) } }
 
     private fun moveLane(c: Car, dir: Int, now: Long) {
-        if (phase != Phase.RUNNING || c.lost || c.linkDown || c.out(now)) return
+        if ((phase != Phase.RUNNING && !c.going) || c.lost || c.linkDown || c.out(now)) return
         val next = (c.lane + dir).coerceIn(0, LANES.lastIndex)
         if (next == c.lane) return
         c.offsetFrom = offset(c, now)
@@ -635,7 +762,8 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         val shield = o.slot("shield")?.takeIf { it.held }?.item
         val through = amount * (1 - (shield?.shieldBlocks ?: 0.0))
         if (shield != null && shield.shieldReflects > 0 && !by.on("shield")) lose(by, o, amount * shield.shieldReflects, now, i)
-        return lose(o, by, through * by.stats.damage(i.kind), now, i)
+        val more = if (by.e.role == Role.RIVAL && o.e.role == Role.HUMAN) 1 + (setup?.edge?.power ?: 0.0) else 1.0
+        return lose(o, by, through * by.stats.damage(i.kind) * more, now, i)
     }
 
     private fun lose(o: Car, by: Car, amount: Double, now: Long, i: Item): Double {
@@ -693,7 +821,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
                 if (now - phaseAt >= COUNTDOWN_MS) go(now)
             }
             Phase.RUNNING -> running(now, dt)
-            else -> Unit
+            Phase.IDLE, Phase.FINISHED -> driveHome(now)
         }
         if (news != null && now - newsAt > NEWS_MS) news = null
     }
@@ -732,7 +860,10 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         live.forEach { c ->
             val gap = if (place.getValue(c) == front) front - back else front - place.getValue(c)
             val share = ((gap - rule.noneAtM) / (rule.fullAtM - rule.noneAtM)).coerceIn(0.0, 1.0) * rule.maxChange
-            val goal = if (place.getValue(c) == front) -share * rule.frontShare else share * (1 - rule.frontShare)
+            // Later in the campaign a rival in front is no longer held up for you, and you no longer get faster behind it.
+            val inFront = place.getValue(c) == front
+            val ease = if ((c.e.role == Role.RIVAL) == inFront) 1 - s.edge.noWaiting else 1.0
+            val goal = ease * if (inFront) -share * rule.frontShare else share * (1 - rule.frontShare)
             c.push += (goal - c.push) * CATCH_UP_EASE
         }
     }
@@ -745,10 +876,17 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         return y0 + (y1 - y0) * ((x - x0) / (x1 - x0)).coerceIn(0.0, 1.0)
     }
 
+    /** A car's top speed in this match. A rival that has learnt to may use as much as yours has, so nothing goes faster than you already do. */
+    private fun topOf(c: Car, r: SpeedRule, s: Setup): Double {
+        val own = c.stats.extraSpeed
+        val yours = if (c.e.role == Role.RIVAL) human()?.stats?.extraSpeed ?: 0.0 else 0.0
+        return r.topMps + own + max(0.0, yours - own) * s.edge.speed
+    }
+
     private fun wantedSpeed(c: Car, s: Setup, now: Long): Int {
         val r = rule ?: return 0
         if (c.lost || c.finishedAt != null || c.out(now)) return 0
-        val top = r.topMps + c.stats.extraSpeed
+        val top = topOf(c, r, s)
         var v = if (c.e.role == Role.HUMAN) (if (c.throttle <= 0.03) return 0 else max(curve(r.curve, c.throttle) * top, spec.minSpeedMps)) else c.pace * top
         if (c.push != 0.0) v *= 1 + c.push
         c.slots.forEach { if (it.held && it.item.kind == "boost") v += it.item.boost }
@@ -761,10 +899,12 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
     private fun drive(c: Car, mm: Int) {
         if (c.linkDown) return
         if (c.sentSpeed >= 0 && (c.sentSpeed == mm || (mm != 0 && abs(c.sentSpeed - mm) < SPEED_STEP_MM))) return
+        // Where it comes to rest on its piece: it rolls on while it brakes.
+        if (mm == 0 && c.sentSpeed > 0) c.stoodAt = c.tracker?.index?.let { frac(c, lastTick) + (c.sentSpeed / 1000.0).let { v -> v * v / (2 * BRAKE / 1000.0) } / track!!.pieceLength(it) } ?: 0.0
         c.sentSpeed = mm
         // Hard acceleration makes a worn battery's voltage collapse and the car switch itself off.
         val weak = (c.batteryMv ?: 5000) < WEAK_MV
-        bus.speed(c.e.id, mm, if (mm == 0) BRAKE else if (weak || phase == Phase.SCANNING) GENTLE_ACCEL else ((rule?.accel ?: 1.5) * 1000).toInt())
+        bus.speed(c.e.id, mm, if (mm == 0) BRAKE else if (weak || phase == Phase.SCANNING || c.going) GENTLE_ACCEL else ((rule?.accel ?: 1.5) * 1000).toInt())
     }
 
     private fun lights(c: Car, now: Long) {
@@ -785,10 +925,10 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
     private fun think(c: Car, s: Setup, now: Long) {
         if (now < c.thinkAt || c.lost || c.linkDown || c.out(now)) return
         val t = s.traits
-        c.thinkAt = now + max(250L, ((spec.minReactionS[t.skilled] ?: 0.5) * 1000).toLong())
-        val top = (rule?.topMps ?: 1.5) + c.stats.extraSpeed
+        c.thinkAt = now + max(THINK_MS, ((spec.minReactionS[t.skilled] ?: 0.5) * 1000 * (1 - s.edge.reaction)).toLong())
+        val top = rule?.let { topOf(c, it, s) } ?: 1.5
         // On its own a slow driver keeps to a set speed; the others go as fast as they dare.
-        val cruise = spec.cruiseMps[t.speedy]?.let { min(1.0, it / top) } ?: PACE[t.speedy] ?: 0.8
+        val cruise = (spec.cruiseMps[t.speedy]?.let { min(1.0, it / top) } ?: PACE[t.speedy] ?: 0.8).let { it + (1 - it) * s.edge.pace }
         c.pace = cruise * (0.97 + rng.nextDouble() * 0.06)
         if (distance(c, now) == null) return
         val near = others(c, now).mapNotNull { o -> gap(c, o, now)?.let { o to it } }
@@ -799,31 +939,33 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
             // Hunts whoever is in front down to its favourite distance, and eases off when they are behind so that the fight comes back together.
             val want = ((c.slots.filter { it.item.attack }.maxOfOrNull { it.item.reach } ?: 0.5) * (spec.followShare[t.aggressive] ?: 0.3)).coerceIn(0.15, 1.2)
             val hunt = max(cruise, HUNT)
-            c.pace = (if (closest.second > want) hunt * 1.12 else if (closest.second < 0) cruise * 0.8 else cruise * 0.95).coerceAtMost(1.0)
+            c.pace = (if (closest.second > want) hunt * 1.12 else if (closest.second < 0) cruise * (0.8 - 0.35 * s.edge.line) else cruise * 0.95).coerceAtMost(1.0)
         }
         if (closest != null) mindTheStrip(c, closest.first, closest.second, t, now)
 
-        if (ahead != null && ahead.second < 0.45 && ahead.first.lane == c.lane) {
+        val behind = near.filter { it.second in -SIDESTEP_M..0.0 && it.first.lane == c.lane }
+        if (s.mode.weapons && s.edge.evade > 0 && behind.isNotEmpty() && c.slots.none { it.held } && (ahead == null || ahead.second > SIGHT_M) && rng.nextDouble() < s.edge.evade) moveLane(c, side(c), now)      // out of its sights before it fires
+        else if (ahead != null && ahead.second < 0.45 && ahead.first.lane == c.lane) {
             val line = s.mode == Mode.BATTLE && rng.nextDouble() < 0.6
             if (!line && ahead.first.sentSpeed <= c.sentSpeed + 50) moveLane(c, side(c), now)
-        } else if (s.mode.weapons && ahead != null && ahead.second < 1.2 && ahead.first.lane != c.lane && rng.nextDouble() < 0.5) {
+        } else if (s.mode.weapons && ahead != null && ahead.second < 1.2 && ahead.first.lane != c.lane && rng.nextDouble() < 0.5 + 0.5 * s.edge.line) {
             moveLane(c, if (ahead.first.lane > c.lane) 1 else -1, now)
-        } else if (now - c.hurtAt < 800 && c.hurtAt != 0L && rng.nextDouble() < (spec.evade[t.evasive] ?: 0.0)) moveLane(c, side(c), now)
-        else favouriteLane(c, t)?.takeIf { it != c.lane && rng.nextDouble() < 0.5 }?.let { moveLane(c, if (it > c.lane) 1 else -1, now) } ?: run { if (rng.nextDouble() < 0.04) moveLane(c, side(c), now) }
+        } else if (now - c.hurtAt < 800 && c.hurtAt != 0L && rng.nextDouble() < (spec.evade[t.evasive] ?: 0.0).let { it + max(0.0, EVADE_BEST - it) * s.edge.evade }) moveLane(c, side(c), now)
+        else favouriteLane(c, t, s.edge.line)?.takeIf { it != c.lane && rng.nextDouble() < 0.5 + 0.5 * s.edge.line }?.let { moveLane(c, if (it > c.lane) 1 else -1, now) } ?: run { if (rng.nextDouble() < 0.04) moveLane(c, side(c), now) }
 
-        if (s.mode.weapons) useItems(c, t, now, near)
+        if (s.mode.weapons) useItems(c, s, now, near)
     }
 
     private fun side(c: Car) = if (c.lane == 0) 1 else if (c.lane == LANES.lastIndex) -1 else if (rng.nextBoolean()) 1 else -1
 
     /** Where this driver likes to be: beginners anywhere, relaxed drivers in the middle, fast ones on the inside of the next curve. */
-    private fun favouriteLane(c: Car, t: Traits): Int? {
+    private fun favouriteLane(c: Car, t: Traits, learnt: Double): Int? {
         val tr = track ?: return null
         val i = c.tracker?.index ?: return null
-        if (t.speedy == "novice") return null
-        if (t.speedy == "relaxed") return c.lane.coerceIn(1, 2)
+        if (t.speedy == "novice" && learnt < 0.2) return null
+        if (t.speedy in SLOW && learnt < 0.4) return c.lane.coerceIn(1, 2)
         val turn = (0..2).firstNotNullOfOrNull { k -> tr.pieces[(i + k) % tr.size].turn.takeIf { it != 0 } } ?: return null
-        val inside = if (t.speedy == "normal") 1 else 0
+        val inside = if (t.speedy == "normal" && learnt < 0.6 || t.speedy in SLOW) 1 else 0
         return if (turn > 0) inside else LANES.lastIndex - inside
     }
 
@@ -863,10 +1005,11 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
 
     private fun wait(style: ItemStyle) = ((style.pauseS + (rng.nextDouble() * 2 - 1) * style.pauseVariesS).coerceAtLeast(0.0) * 1000).toLong()
 
-    private fun useItems(c: Car, t: Traits, now: Long, near: List<Pair<Car, Double>>) {
+    private fun useItems(c: Car, m: Setup, now: Long, near: List<Pair<Car, Double>>) {
+        val t = m.traits
         c.slots.forEach { s ->
             val i = s.item
-            val style = spec.style(if (i.attack) t.weapons else t.gadgets, i) ?: OWN_STYLE[i.kind] ?: return@forEach
+            val style = (spec.style(if (i.attack) t.weapons else t.gadgets, i) ?: OWN_STYLE[i.kind] ?: return@forEach).sharper(m.edge)
             if (s.held) {
                 val drop = when {
                     i.use == Use.CHARGE -> now >= s.releaseAt && (i.kind == "mine" || targets(c, i, now).isNotEmpty())
@@ -901,12 +1044,15 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
 
     // ---- view ----
 
+    /** First to last. After the race it stays as it was at the end, wherever the cars drive next. */
+    private fun order(now: Long = lastTick): List<Car> = endOrder?.let { o -> active().sortedBy { c -> o.indexOf(c.e.id).let { if (it < 0) o.size else it } } } ?: active().sortedWith(
+        if (setup?.mode == Mode.BATTLE) compareByDescending<Car> { it.knockouts }
+        else compareBy<Car> { it.finishedAt ?: Long.MAX_VALUE }.thenByDescending { it.laps }.thenByDescending { covered(it, now) },
+    )
+
     fun view(now: Long): GameView {
         val s = setup
-        val order = active().sortedWith(
-            if (s?.mode == Mode.BATTLE) compareByDescending<Car> { it.knockouts }
-            else compareBy<Car> { it.finishedAt ?: Long.MAX_VALUE }.thenByDescending { it.laps }.thenByDescending { covered(it, now) },
-        )
+        val order = order(now)
         val live = phase == Phase.RUNNING
         return GameView(
             phase = phase, setup = s, track = track, layout = layout, message = message, news = news, stripAt = stripAt, result = result,
@@ -914,7 +1060,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
             clockMs = if (live) now - startedAt else result?.durationMs ?: 0,
             scanPieces = active().maxOfOrNull { it.learner.seen } ?: 0,
             trackSuspect = live && active().any { (it.tracker?.offMap ?: 0) >= 3 },
-            mines = mines.map { it.pose },
+            mines = mines.map { it.pose }, homing = homing,
             cars = cars.values.map { c ->
                 CarView(
                     id = c.e.id, name = c.e.name, model = c.e.model, rgb = c.e.rgb, role = c.e.role, laps = c.laps, knockouts = c.knockouts, energy = (c.energy / c.stats.maxEnergy).toFloat().coerceIn(0f, 1f),
@@ -937,6 +1083,12 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
 
         // Estimated: the spec only says that these three drive as fast as the match allows, not how close they get to it.
         val PACE = mapOf("normal" to 0.88, "hyper" to 0.97, "speed_freak" to 1.0)
+        val SLOW = setOf("novice", "relaxed")
+        /** No rival thinks faster than this, however far you are. */
+        const val THINK_MS = 250L
+        const val EVADE_BEST = 0.9
+        const val SIDESTEP_M = 1.0
+        const val SIGHT_M = 1.2
         /** Share of top speed while hunting someone in a battle, for drivers whose own speed is lower. */
         const val HUNT = 0.72
         /** The spec has no timing for these three, so it is my own. */
@@ -952,6 +1104,21 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         const val SCAN_LIMIT_MS = 180_000L
         const val COUNTDOWN_MS = 3_000L
         const val FINISH_WAIT_MS = 8_000L
+        // Back to the line. All my own: the original leaves the cars where they stop.
+        const val HOME_MM = 400
+        const val HOME_SLOW_MM = 280
+        /** Two cars closer than this from side to side would touch. */
+        const val ABREAST_MM = 60f
+        const val HOME_PAUSE_MS = 1_500L
+        /** From the line to the front row, and between one row and the next. */
+        const val HOME_FIRST_M = 0.10
+        const val HOME_GAP_M = 0.10
+        /** How far a car rolls from the moment it is told to stop. */
+        const val HOME_STOP_M = 0.045
+        /** Extra room behind a car that stopped where it only worked out to be. */
+        const val HOME_UNSURE_M = 0.12
+        /** Cars take their side of the road this far before the line. */
+        const val HOME_SORT_M = 3.6
         const val LOST_AFTER_MM = 900L
         const val LOST_MIN_MS = 700L
         const val LOST_MAX_MS = 3_000L

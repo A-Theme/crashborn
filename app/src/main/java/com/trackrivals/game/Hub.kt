@@ -354,13 +354,15 @@ object Hub : CarEvents {
     // ---- playing ----
 
     fun scan() = post("scan") { against = null; roster(); engine.startScan(now()) }
-    fun startMatch(m: Match) = post("match") { if (Campaign.locked(m, _progress.value) == null) { _match.value = m; guest = null; begin(Campaign.setup(m, _settings.value.speedLimit)) } }
+    fun startMatch(m: Match) = post("match") { if (Campaign.locked(m, _progress.value) == null) { _match.value = m; guest = null; begin(Campaign.setup(m, _settings.value.speedLimit, spec.climb)) } }
     fun startQuick(mode: Mode, target: Int, tier: Int, who: String? = null) = post("quick") { _match.value = null; guest = who; quickTier = tier; begin(Setup(mode, target, tier, _settings.value.speedLimit, Setup.QUICK.getValue(tier))) }
     private fun begin(s: Setup) { ended = false; _award.value = null; engine.stop(now()); against = currentMatch?.let { rivalCar(it) }; roster(); sims.forEach { it.putDown(0) }; feats.start(ports().firstOrNull { roles[it.id] == Role.HUMAN }?.id); _fresh.value = null; engine.start(s, now()) }
     /** This part of the story has been told. */
     fun told(id: String) = post("told") { if (id !in _progress.value.seen) keep(_progress.value.let { it.copy(seen = it.seen + id) }) }
     fun stop() = post("stop") { engine.stop(now()) }
     fun dismiss() = post("dismiss") { engine.dismiss() }
+    /** The cars are driving back to the line and should stop where they are. */
+    fun stopHoming() = post("stop_homing") { engine.stopHoming(now()) }
     fun throttle(v: Float) = post("throttle") { engine.setThrottle(v.toDouble()) }
     fun lane(dir: Int) = post("lane") { engine.changeLane(dir, now()) }
     fun press(slot: Int) = post("press") { engine.press(slot, now()) }
@@ -368,7 +370,7 @@ object Hub : CarEvents {
     fun release(slot: Int) = post("release") { engine.release(slot, now()) }
 
     /** Leaving the screen stops the cars: nobody can steer them from another app. */
-    fun leave() = post("leave") { Trace.i(TAG, "event=left_the_screen phase=${engine.currentPhase}"); if (engine.currentPhase != Phase.IDLE && engine.currentPhase != Phase.FINISHED) engine.stop(now()) }
+    fun leave() = post("leave") { Trace.i(TAG, "event=left_the_screen phase=${engine.currentPhase}"); if (engine.currentPhase != Phase.IDLE && engine.currentPhase != Phase.FINISHED) engine.stop(now()) else engine.stopHoming(now()) }
 
     /** The player saw something odd: puts a clear line and every reading into the log. */
     fun mark() = post("mark") {

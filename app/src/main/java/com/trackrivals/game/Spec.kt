@@ -43,7 +43,25 @@ class Loadout(val id: String, val attack: Map<String, List<String>>, val support
 class Traits(val aggressive: String, val evasive: String, val skilled: String, val speedy: String, val weapons: String, val gadgets: String, val strip: String = "never_use")
 
 /** How a rival handles one kind of item. [aimScale] above 1: it thinks the item reaches further than it does, and wastes shots. */
-class ItemStyle(val pauseS: Double, val pauseVariesS: Double, val minUseS: Double, val aimScale: Double, val reactS: Pair<Double, Double>)
+class ItemStyle(val pauseS: Double, val pauseVariesS: Double, val minUseS: Double, val aimScale: Double, val reactS: Pair<Double, Double>) {
+    /** The same habits, but quicker and with fewer wasted shots. */
+    fun sharper(e: Edge): ItemStyle {
+        val k = 1 - e.weapons
+        return ItemStyle(pauseS * k, pauseVariesS * k, minUseS, if (aimScale > 1) 1 + (aimScale - 1) * (1 - e.aim) else aimScale, reactS.first * k to reactS.second * k)
+    }
+}
+/** How much better than in the original a rival drives in one match. Everything 0 is exactly the original's rival. See data/climb.json for each. */
+class Edge(
+    val pace: Double = 0.0, val reaction: Double = 0.0, val weapons: Double = 0.0, val aim: Double = 0.0, val firstShot: Double = 0.0, val evade: Double = 0.0, val line: Double = 0.0, val noWaiting: Double = 0.0,
+    val speed: Double = 0.0, val power: Double = 0.0,
+) {
+    operator fun times(k: Double) = Edge(pace * k, reaction * k, weapons * k, aim * k, firstShot * k, evade * k, line * k, noWaiting * k, speed * k, power * k)
+    companion object { val NONE = Edge() }
+}
+/** How rivals get better as the campaign goes on. My own design, kept apart from the original's values. @param steps for each match, how much of [full] its rival has */
+class Climb(val steps: List<Double>, val full: Edge) {
+    fun at(match: Int) = full * steps.getOrElse(match - 1) { 0.0 }
+}
 /** Chances per ten seconds that a rival goes for the strip or keeps away. [timesIt]: it also crosses on purpose when you are beside it. */
 class StripStyle(val goForIt: Double, val keepAway: Double, val timesIt: Boolean)
 class Range(val min: Int, val max: Int)
@@ -279,6 +297,11 @@ class Spec(read: (String) -> String) {
         "snare", "ram" -> "short_range"                     // estimated: big trucks were never rivals, so nothing is recorded for them
         else -> i.kind
     })
+
+    val climb: Climb = load("climb.json").let { o ->
+        val f = o.getJSONObject("full")
+        Climb(o.getJSONArray("steps").let { a -> (0 until a.length()).map { a.getDouble(it) } }, Edge(f.getDouble("pace"), f.getDouble("reaction"), f.getDouble("weapons"), f.getDouble("aim"), f.getDouble("first_shot"), f.getDouble("evade"), f.getDouble("line"), f.getDouble("no_waiting"), f.getDouble("speed"), f.getDouble("power")))
+    }
 
     val stripStyles: Map<String, StripStyle> = rulesJson.getJSONObject("strip_styles").let { o ->
         o.keys().asSequence().associateWith { k -> o.getJSONObject(k).let { StripStyle(it.getDouble("go_for_it"), it.getDouble("keep_away"), it.getBoolean("times_it")) } }

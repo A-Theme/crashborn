@@ -25,7 +25,8 @@ object Campaign {
 
     fun add(p: Progress, won: List<Goal>) = p.copy(stars = p.stars + won.map { it.id }, coins = p.coins + won.sumOf { it.coins })
 
-    fun setup(m: Match, speedLimit: Double) = Setup(m.mode, m.target, m.tier, speedLimit, m.traits)
+    /** @param climb how rivals get better on the way, or null for exactly the original's */
+    fun setup(m: Match, speedLimit: Double, climb: Climb? = null) = Setup(m.mode, m.target, m.tier, speedLimit, m.traits, climb?.at(m.number) ?: Edge.NONE)
 
     /** A goal in plain words. */
     fun text(g: Goal, spec: Spec, carName: (String) -> String): String = buildString {

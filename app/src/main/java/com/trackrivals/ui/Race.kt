@@ -450,6 +450,10 @@ fun Results(v: GameView, m: Match?, who: String?, p: Progress, a: Award?, all: B
                 } }
                 if (a?.opened?.isNotEmpty() == true) Say("Now open: " + a.opened.joinToString { "${Hub.spec.rivals.getValue(it.rival).name} ${Campaign.TIERS[it.tier]}" }, Type.body, color = Ink.yellow)
               }
+                if (v.homing) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Say("The cars are driving back to the starting line.", Type.body, Modifier.weight(1f))
+                    Key("Stop them") { Hub.stopHoming() }
+                }
                 // Always in sight, however much there is to celebrate above.
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Key("Race again", Modifier.weight(1f), main = true, start = true, onClick = again)

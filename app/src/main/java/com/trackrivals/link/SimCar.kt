@@ -36,7 +36,7 @@ class SimCar(
     var piece = startPiece; private set
     /** 1 along the scan, -1 after turning round. Left and right are always the car's own. */
     var dir = 1; private set
-    private var along = 0.05
+    var along = 0.05; private set
     var speedMm = 0.0; private set
     private var wantMm = 0
     private var accel = 1000

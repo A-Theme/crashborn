@@ -69,9 +69,11 @@ Each one races you at bronze, silver and gold. That makes 27 matches and 81 goal
 </table>
 
 - **Three ways to win:** Race, Battle, and Battle Race, which is both at once.
+- **Rivals that keep getting better.** Early ones drive like the old game's. Later ones take cleaner corners, think faster and stop waiting for you.
 - **178 weapons and gadgets**, with upgrades, coins and prize boxes.
 - **The Shock Strip.** The speed strip works from the first race, and the game never uses it to push a car past its speed limit.
 - **Scan your own track.** One car drives a lap and the game draws the map. Eight ready-made layouts help you build one.
+- **Cars that park themselves.** After a race they drive back slowly and line up behind the starting line, ready for the next one.
 - **Straight answers about batteries.** Each car shows its charge, and the game reconnects a car that drops out by itself.
 - **No cars at hand?** Practice cars drive on the screen, so you can play the whole campaign without any.
 - **Touch or controller.** A Pro Controller or Joy-Con works too.
@@ -127,9 +129,9 @@ This is a hobby project in testing, not a finished product.
 
 | | |
 |:--|:--|
-| ✅ Tested by machine | 169 automatic tests, including the whole campaign with simulated cars, damaged messages and unknown track pieces |
+| ✅ Tested by machine | 180 automatic tests, including the whole campaign with simulated cars, damaged messages and unknown track pieces |
 | ✅ Tried with real cars | Scanning a home track, driving laps, and five cars connected at once |
-| ⬜ Not proven yet | A full race with five cars, the whole campaign on real track, and any phone other than the S25 Ultra |
+| ⬜ Not proven yet | How neatly real cars line up after a race, how the tougher late rivals feel, a full race with five cars, the whole campaign on real track, and any phone other than the S25 Ultra |
 | ⬜ Known limits | One human player per phone. The three big trucks race by the normal cars' rules. |
 
 Something odd on your track? [Open an issue](https://github.com/A-Theme/crashborn/issues) and say which car, which track pieces and which phone.
@@ -152,7 +154,7 @@ The files under `link` and `game` began as Electric Racer's and have been change
 
 **Also thanks to:** [Anki's drive-sdk](https://github.com/anki/drive-sdk), which first described how to talk to the cars, and [Anki-Partydrive](https://github.com/MasterAirscrachDev/Anki-Partydrive) by MasterAirscrachDev, whose notes taught us facts about newer cars and pieces. No Partydrive code is used here.
 
-The campaign's goals, order and numbers follow the discontinued Fast & Furious Edition app, so it plays the way owners remember. The code, characters, art, sound and words are not taken from it.
+The campaign's goals, order and numbers follow the discontinued Fast & Furious Edition app, so it plays the way owners remember. One thing is different on purpose: its rivals stopped getting harder half way, and ours do not. The code, characters, art, sound and words are not taken from it.
 
 ## How it compares
 

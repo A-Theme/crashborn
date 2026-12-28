@@ -1,0 +1,23 @@
+{
+ "source": "Our own design. The original has only the rival styles in rules.json and campaign.json, and those are unchanged.",
+ "label": "estimated",
+ "why": "In simulation the original's gold rivals were beaten as often as its silver ones, so from the middle on the campaign stopped getting harder.",
+ "notes": [
+  "steps: one number for each match, 0 is exactly the original's rival, 1 is the full improvement below. Set them all to 0 to get the original back.",
+  "full: what a step of 1 does. pace: share of the gap between the rival's own pace and the match's top speed that it closes, never above that speed. reaction, weapons, first_shot: share by which thinking, pauses between shots and the wait before the first shot get shorter. aim: share of the wasted shots it no longer fires. evade: share of the way to getting out of nine shots in ten. line: how surely it takes the inside of a curve. no_waiting: share by which it is no longer slowed down for you when it leads, and you are no longer sped up behind it. speed: share of your car's extra top speed that it may use too, so it is never faster than the quicker of the two cars. power: how much harder its hits are on you, 1 is double.",
+  "The steps were fitted so that a simulated player loses a little more often from match to match. Matches the original already made hard have a small step or none. Not yet checked in real races."
+ ],
+ "steps": [0.0, 0.04, 0.0, 0.0, 0.18, 0.22, 0.0, 0.31, 0.35, 0.4, 0.0, 0.49, 0.18, 0.55, 0.03, 0.0, 0.33, 0.5, 0.74, 0.3, 0.21, 0.45, 0.7, 0.5, 0.53, 0.78, 0.45],
+ "full": {
+  "pace": 0.8,
+  "reaction": 0.5,
+  "weapons": 0.5,
+  "aim": 0.8,
+  "first_shot": 0.5,
+  "evade": 0.6,
+  "line": 1.0,
+  "no_waiting": 1.0,
+  "speed": 1.0,
+  "power": 1.0
+ }
+}
