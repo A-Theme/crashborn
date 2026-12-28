@@ -4,10 +4,16 @@ package com.trackrivals.game
 class Frame(val at: String, val who: String, val face: Boolean, val prop: String?, val cap: String?, val says: String?, val car: String? = null)
 
 /** The things ui/Props.kt can draw. */
-val PROPS = setOf("door", "knock", "seats", "empty", "wall", "file", "report", "book", "chapter", "radio", "list", "whistle", "rain", "bench", "case", "loaf")
+val PROPS = setOf("door", "knock", "seats", "empty", "wall", "file", "report", "book", "chapter", "radio", "list", "whistle", "rain", "bench", "case", "loaf", "sheet", "tin", "tracks", "gap")
 
-/** A few pictures that tell one thing. It belongs to a chapter, to the first win of a match, to a car you have driven, or to the very end. */
-class Scene(val id: String, val title: String, val panels: List<Frame>, val chapter: Int = 0, val match: Int = 0, val car: String? = null)
+/** What a scene about a car waits for: a finished match in it, the real car itself, or nothing but the match in [Scene.after]. */
+enum class Needs { DRIVEN, HERE, NOTHING }
+
+/**
+ * A few pictures that tell one thing. It belongs to a chapter, to the first win of a match, to a car, or to the very end.
+ * @param after the match that has to be won before a scene about a car @param newcomer 1 or 2: the first or second car that no other scene is about
+ */
+class Scene(val id: String, val title: String, val panels: List<Frame>, val chapter: Int = 0, val match: Int = 0, val car: String? = null, val needs: Needs = Needs.DRIVEN, val after: Int = 0, val newcomer: Int = 0)
 
 /** One of the hero's fifteen crashes. Its page opens when you earn the mark, by driving in a certain way. */
 class Wall(val number: Int, val id: String, val name: String, val how: String, val page: String)
@@ -60,9 +66,17 @@ class Story(val hero: Hero, val chapters: List<Scene>, val matches: List<Scene>,
     fun open(s: Scene, spec: Spec, p: Progress): Boolean = when {
         s.chapter > 0 -> p.stars.size >= starsFor(s, spec)
         s.match > 0 -> s.match in p.boxes
-        s.car != null -> p.car(s.car).xp > 0
+        s.newcomer > 0 -> newcomers(p).size >= s.newcomer
+        s.car != null -> (s.after == 0 || s.after in p.boxes || s.needs == Needs.NOTHING && s.car in p.here) &&
+            (when (s.needs) { Needs.DRIVEN -> p.car(s.car).xp > 0; Needs.HERE -> s.car in p.here; Needs.NOTHING -> true }) && before(s)?.let { open(it, spec, p) } != false
         else -> p.stars.size == spec.goals.size
     }
+
+    /** The part that is told before [s], if it is not the first one about its car. */
+    fun before(s: Scene): Scene? = rides.takeWhile { it !== s }.lastOrNull { it.car == s.car && it.newcomer == 0 }
+
+    /** Real cars that no scene is about, in the order they came. */
+    fun newcomers(p: Progress): List<String> = p.here.filter { id -> rides.none { it.car == id } }
 
     fun starsFor(chapter: Scene, spec: Spec) = spec.matches.filter { it.chapter == chapter.chapter }.minOf { it.starsNeeded }
 

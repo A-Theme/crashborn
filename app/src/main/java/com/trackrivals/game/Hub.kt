@@ -328,6 +328,13 @@ object Hub : CarEvents {
 
     private fun connected(): Set<String> = ports().filter { here(it) }.map { it.id }.toSet()
 
+    /** Remembers which real cars have been here, for the story. */
+    private fun welcome() {
+        if (_settings.value.practice) return
+        val new = ports().filter { !it.simulated && it.model != null && here(it) }.map { spec.car(it.model).id }.distinct() - _progress.value.here.toSet()
+        if (new.isNotEmpty()) { Trace.i(TAG, "event=first_time_here cars=$new"); keep(_progress.value.let { it.copy(here = it.here + new) }) }
+    }
+
     private fun lookForMissing(t: Long) {
         val ready = connected()
         val names = { ids: List<String> -> ids.map { nameOf(it, port(it)?.model ?: known.model(it)) } }
@@ -512,6 +519,7 @@ object Hub : CarEvents {
             }
         }
         _view.value = v
+        welcome()
         lookForMissing(t)
         _garage.value = garageNow(t)
     }

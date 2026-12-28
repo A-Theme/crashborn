@@ -188,12 +188,16 @@ class Spec(read: (String) -> String) {
         Story(people.getJSONObject("hero").let { Hero(it.getString("name"), it.getString("who"), crop(it)) },
             o.getJSONArray("chapters").objects().map { Scene(it.getString("id"), it.getString("title"), panels(it, "home"), chapter = it.getInt("chapter")) },
             o.getJSONArray("scenes").objects().map { val n = it.getInt("match"); Scene("match_$n", it.getString("title"), panels(it, matches[n - 1].rival), match = n) },
-            o.getJSONArray("rides").objects().map { Scene(it.getString("id"), it.getString("title"), panels(it, "home"), car = it.getString("car")) },
+            o.getJSONArray("rides").objects().map {
+                Scene(it.getString("id"), it.getString("title"), panels(it, "home"), car = it.getString("car"), needs = Needs.valueOf(it.optString("needs", "driven").uppercase()), after = it.optInt("after"), newcomer = it.optInt("place"))
+            },
             o.getJSONObject("epilogue").let { Scene(it.getString("id"), it.getString("title"), panels(it, "victory")) },
             o.getJSONArray("walls").objects().mapIndexed { i, w -> wall(i + 1, w) }, wall(16, o.getJSONObject("sixteen")))
     }
 
     val suggestedNames: Map<String, String> = people.getJSONArray("cars").objects().associate { it.getString("id") to it.getString("suggested_name") }
+    /** Who a car belongs to in the story. It changes nothing about who may drive it. */
+    val whose: Map<String, String> = people.getJSONArray("cars").objects().associate { it.getString("id") to it.getString("whose") }
 
     private val itemNames = people.getJSONObject("weapons")
     fun itemName(i: Item): String = derby.nameOf(i) ?: (itemNames.optJSONObject(i.car) ?: itemNames.getJSONObject("any_other_car")).optJSONArray(i.nameKey)?.optString(0)

@@ -72,7 +72,7 @@ private fun lamps(c: Context, car: String, view: String): List<Lamp> {
 
 /** A car standing in a scene: engine tremble, glowing lamps with beams in the haze, dust blowing past. Tap it and it hops. */
 @Composable
-fun HeroCar(car: String, view: String, m: Mood, name: String, modifier: Modifier = Modifier, dust: Boolean = true) {
+fun HeroCar(car: String, view: String, m: Mood, name: String, modifier: Modifier = Modifier, dust: Boolean = true, hops: Boolean = true) {
     val c = LocalContext.current
     val img = remember(car, view) { carPicture(c, car, view) } ?: return
     val lamps = remember(car, view) { lamps(c, car, view) }
@@ -84,7 +84,7 @@ fun HeroCar(car: String, view: String, m: Mood, name: String, modifier: Modifier
         specks.step(dt, 0f, Wind.at(t) * m.wind * 1.4f)
     }
     val touch = remember { MutableInteractionSource() }
-    Box(modifier.semantics { contentDescription = name }.focusProperties { canFocus = false }.clickable(touch, null) { lift.kick(9f) }) {
+    Box(modifier.semantics { contentDescription = name }.then(if (hops) Modifier.focusProperties { canFocus = false }.clickable(touch, null) { lift.kick(9f) } else Modifier)) {
         fun DrawScope.placed(f: DrawScope.(Offset, Size) -> Unit) {
             val s = minOf(size.width / img.width, size.height / img.height)
             val w = Size(img.width * s, img.height * s)

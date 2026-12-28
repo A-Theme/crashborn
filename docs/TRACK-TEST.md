@@ -1,4 +1,4 @@
-# Track test for version 0.6.7
+# Track test for version 0.6.8
 
 About 20 minutes with two charged cars. Write down what happens at each step, even if it looks fine. Stop at any point if a car gets hot or keeps dying.
 
@@ -28,13 +28,14 @@ You play the crash test dummy. Juno, Odell and Mags have their pictures; the oth
 | 11 | **Campaign**, **Juno Vale**, **Bronze** | The opening pages of the story come up first. Juno says something before, during and after the race. A win gives at least one star, coins, a prize box and a new page of the story, and all of it is still there after you close and reopen the app |
 | 12 | **Garage**, **Workshop** on your car | The prize is there. You can buy something, fit it and take it off, and the next race uses it |
 | 13 | **Story**, **Fifteen walls** | The marks you earned are filled in, and each has a page. **Rivals** shows what you found out about Juno |
-| 14 | Dim the room, **Quick race**, **Battle Race**, 3 laps, and pick three rivals if you have four cars | Headlights and tail lights are on from the countdown to the finish. The tail light turns bright when you let go of the speed, the headlights flash when you fire, and the winner blinks in many colours. Each rival has their own car and face |
-| 15 | Swipe the game away with the cars switched on, wait 5 seconds, then open it again | The notice "Connected to your cars" goes away with the game. The cars connect again by themselves |
-| 16 | Watch the yellow box beside your face in a race against one rival | Dent thinks something after the start, a knockout or a pass, never while the rival is speaking, and at most every 14 seconds or so, except near the end |
-| 17 | **Quick race**, **Derby**, **Short**, **Relaxed**, one rival, **Car speed** still on **Gentle**. Tap **Turn** once while driving | Your car brakes, turns round and drives back the other way in the same lane, and the map shows it. If it only drives on, the game says so after the second try and switches the button off |
-| 18 | Go on with that derby: steer behind the rival and tap **Ram** when its ring is yellow | The cars touch, but nobody is thrown off the road. The rival loses health, and both cars slow down a little before they meet |
-| 19 | Drive on until a car breaks | It rolls to the side of the road and stops there. The winner blinks, and afterwards both cars line up behind the starting line, facing the right way |
-| 20 | If 1 to 19 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
+| 14 | **Story**, scroll down to **The cars** | Each closed scene says what it waits for. The ones about cars you have raced in open once you have beaten the rival it names |
+| 15 | Dim the room, **Quick race**, **Battle Race**, 3 laps, and pick three rivals if you have four cars | Headlights and tail lights are on from the countdown to the finish. The tail light turns bright when you let go of the speed, the headlights flash when you fire, and the winner blinks in many colours. Each rival has their own car and face |
+| 16 | Swipe the game away with the cars switched on, wait 5 seconds, then open it again | The notice "Connected to your cars" goes away with the game. The cars connect again by themselves |
+| 17 | Watch the yellow box beside your face in a race against one rival | Dent thinks something after the start, a knockout or a pass, never while the rival is speaking, and at most every 14 seconds or so, except near the end |
+| 18 | **Quick race**, **Derby**, **Short**, **Relaxed**, one rival, **Car speed** still on **Gentle**. Tap **Turn** once while driving | Your car brakes, turns round and drives back the other way in the same lane, and the map shows it. If it only drives on, the game says so after the second try and switches the button off |
+| 19 | Go on with that derby: steer behind the rival and tap **Ram** when its ring is yellow | The cars touch, but nobody is thrown off the road. The rival loses health, and both cars slow down a little before they meet |
+| 20 | Drive on until a car breaks | It rolls to the side of the road and stops there. The winner blinks, and afterwards both cars line up behind the starting line, facing the right way |
+| 21 | If 1 to 20 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
 
 **If a car does not show up**
 

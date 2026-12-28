@@ -28,10 +28,11 @@ Your cars, your track, a full campaign, no internet and nothing to buy.</p>
 
 ## What's new
 
-The source code is at **0.6.7**. The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is still **0.6.3**, so everything in this table comes with the next one, unless you [build it yourself](#build-it).
+The source code is at **0.6.8**. The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is still **0.6.3**, so everything in this table comes with the next one, unless you [build it yourself](#build-it).
 
 | Version | What changed |
 |:--|:--|
+| **0.6.8** | **The cars are part of the story.** Eleven scenes tell where each one comes from and who it belongs to. The black and orange car is now called **Cinder**, the blue one **Kingfisher** and the red one **Redback** |
 | **0.6.7** | **Demolition Derby.** The cars drive into each other on purpose, and the last one running wins. **Ram** for a burst of speed, or **Turn** round and meet them head-on. Tried with simulated cars only so far |
 | **0.6.6** | The hero has a new name: **Dent**. In the 0.6.3 download he is still called Tally. He now also thinks during a race and on the results page, 40 thoughts in all |
 | **0.6.5** | Swiping the game away stops the cars and lets go of them. Opening it again brings them back |
@@ -43,7 +44,7 @@ You are **Dent**, a crash test dummy. Fifteen walls, one scarf, and not a word o
 
 <p align="center"><img src="docs/readme/shot-name.webp" alt="The comic page where Mags Tolliver names the hero: he points at his biggest dent, and she says: Dent. Right. You're on my list, Dent." width="80%"></p>
 
-The lab is done with you. The track isn't. Nine rivals stand between you and the top, each with a grudge, a favourite weapon and something to say about your driving. Six chapters, 27 scenes and an epilogue. The rivals speak out loud, and Dent's thoughts are written for now. Spoilers live in [docs/STORY.md](docs/STORY.md).
+The lab is done with you. The track isn't. Nine rivals stand between you and the top, each with a grudge, a favourite weapon and something to say about your driving. Six chapters, 27 scenes and an epilogue, and the cars have a story of their own. The rivals speak out loud, and Dent's thoughts are written for now. Spoilers live in [docs/STORY.md](docs/STORY.md).
 
 <p align="center"><img src="docs/readme/shot-story.webp" alt="A story scene in the game" width="80%"></p>
 
@@ -140,6 +141,20 @@ Keep off the Home button: Android uses it to leave the game. If your controller 
 
 Ironhorn and Nightjar lead a line of **19 car models**. Switch a car on and the game reads its model number and shows the right one, with its own weapons. A model it has never seen still races, with a plain grey picture. More in [docs/CARS.md](docs/CARS.md).
 
+Five of them have a place in the story:
+
+| Car | Belongs to |
+|:--|:--|
+| **Ironhorn**, the camouflage truck | Dent. Odell keeps asking to borrow it |
+| **Nightjar**, the grey muscle car | On loan to Juno, until the boss wants it back |
+| **Cinder**, black with orange stripes | Mags. Somebody sent her the keys in a ball of wool |
+| **Kingfisher**, royal blue | Ciro or Rook, whoever hid it last |
+| **Redback**, dark red and gold | The Lund Twins, who keep it under a sheet |
+
+<p align="center"><img src="docs/readme/shot-cars.webp" alt="A comic page from the story: Odell Finch asks to borrow Dent's truck because it went through a wall without a scratch." width="80%"></p>
+
+Some campaign goals ask for Ironhorn or Nightjar by name. The other three cars are never required, and whose car it is doesn't change who may drive it. The first two cars you connect that aren't among the five get a scene each.
+
 ## Six themes
 
 <p align="center"><img src="docs/readme/themes.webp" alt="Crash Lab, Neon Night, Dust Devil, Blueprint, Arcade and Toxic Shift" width="100%"></p>
@@ -197,7 +212,7 @@ This is a hobby project in testing, not a finished product. It began on 26 Decem
 |:--|:--|:--|
 | Campaign | ✅ All 27 matches and 81 goals | Playing it from start to end on a real track |
 | Ways to race | ✅ Race, Battle, Battle Race, Demolition Derby | Tuning the derby with real cars |
-| Story | ✅ Six chapters, 27 scenes, an epilogue and a page about Ironhorn | 🔧 Tying more of the cars to the characters |
+| Story | ✅ Six chapters, 27 scenes, an epilogue and eleven scenes about the cars | Painting the other six rivals into it |
 | Voices | ✅ All nine rivals | A voice for Dent |
 | Portraits | 🔧 Dent, Juno, Odell and Mags | The other six rivals |
 | Cars | ✅ Pictures for 19 models, with lights that follow the race | Seeing those lights on real cars |
@@ -210,7 +225,7 @@ This is a hobby project in testing, not a finished product. It began on 26 Decem
 
 | | |
 |:--|:--|
-| ✅ By machine | 234 automatic tests, including the whole campaign and hundreds of derbies with simulated cars, damaged messages and unknown track pieces |
+| ✅ By machine | 238 automatic tests, including the whole campaign and hundreds of derbies with simulated cars, damaged messages and unknown track pieces |
 | ✅ With real cars | Scanning a home track, races with three cars, a Pro Controller, and five cars connected at once |
 | ⬜ Not proven yet | The whole Demolition Derby, above all whether real cars turn round on command, how neatly real cars line up after a race, the car lights, swiping the game away with cars connected, how the tougher late rivals feel, a full race with four cars, controllers other than the Pro Controller, and any phone other than the S25 Ultra |
 | ⬜ Known limits | One human player per phone. The three big trucks race by the normal cars' rules. |

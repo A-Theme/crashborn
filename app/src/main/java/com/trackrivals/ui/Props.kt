@@ -48,6 +48,10 @@ fun Prop(name: String, modifier: Modifier = Modifier) = Canvas(modifier) {
             "bench" -> bench()
             "case" -> suitcase()
             "loaf" -> loaf()
+            "sheet" -> sheeted()
+            "tin" -> tin()
+            "tracks" -> place(true)
+            "gap" -> place(false)
         }
     }
 }
@@ -152,8 +156,8 @@ private fun DrawScope.report() = sheet(4f) {
     box(40f, 4f, 18f, 7f, STEEL, 2f, 1.6f)
     lettering("REPORT", Offset(49f, 24f), 11f, Ink.well, 0f, 0f)
     line(26f, 32f, 72f, 32f, DEEP, 1.6f)
-    lettering("WALL NEEDS", Offset(49f, 52f), 9.5f, Ink.red, -3f, 0f)
-    lettering("REPAIRS", Offset(49f, 65f), 9.5f, Ink.red, -3f, 0f)
+    lettering("WALL GONE.", Offset(49f, 52f), 9.5f, Ink.red, -3f, 0f)
+    lettering("TRUCK FINE.", Offset(49f, 65f), 9.5f, Ink.red, -3f, 0f)
 }
 
 private fun DrawScope.list() = sheet(5f) {
@@ -227,4 +231,45 @@ private fun DrawScope.loaf() {
     ink(Path().apply { moveTo(16f, 90f); cubicTo(10f, 60f, 32f, 54f, 50f, 54f); cubicTo(68f, 54f, 90f, 60f, 84f, 90f); close() }, Color(0xFFC9803F), 3f)
     for (i in 0..2) drawPath(Path().apply { moveTo(32f + i * 14, 62f); cubicTo(38f + i * 14, 66f, 38f + i * 14, 72f, 35f + i * 14, 78f) }, Color(0xFFF3D3A0), style = Stroke(3.4f, cap = StrokeCap.Round))
     box(4f, 89f, 92f, 7f, RUST, 1f, 2.4f)
+}
+
+/** A car under a sheet. Only its wheels and one gold corner look out. */
+private fun DrawScope.sheeted() {
+    val cloth = Color(0xFFD9D0BC); val fold = Color(0xFF9C937F); val gold = Color(0xFFE0A526)
+    drawOval(Ink.well.copy(alpha = 0.45f), Offset(0f, 88f), Size(100f, 12f))
+    for (x in listOf(24f, 77f)) { ball(x, 85f, 10f, Color(0xFF17151A)); ball(x, 85f, 5f, gold, 1.4f) }
+    ink(poly(88f, 78f, 98f, 78f, 98f, 88f, 86f, 88f), gold, 2f)
+    ink(Path().apply {
+        moveTo(3f, 84f); cubicTo(2f, 66f, 4f, 52f, 7f, 45f); lineTo(15f, 43f); cubicTo(22f, 52f, 28f, 48f, 34f, 42f); cubicTo(42f, 34f, 56f, 34f, 64f, 43f)
+        cubicTo(72f, 52f, 86f, 54f, 93f, 62f); cubicTo(96f, 68f, 95f, 74f, 97f, 80f); lineTo(90f, 77f); lineTo(84f, 84f); lineTo(74f, 76f); lineTo(62f, 86f); lineTo(50f, 80f); lineTo(38f, 86f); lineTo(27f, 76f); lineTo(16f, 85f); lineTo(10f, 80f); close()
+    }, cloth, 3f)
+    for (c in listOf(floatArrayOf(14f, 45f, 11f, 77f), floatArrayOf(34f, 44f, 29f, 74f), floatArrayOf(48f, 38f, 50f, 77f), floatArrayOf(63f, 44f, 62f, 82f), floatArrayOf(78f, 54f, 75f, 73f), floatArrayOf(91f, 62f, 90f, 74f))) line(c[0], c[1], c[2], c[3], fold, 1.5f)
+    // Somebody has written on it, for whoever wants to look.
+    lettering("NO!", Offset(56f, 60f), 15f, Ink.red, -7f, 0f)
+}
+
+/** A paint tin, and the brush that shook a little. */
+private fun DrawScope.tin() {
+    val orange = Color(0xFFF05220)
+    drawPath(Path().apply { moveTo(4f, 97f); cubicTo(12f, 88f, 40f, 90f, 60f, 91f); cubicTo(80f, 90f, 98f, 92f, 92f, 98f); cubicTo(70f, 102f, 20f, 101f, 4f, 97f) }, orange)
+    drawArc(Ink.well, 195f, 150f, false, Offset(22f, 14f), Size(52f, 56f), style = Stroke(3f))
+    box(20f, 42f, 56f, 54f, STEEL, 2f, 3f); box(20f, 56f, 56f, 26f, PAPER, 0f, 1.6f); lettering("ORANGE", Offset(48f, 69f), 11f, orange, -3f, 0f)
+    ink(Path().apply { addOval(Rect(18f, 35f, 78f, 50f)) }, DEEP, 3f); drawOval(orange, Offset(22f, 37.5f), Size(52f, 10f))
+    ink(Path().apply { moveTo(26f, 45f); lineTo(26f, 62f); cubicTo(27f, 67f, 32f, 67f, 32f, 62f); lineTo(33f, 53f); cubicTo(35f, 50f, 38f, 52f, 38f, 56f); cubicTo(39f, 60f, 43f, 60f, 43f, 55f); lineTo(43f, 47f); close() }, orange, 1.6f)
+    rotate(24f, Offset(62f, 30f)) { box(58f, -4f, 7f, 26f, Color(0xFFC9803F), 3f, 1.8f); box(56f, 21f, 11f, 7f, STEEL, 0f, 1.6f); ink(poly(56.5f, 28f, 66.5f, 28f, 67f, 40f, 61f, 46f, 56f, 40f), orange, 1.6f) }
+}
+
+/** An empty place on the floor. @param used the marks of tyres lead out of it */
+private fun DrawScope.place(used: Boolean) {
+    ink(poly(24f, 34f, 76f, 34f, 98f, 98f, 2f, 98f), Color(0xFF3B3F47), 2.6f)
+    for (k in 0..1) { val t = 0.42f + k * 0.34f; val y = 34f + 64f * t; line(24f - 22f * t + 3, y, 76f + 22f * t - 3, y, Color.White.copy(alpha = 0.06f), 1f) }
+    drawPath(poly(31f, 38f, 35f, 38f, 20f, 95f, 12f, 95f), Ink.yellow); drawPath(poly(65f, 38f, 69f, 38f, 88f, 95f, 80f, 95f), Ink.yellow); drawPath(poly(31f, 38f, 69f, 38f, 70f, 41f, 30f, 41f), Ink.yellow)
+    if (!used) { lettering("5", Offset(50f, 72f), 34f, Ink.yellow, 0f, 0f); return }
+    // Two wet tracks that bend away to the right.
+    for (side in listOf(0f, 1f)) {
+        val x0 = 38f + side * 22; val x1 = 43f + side * 13
+        val way = Path().apply { moveTo(x0 - 2f, 97f); cubicTo(x0, 76f, x1, 62f, x1 + 8f, 48f); cubicTo(x1 + 12f, 40f, x1 + 20f, 32f, x1 + 34f, 26f - side * 3f) }
+        drawPath(way, Color(0xFF14151A), style = Stroke(7f, cap = StrokeCap.Round))
+        drawPath(way, Color(0xFF6E8794), style = Stroke(5f, cap = StrokeCap.Butt, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(2.6f, 1.8f))))
+    }
 }

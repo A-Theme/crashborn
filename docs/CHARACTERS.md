@@ -20,10 +20,13 @@
 
 The game has a picture for every model and shows it as soon as the car connects ([how](CARS.md)). You can type any name; these are only suggestions.
 
-| Your car | Suggested name |
-|---|---|
-| The truck | **Ironhorn** |
-| The muscle car | **Nightjar** |
+| Car | Suggested name | In the story |
+|---|---|---|
+| The camouflage truck | **Ironhorn** | Dent's own |
+| The grey muscle car | **Nightjar** | On loan to Juno Vale |
+| Black with orange stripes (model 9) | **Cinder** | Mags Tolliver's |
+| Royal blue (model 8) | **Kingfisher** | Ciro Bell's or Rook Adeyemi's |
+| Dark red, black and gold (model 10) | **Redback** | Kept by the Lund Twins |
 
 ## Weapons and gadgets: Nightjar
 

@@ -234,14 +234,93 @@ The place is an old crash test lab. Vesper Crane did the countdowns there when s
 
 ## The cars
 
-### Ironhorn (finish a match in it)
+Every car has its people. Ironhorn is Dent's own. Redback is in the story whether or not the real car is on the track. None of these scenes is needed for a star, a match or the ending.
 
-- *It stood under a sheet at the back. Grey and blue squares all over, so that nobody would notice it. I noticed.*
+### Ironhorn (finish a match in Ironhorn)
+
+- *It stood right at the back, behind the tyres. Grey and blue squares all over, so that nobody would notice it. I noticed.*
 - *They aimed it at a wall, once. The report is one line long.*
 - *After that, nobody asked for it again. I know how that goes.*
 - *The belt still fits. Somebody has scratched a little pair of horns into the dashboard.*
 - *It never hurries and it never sulks. When another car drops out, it just rolls up and takes the empty place.*
 - *The others call it Ironhorn. I call it the one that turns up.*
+
+### Ironhorn: Whose truck? (finish a match in Ironhorn, and win against Odell Finch in bronze)
+
+- **Odell Finch:** "Wall gone. Truck fine." That is no report, that is a challenge! May I borrow it?
+- *He has measured it nine times and weighed it twice. He still can't say why it's in one piece.*
+- *I let him have it for one race at a time. It always comes back washed.*
+- **Vesper Crane:** That truck was meant for the scrapyard. I must have lost the form.  
+  *She loses a lot of forms.*
+- *Nobody ever asked me what was mine. I had to think about it. A seat doesn't count.*
+- *The belt fits. The horns point the right way. When the others say 'your truck', they mean me. So: mine.*
+
+### Nightjar: On loan (finish a match in Nightjar, and win against Juno Vale in bronze)
+
+- **Juno Vale:** Careful with the paint! It isn't mine. It's on loan until the boss wants it back.
+- *It has carried more parcels than trophies. There's string in the glove box, and one small black feather.*
+- **Juno Vale:** She never asks for it. She only ever asks if the headlights still work.
+
+### Nightjar: Four lamps (finish a match in Nightjar, and win against Juno Vale in gold)
+
+- *The night the tests stopped, everybody went home. Then a light came in under the door, and stayed.*
+- *Four lamps, in pairs. I'd know them anywhere. She had parked it facing the hall and left them on till the battery died.*
+- **Juno Vale:** She wants it back for the last race. She said to leave the lights on.  
+  *He doesn't know whose light it is. I do.*
+
+### Cinder: Crossed bones (finish a match in Cinder, and win against Mags Tolliver in bronze)
+
+- **Mags Tolliver:** I painted the bones on the roof myself. So people know who they've just been overtaken by.
+- *The keys came in the post, stuck in a ball of wool. The note said: 'Drive it like you stole it, dear.'*
+- **Mags Tolliver:** No name on it. I keep a page for people I owe a thank-you. It's a short page.
+
+### Cinder: The same tin (finish a match in Cinder, and win against Nana Brisk in silver)
+
+- **Nana Brisk:** That was my rally car, dear. The orange stripe is mine. The bones are an improvement.
+- *There was some paint left over. She had lent the tin to a girl who wanted to cheer somebody up.*
+- *I have a stripe as well. The same orange. It wobbles a little, as if the hand that painted it was shaking.*
+
+### Kingfisher: Now you see it (finish a match in Kingfisher, and win against Rook Adeyemi in bronze)
+
+- **Ciro Bell:** One blue car. One bedsheet. And now, my friend: no blue car at all!
+- *Everybody clapped. Everybody looked under the sheet. Rook looked at the floor, once, and went to fetch a coat.*
+- **Rook Adeyemi:** Tyres leave marks.  
+  *The blue car was back before the clapping had stopped.*
+- **Ciro Bell:** Twelve years of practice, beaten by a wet floor! Again! Double or nothing!
+- **Rook Adeyemi:** My turn to hide it.  
+  *They have been playing for it ever since. Nobody remembers whose it was.*
+- *I always know where it is. Nobody asks me. I'm good at sitting still, and people forget that I can see.*
+
+### Redback: Under the sheet (win against Teo Marsh in bronze, or connect Redback)
+
+- **The Lund Twins:** "What's under the sheet?" "Nothing." "A car." "It's nothing, and it's a car."
+- *Their father's last job. Red, black and gold, and built for one single drive. It has never left the line.*
+- **The Lund Twins:** "It'll start." "It won't start." "It'll start one day." "One day."
+- **Teo Marsh:** That one? Dead calm. Not a hum. Weather like that never lasts.
+- *There's a number on its door. I don't need to lift the sheet to read it. I walk past and count the lamps instead.*
+- *Four cars go out at night. Beside them is a gap where a fifth would fit. Nobody has ever parked in it.*
+
+### Redback: Sixteen (the real Redback connects)
+
+- **The Lund Twins:** "It started!" "It started!" "I just said that." "I said it LOUDER!"
+- *The sheet was on the floor. Red, black and gold. Now everybody could read the number on the door.*
+- *This is the one. They strapped me in for it. It waited at the line, and neither of us was ever called.*
+- **Teo Marsh:** Hear that? That storm has been waiting for years. Go on. Get in. Get in!
+- *Vesper Crane came out to look. She put one hand on the bonnet, and took it away as if it were hot.*
+- *Test sixteen: one driver, four laps, no wall. Then I parked it in the gap, and walked back to my truck.*
+
+### An empty place (the first real car that is none of these five connects)
+
+- *There were tyre marks in one of the empty places this morning. And at the end of them, a car.*
+- *Nobody had ordered it. The seat was set for somebody exactly my size. Nobody here is my size.*
+- *I know that paint. The driver three seats down from mine wears it. I left the key on the dashboard. For whenever.*
+
+### And another one (a second one connects)
+
+- *I checked the gate. It was locked. And whoever brought this one in had wiped their feet.*
+- *There was a belt inside, folded very neatly. Only one of us ever folded a belt.*
+- **Vesper Crane:** How odd. I must have left the gate open.  
+  *The gate has a bell on it. She hadn't heard the bell, either.*
 
 ## After all 81 stars
 

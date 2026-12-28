@@ -3,7 +3,8 @@
   "Written for this game. Nothing is taken or adapted from the old one, and nothing here changes a rule, a goal, a loadout, a price or how a rival drives.",
   "cap: what the hero thinks. says: what the person in the picture says. The hero never says anything out loud until the last panel of the ending.",
   "at: whose light the panel is in (a rival, hall, home or victory). who: hero, a rival, car or nobody. cut: face or body. prop: what is drawn when nobody is there.",
-  "Chapters open with the stars that open their first match. A match's scene opens with its first win. A ride opens when you have finished a match in that car. A wall opens with its mark."
+  "Chapters open with the stars that open their first match. A match's scene opens with its first win. A wall opens with its mark.",
+  "A ride belongs to a car. It opens when you have finished a match in that car (needs: driven, the usual) or when the real car has connected (needs: here), and not before the match in after is won. needs: nothing opens with that match alone, or with the car. The parts of one car come in order. car: new is a car none of the others is about, the first or second of them (place)."
  ],
  "chapters": [
   {"id": "chapter_1", "chapter": 1, "title": "Unbuckled", "panels": [
@@ -185,12 +186,74 @@
  ],
  "rides": [
   {"id": "ride_truck", "car": "car_truck", "title": "Ironhorn", "panels": [
-   {"at": "home", "who": "car", "car": "car_truck", "cap": "It stood under a sheet at the back. Grey and blue squares all over, so that nobody would notice it. I noticed."},
+   {"at": "home", "who": "car", "car": "car_truck", "cap": "It stood right at the back, behind the tyres. Grey and blue squares all over, so that nobody would notice it. I noticed."},
    {"at": "hall", "who": "nobody", "prop": "report", "cap": "They aimed it at a wall, once. The report is one line long."},
    {"at": "hall", "who": "hero", "cut": "face", "cap": "After that, nobody asked for it again. I know how that goes."},
    {"at": "home", "who": "hero", "cut": "body", "cap": "The belt still fits. Somebody has scratched a little pair of horns into the dashboard."},
    {"at": "home", "who": "car", "car": "car_truck", "cap": "It never hurries and it never sulks. When another car drops out, it just rolls up and takes the empty place."},
    {"at": "victory", "who": "hero", "cut": "body", "cap": "The others call it Ironhorn. I call it the one that turns up."}
+  ]},
+  {"id": "ride_truck_2", "car": "car_truck", "after": 2, "title": "Whose truck?", "panels": [
+   {"at": "rival_2", "who": "rival_2", "cut": "body", "says": "\"Wall gone. Truck fine.\" That is no report, that is a challenge! May I borrow it?"},
+   {"at": "rival_2", "who": "nobody", "prop": "book", "cap": "He has measured it nine times and weighed it twice. He still can't say why it's in one piece."},
+   {"at": "home", "who": "hero", "cut": "face", "cap": "I let him have it for one race at a time. It always comes back washed."},
+   {"at": "rival_9", "who": "rival_9", "cut": "body", "says": "That truck was meant for the scrapyard. I must have lost the form.", "cap": "She loses a lot of forms."},
+   {"at": "home", "who": "car", "car": "car_truck", "cap": "Nobody ever asked me what was mine. I had to think about it. A seat doesn't count."},
+   {"at": "victory", "who": "hero", "cut": "body", "cap": "The belt fits. The horns point the right way. When the others say 'your truck', they mean me. So: mine."}
+  ]},
+  {"id": "ride_muscle", "car": "car_muscle", "after": 1, "title": "On loan", "panels": [
+   {"at": "rival_1", "who": "rival_1", "cut": "body", "says": "Careful with the paint! It isn't mine. It's on loan until the boss wants it back."},
+   {"at": "home", "who": "car", "car": "car_muscle", "cap": "It has carried more parcels than trophies. There's string in the glove box, and one small black feather."},
+   {"at": "rival_1", "who": "rival_1", "cut": "face", "says": "She never asks for it. She only ever asks if the headlights still work."}
+  ]},
+  {"id": "ride_muscle_2", "car": "car_muscle", "after": 19, "title": "Four lamps", "panels": [
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "The night the tests stopped, everybody went home. Then a light came in under the door, and stayed."},
+   {"at": "hall", "who": "car", "car": "car_muscle", "cap": "Four lamps, in pairs. I'd know them anywhere. She had parked it facing the hall and left them on till the battery died."},
+   {"at": "rival_1", "who": "rival_1", "cut": "body", "says": "She wants it back for the last race. She said to leave the lights on.", "cap": "He doesn't know whose light it is. I do."}
+  ]},
+  {"id": "ride_09", "car": "car_model_09", "after": 3, "title": "Crossed bones", "panels": [
+   {"at": "rival_3", "who": "rival_3", "cut": "body", "says": "I painted the bones on the roof myself. So people know who they've just been overtaken by."},
+   {"at": "home", "who": "car", "car": "car_model_09", "cap": "The keys came in the post, stuck in a ball of wool. The note said: 'Drive it like you stole it, dear.'"},
+   {"at": "rival_3", "who": "rival_3", "cut": "face", "says": "No name on it. I keep a page for people I owe a thank-you. It's a short page."}
+  ]},
+  {"id": "ride_09_2", "car": "car_model_09", "after": 15, "title": "The same tin", "panels": [
+   {"at": "rival_6", "who": "rival_6", "cut": "body", "says": "That was my rally car, dear. The orange stripe is mine. The bones are an improvement."},
+   {"at": "rival_6", "who": "nobody", "prop": "tin", "cap": "There was some paint left over. She had lent the tin to a girl who wanted to cheer somebody up."},
+   {"at": "hall", "who": "hero", "cut": "body", "cap": "I have a stripe as well. The same orange. It wobbles a little, as if the hand that painted it was shaking."}
+  ]},
+  {"id": "ride_08", "car": "car_model_08", "after": 7, "title": "Now you see it", "panels": [
+   {"at": "rival_4", "who": "rival_4", "cut": "body", "says": "One blue car. One bedsheet. And now, my friend: no blue car at all!"},
+   {"at": "rival_4", "who": "nobody", "prop": "tracks", "cap": "Everybody clapped. Everybody looked under the sheet. Rook looked at the floor, once, and went to fetch a coat."},
+   {"at": "rival_7", "who": "rival_7", "cut": "face", "says": "Tyres leave marks.", "cap": "The blue car was back before the clapping had stopped."},
+   {"at": "rival_4", "who": "rival_4", "cut": "face", "says": "Twelve years of practice, beaten by a wet floor! Again! Double or nothing!"},
+   {"at": "rival_7", "who": "rival_7", "cut": "body", "says": "My turn to hide it.", "cap": "They have been playing for it ever since. Nobody remembers whose it was."},
+   {"at": "home", "who": "hero", "cut": "face", "cap": "I always know where it is. Nobody asks me. I'm good at sitting still, and people forget that I can see."}
+  ]},
+  {"id": "ride_10", "car": "car_model_10", "needs": "nothing", "after": 8, "title": "Under the sheet", "panels": [
+   {"at": "rival_5", "who": "rival_5", "cut": "body", "says": "\"What's under the sheet?\" \"Nothing.\" \"A car.\" \"It's nothing, and it's a car.\""},
+   {"at": "rival_5", "who": "nobody", "prop": "sheet", "cap": "Their father's last job. Red, black and gold, and built for one single drive. It has never left the line."},
+   {"at": "rival_5", "who": "rival_5", "cut": "face", "says": "\"It'll start.\" \"It won't start.\" \"It'll start one day.\" \"One day.\""},
+   {"at": "rival_8", "who": "rival_8", "cut": "body", "says": "That one? Dead calm. Not a hum. Weather like that never lasts."},
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "There's a number on its door. I don't need to lift the sheet to read it. I walk past and count the lamps instead."},
+   {"at": "home", "who": "nobody", "prop": "gap", "cap": "Four cars go out at night. Beside them is a gap where a fifth would fit. Nobody has ever parked in it."}
+  ]},
+  {"id": "ride_10_2", "car": "car_model_10", "needs": "here", "title": "Sixteen", "panels": [
+   {"at": "rival_5", "who": "rival_5", "cut": "body", "says": "\"It started!\" \"It started!\" \"I just said that.\" \"I said it LOUDER!\""},
+   {"at": "home", "who": "car", "car": "car_model_10", "cap": "The sheet was on the floor. Red, black and gold. Now everybody could read the number on the door."},
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "This is the one. They strapped me in for it. It waited at the line, and neither of us was ever called."},
+   {"at": "rival_8", "who": "rival_8", "cut": "body", "says": "Hear that? That storm has been waiting for years. Go on. Get in. Get in!"},
+   {"at": "rival_9", "who": "rival_9", "cut": "face", "cap": "Vesper Crane came out to look. She put one hand on the bonnet, and took it away as if it were hot."},
+   {"at": "victory", "who": "hero", "cut": "body", "cap": "Test sixteen: one driver, four laps, no wall. Then I parked it in the gap, and walked back to my truck."}
+  ]},
+  {"id": "ride_new_1", "car": "new", "needs": "here", "place": 1, "title": "An empty place", "panels": [
+   {"at": "home", "who": "nobody", "prop": "tracks", "cap": "There were tyre marks in one of the empty places this morning. And at the end of them, a car."},
+   {"at": "home", "who": "car", "car": "new", "cap": "Nobody had ordered it. The seat was set for somebody exactly my size. Nobody here is my size."},
+   {"at": "hall", "who": "hero", "cut": "face", "cap": "I know that paint. The driver three seats down from mine wears it. I left the key on the dashboard. For whenever."}
+  ]},
+  {"id": "ride_new_2", "car": "new", "needs": "here", "place": 2, "title": "And another one", "panels": [
+   {"at": "home", "who": "hero", "cut": "body", "cap": "I checked the gate. It was locked. And whoever brought this one in had wiped their feet."},
+   {"at": "home", "who": "car", "car": "new", "cap": "There was a belt inside, folded very neatly. Only one of us ever folded a belt."},
+   {"at": "rival_9", "who": "rival_9", "cut": "body", "says": "How odd. I must have left the gate open.", "cap": "The gate has a bell on it. She hadn't heard the bell, either."}
   ]}
  ],
  "epilogue": {"id": "epilogue", "title": "Twelve on the grid", "panels": [

@@ -82,7 +82,8 @@ class StoryTest {
             // Wins two stars, or all if the next match needs them.
             assertNull("${m.number} is open", Campaign.locked(m, p))
             p = p.copy(stars = p.stars + m.goals.map { it.id }, boxes = p.boxes + m.number)
-            if (m.number == 3) { assertFalse("ride_truck" in told); p = p.with("car_truck", p.car("car_truck").copy(xp = 60)) }
+            if (m.number == 3) { assertFalse("ride_truck" in told); for (c in listOf("car_truck", "car_muscle", "car_model_09", "car_model_08")) p = p.with(c, p.car(c).copy(xp = 60)) }
+            if (m.number == 20) p = p.copy(here = listOf("car_truck", "car_model_10", "car_model_03", "car_model_12"))
             tell()
             assertTrue("match_${m.number}", "match_${m.number}" in told)
         }
@@ -91,6 +92,50 @@ class StoryTest {
         assertEquals("epilogue", told.last())
         assertTrue(told.indexOf("match_1") < told.indexOf("match_2"))
         assertNull(STORY.due(SPEC, p))
+    }
+
+    private fun won(vararg n: Int) = Progress(boxes = n.toSet())
+    private fun Progress.drove(vararg c: String) = c.fold(this) { p, id -> p.with(id, p.car(id).copy(xp = 60)) }
+    private fun open(id: String, p: Progress) = STORY.open(STORY.of(id)!!, SPEC, p)
+
+    @Test fun everyCarOfTheFiveHasItsPeople() {
+        val five = mapOf("car_truck" to setOf("rival_2", "rival_9"), "car_muscle" to setOf("rival_1"), "car_model_09" to setOf("rival_3", "rival_6"), "car_model_08" to setOf("rival_4", "rival_7"), "car_model_10" to setOf("rival_5", "rival_8", "rival_9"))
+        five.forEach { (car, who) ->
+            assertEquals(car, who, STORY.rides.filter { it.car == car }.flatMap { s -> s.panels.map { it.who } }.filter { it.startsWith("rival") }.toSet())
+            assertTrue(car, car in SPEC.cars && car in SPEC.suggestedNames && car in SPEC.whose)
+        }
+        assertEquals("the truck is the hero's", "Dent's own", SPEC.whose["car_truck"])
+        assertEquals(five.keys, SPEC.suggestedNames.keys)
+        STORY.rides.forEach { s -> assertTrue(s.id, (s.newcomer > 0) == (s.car == "new") && s.after in 0..27); s.panels.forEach { f -> assertTrue(s.id, f.car == null || f.car == s.car) } }
+    }
+
+    @Test fun aCarSceneWaitsForItsPeopleAndForTheCar() {
+        assertFalse("not driven", open("ride_truck_2", won(1, 2)))
+        assertFalse("has not met Odell", open("ride_truck_2", won(1).drove("car_truck")))
+        assertTrue(open("ride_truck_2", won(1, 2).drove("car_truck")))
+        assertFalse("another car", open("ride_08", won(4, 7).drove("car_truck")))
+        // The second part never comes before the first, whatever order the matches are won in.
+        assertFalse(open("ride_09_2", won(15).drove("car_model_09"))); assertTrue(open("ride_09_2", won(3, 15).drove("car_model_09")))
+    }
+
+    /** Its battery is dead for now, so nothing may wait for it, and yet it is there. */
+    @Test fun theRedCarIsInTheStoryWithoutBeingOnTheTrack() {
+        assertFalse(open("ride_10", won(5))); assertTrue("without the car", open("ride_10", won(8)))
+        assertFalse("raced long ago is not enough", open("ride_10_2", won(8).drove("car_model_10")))
+        val back = Progress(here = listOf("car_model_10"))
+        assertTrue("both parts, the day it comes back", open("ride_10", back) && open("ride_10_2", back))
+        val rest = STORY.all.filter { it.car == null }
+        val all = Progress(SPEC.goals.map { it.id }.toSet(), boxes = (1..27).toSet())
+        assertTrue("no chapter, match or ending needs it", rest.all { STORY.open(it, SPEC, all) })
+    }
+
+    @Test fun aNewCarGetsAnEmptyPlace() {
+        val mine = listOf("car_truck", "car_muscle", "car_model_09", "car_model_08", "car_model_10")
+        assertFalse("the five are no news", open("ride_new_1", Progress(here = mine)))
+        val one = Progress(here = mine + "car_model_03"); val two = one.copy(here = one.here + "car_model_01")
+        assertTrue(open("ride_new_1", one)); assertFalse(open("ride_new_2", one)); assertTrue(open("ride_new_2", two))
+        assertEquals("in the order they came", listOf("car_model_03", "car_model_01"), STORY.newcomers(two))
+        assertEquals("and the order is kept", two.here, Career.load(emptySet(), 0, Career.save(two))!!.here)
     }
 
     @Test fun aChapterOpensWithItsFirstMatch() = STORY.chapters.forEach { c ->
@@ -103,8 +148,10 @@ class StoryTest {
 
     @Test fun whatWasSavedBeforeThereWasAStoryStillLoads() {
         val stars = SPEC.matches.take(2).flatMap { m -> m.goals.map { it.id } }.toSet()
-        val p = Progress(stars, 700, mapOf("car_truck" to Progress().car("car_truck")), setOf(1, 2), setOf("chapter_1"), setOf("finish", "double"), mapOf("rival_1" to Met(2, 1, true)), 2, setOf("car_truck"))
+        val p = Progress(stars, 700, mapOf("car_truck" to Progress().car("car_truck")), setOf(1, 2), setOf("chapter_1"), setOf("finish", "double"), mapOf("rival_1" to Met(2, 1, true)), 2, setOf("car_truck"), listOf("car_muscle", "car_truck"))
         assertEquals("all of it comes back", p, Career.load(stars, 700, Career.save(p)))
+        val before = JSONObject(Career.save(p)).apply { getJSONObject("story").remove("here") }.toString()
+        assertEquals("saved up to 0.6.7", p.copy(here = emptyList()), Career.load(stars, 700, before))
         val old = JSONObject(Career.save(p)).apply { remove("story") }.toString()
         val q = Career.load(stars, 700, old)!!
         assertEquals(p.boxes, q.boxes); assertEquals(p.cars, q.cars); assertEquals(700, q.coins); assertEquals(stars, q.stars)

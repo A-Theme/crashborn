@@ -97,11 +97,31 @@
   {
    "id": "car_truck",
    "suggested_name": "Ironhorn",
+   "whose": "Dent's own",
    "picture": "original render of this model, in assets/cars"
   },
   {
    "id": "car_muscle",
    "suggested_name": "Nightjar",
+   "whose": "on loan to Juno Vale",
+   "picture": "original render of this model, in assets/cars"
+  },
+  {
+   "id": "car_model_09",
+   "suggested_name": "Cinder",
+   "whose": "Mags Tolliver's",
+   "picture": "original render of this model, in assets/cars"
+  },
+  {
+   "id": "car_model_08",
+   "suggested_name": "Kingfisher",
+   "whose": "Ciro Bell's or Rook Adeyemi's",
+   "picture": "original render of this model, in assets/cars"
+  },
+  {
+   "id": "car_model_10",
+   "suggested_name": "Redback",
+   "whose": "kept by the Lund Twins",
    "picture": "original render of this model, in assets/cars"
   }
  ],

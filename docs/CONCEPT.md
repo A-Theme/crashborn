@@ -32,7 +32,7 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 
 ## What works now, and what comes next
 
-| | This version (0.6.7) | Next |
+| | This version (0.6.8) | Next |
 |---|---|---|
 | Campaign | All nine rivals, 27 matches, 81 goals. Rivals get tougher all the way to the end | Checking the climb in real races |
 | After a race | Every car on the track drives back slowly and lines up behind the starting line, two side by side. **Stop them** halts them | Seeing how neatly real cars line up |
@@ -43,7 +43,7 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 | Practice | Four simulated cars | |
 | Closing the game | Swiping it away stops the cars, says goodbye to each and ends the connection. Opening it again brings them back. On the home screen or with the phone locked it keeps them | Seeing it with real cars |
 | Car lights | Headlights and tail light from the countdown to the finish, brighter tail light while braking, headlights that flash with a shot, and a light on top for the team colour, hits, shield, boost, the strip, the last lap and the win. A switch in the Garage turns them off. The patterns are my own (`game/Lights.kt`) | Judging them on real cars: they have only been tested as messages |
-| Story | Six chapters, 27 rival scenes, a page about the truck, an ending and an epilogue; 117 comic pictures | Your verdict on it |
+| Story | Six chapters, 27 rival scenes, eleven scenes about the cars, an ending and an epilogue; 159 comic pictures. Ironhorn is Dent's own. A car's scenes open when you have finished a match in it and met its people. Redback is in the story without being on the track, and has a second scene for the day the real one connects. The first two real cars that are none of the five get a scene each | Your verdict on it |
 | Marks | Fifteen, each with a page of Dent's past | |
 | Hero | Still picture on the home, race, story and win screens | |
 | Rivals | Juno, Odell and Mags painted in the hero's style, the other six as figures in shadow. 297 lines: they remember the last race and react to lead changes and the strip | Paint the other six |

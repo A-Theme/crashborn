@@ -65,6 +65,7 @@ import com.trackrivals.game.Campaign
 import com.trackrivals.game.Frame
 import com.trackrivals.game.Hub
 import com.trackrivals.game.Met
+import com.trackrivals.game.Needs
 import com.trackrivals.game.Progress
 import com.trackrivals.game.Scene
 import com.trackrivals.game.Role as Seat
@@ -75,9 +76,27 @@ private const val PER_PAGE = 3
 fun place(s: Scene): String = when {
     s.chapter > 0 -> "Chapter ${s.chapter}"
     s.match > 0 -> Hub.spec.matches[s.match - 1].let { "${Hub.spec.rivals.getValue(it.rival).name}, ${Campaign.TIERS[it.tier]}" }
-    s.car != null -> "Your cars"
+    s.newcomer > 0 -> "The cars"
+    s.car != null -> "${carWord(s.car)}, ${Hub.spec.whose[s.car] ?: "one of the cars"}"
     else -> "The end"
 }
+
+/** What a closed scene about a car waits for, in words. */
+private fun waitsFor(s: Scene, p: Progress): String {
+    val m = if (s.after > 0 && s.after !in p.boxes) Hub.spec.matches[s.after - 1].let { "beat ${Hub.spec.rivals.getValue(it.rival).name} in ${Campaign.TIERS.getValue(it.tier).lowercase()}" } else null
+    val c = when {
+        s.newcomer > 0 -> if (s.newcomer == 1) "connect a new car" else "connect another new car"
+        s.needs == Needs.HERE -> "connect ${carWord(s.car!!)}".takeIf { s.car !in p.here }
+        s.needs == Needs.DRIVEN -> "finish a match in ${carWord(s.car!!)}".takeIf { p.car(s.car).xp == 0 }
+        else -> null
+    }
+    if (c != null && m != null && s.needs == Needs.DRIVEN) return "Drive ${carWord(s.car!!)}, $m"
+    return listOfNotNull(c, m).joinToString(" and ").ifEmpty { "read the part before it" }.replaceFirstChar { it.uppercase() }
+}
+
+/** The car in a picture: a certain one, the newcomer the scene is about, or the one you drive. */
+private fun carIn(f: Frame, s: Scene): String =
+    (if (s.newcomer > 0) Hub.spec.story.newcomers(Hub.progress.value).getOrNull(s.newcomer - 1) else f.car) ?: Hub.garage.value.firstOrNull { it.role == Seat.HUMAN }?.model?.id ?: "car_truck"
 
 /** A scene as comic pages. Every tap brings the next picture, the last one ends it. */
 @Composable
@@ -104,7 +123,7 @@ fun Comic(s: Scene, done: () -> Unit) {
         key(s.id, page) {
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
                 pages[page].forEachIndexed { i, f ->
-                    Box(Modifier.weight(1f).fillMaxHeight()) { if (page * PER_PAGE + i < shown) Picture(f, i, pages[page].size) }
+                    Box(Modifier.weight(1f).fillMaxHeight()) { if (page * PER_PAGE + i < shown) Picture(f, s, i, pages[page].size) }
                 }
             }
         }
@@ -120,7 +139,7 @@ private class Leaning(val left: Boolean, val right: Boolean, val by: Dp) : Shape
 }
 
 @Composable
-private fun Picture(f: Frame, place: Int, of: Int) {
+private fun Picture(f: Frame, s: Scene, place: Int, of: Int) {
     val still = LocalEffects.current.level == 0
     val drop = remember { Animatable(if (still) 0f else 1f) }
     LaunchedEffect(Unit) { drop.animateTo(0f, spring(dampingRatio = 0.55f, stiffness = 380f)) }
@@ -141,7 +160,7 @@ private fun Picture(f: Frame, place: Int, of: Int) {
                     people && f.face -> Face(f.who, m, Modifier.fillMaxSize())
                     f.who == "hero" -> HeroPicture(Modifier.fillMaxSize(), whole = true)
                     people -> Avatar(f.who, m, Modifier.fillMaxSize())
-                    f.who == "car" -> { val mine = remember(f) { f.car ?: Hub.garage.value.firstOrNull { it.role == Seat.HUMAN }?.model?.id ?: "car_truck" }; HeroCar(mine, "front", m, "A car on the track", Modifier.fillMaxSize().padding(bottom = 14.dp)) }
+                    f.who == "car" -> { val mine = remember(f) { carIn(f, s) }; HeroCar(mine, "front", m, "A car on the track", Modifier.fillMaxSize().padding(bottom = 14.dp), hops = false) }
                     f.prop != null -> Prop(f.prop, Modifier.fillMaxSize().padding(top = 8.dp, bottom = 10.dp))
                 }
             }
@@ -206,7 +225,13 @@ private fun Chapters(p: Progress, read: (Scene) -> Unit) {
                 }
             }
         }
-        items(spec.story.rides, key = { it.id }) { Entry(it, p, "Finish a match in ${carWord(it.car!!)}", Modifier.fillMaxWidth(), true, read) }
+        item { Say("The cars", Type.title, Modifier.padding(top = 8.dp)) }
+        items(spec.story.rides.chunked(2), key = { it.first().id }) { row ->
+            Row(Modifier.padding(start = 26.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { s -> Entry(s, p, waitsFor(s, p), Modifier.weight(1f), false, read) }
+                repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
         item { Entry(spec.story.epilogue, p, "Earn all ${spec.goals.size} stars", Modifier.fillMaxWidth(), true, read) }
     }
 }

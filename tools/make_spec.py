@@ -4,7 +4,7 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 D = lambda n: json.load(open(os.path.join(R, 'data', n), encoding='utf-8'))
 camp, weap, ups, cars, lo, tr, strip, rules, ch = (D(n + '.json') for n in ('campaign', 'weapons', 'upgrades', 'cars', 'loadouts', 'tracks', 'strip', 'rules', 'characters'))
 talk = D('dialogue.json')
-RN = {r['id']: r['name'] for r in ch['rivals']}; CN = {c['id']: c['suggested_name'] for c in ch['cars']}; LN = ch['layouts']; T = ch['tiers']
+RN = {r['id']: r['name'] for r in ch['rivals']}; ALL = {c['id']: c for c in ch['cars']}; CN = {k: ALL[k]['suggested_name'] for k in ('car_truck', 'car_muscle')}; LN = ch['layouts']; T = ch['tiers']
 MODE = {'race': 'Race', 'battle': 'Battle', 'battle_race': 'Battle Race'}
 WEAPON = {'short_range': 'a short-range weapon', 'medium_range': 'a medium-range weapon', 'long_range': 'a long-range weapon', 'area': 'an area weapon'}
 UNIT = {'race': 'laps', 'battle_race': 'laps', 'battle': 'knockouts'}
@@ -115,7 +115,8 @@ w('# New characters, cars and weapons\n'); w('**Approved on 26 December 2026.** 
 mm = {r: ', '.join(MODE[m['mode']] for m in camp['matches'] if m['rival'] == r) for r in RN}
 table(['#', 'Name', 'Who they are', 'Look', 'Colour', 'Says', 'Bronze, Silver, Gold'], [(r['id'][6:], f"**{r['name']}**", r['who'], r['look'], r['colour'], r['line'], mm[r['id']]) for r in ch['rivals']])
 w('## Cars\n'); w('The game has a picture for every model and shows it as soon as the car connects ([how](CARS.md)). You can type any name; these are only suggestions.\n')
-table(['Your car', 'Suggested name'], [({'car_truck': 'The truck', 'car_muscle': 'The muscle car'}[c], f'**{n}**') for c, n in CN.items()])
+LOOKS = {'car_truck': 'The camouflage truck', 'car_muscle': 'The grey muscle car', 'car_model_09': 'Black with orange stripes (model 9)', 'car_model_08': 'Royal blue (model 8)', 'car_model_10': 'Dark red, black and gold (model 10)'}
+table(['Car', 'Suggested name', 'In the story'], [(LOOKS[c], f"**{x['suggested_name']}**", x['whose'][0].upper() + x['whose'][1:]) for c, x in ALL.items()])
 for c in ch['weapons']:
     w(f"## Weapons and gadgets: {CN.get(c, 'any car you add later')}\n"); table(['Name', 'Kind', 'What it does'], [(f'**{n}**', k.replace('_', ' '), d) for k, (n, d) in ch['weapons'][c].items()])
 w('## Upgrades\n'); table(['Name', 'What it does'], [(f"**{n.replace('%s', '(weapon)')}**", d) for n, d in ch['upgrades'].values()])
@@ -143,7 +144,13 @@ for c in st['chapters']:
     for m in camp['matches']:
         if m['chapter'] == c['chapter']: s = next(x for x in st['scenes'] if x['match'] == m['match']); scene(f"{s['title']} ({RN[m['rival']]}, {list(T.values())[m['tier'] - 1]})", s)
 w('## The cars\n')
-for r in st['rides']: scene(f"{r['title']} (finish a match in it)", r)
+w('Every car has its people. Ironhorn is Dent\'s own. Redback is in the story whether or not the real car is on the track. None of these scenes is needed for a star, a match or the ending.\n')
+def opens(r):
+    won = f"win against {RN[camp['matches'][r['after'] - 1]['rival']]} in {list(T.values())[camp['matches'][r['after'] - 1]['tier'] - 1].lower()}" if 'after' in r else ''
+    if r['car'] == 'new': return 'the first real car that is none of these five connects' if r['place'] == 1 else 'a second one connects'
+    n = ALL[r['car']]['suggested_name']
+    return {'driven': f'finish a match in {n}' + (f', and {won}' if won else ''), 'here': f'the real {n} connects', 'nothing': f'{won}, or connect {n}'}[r.get('needs', 'driven')]
+for r in st['rides']: scene(f"{r['title']} ({opens(r)})" if r['car'] == 'new' else f"{ALL[r['car']]['suggested_name']}{'' if r['title'] == ALL[r['car']]['suggested_name'] else ': ' + r['title']} ({opens(r)})", r)
 w('## After all 81 stars\n'); scene(st['epilogue']['title'], st['epilogue'])
 w('## Fifteen walls\n'); w('A mark for driving in a certain way. Label: my own idea, not from the old app. Marks give no coins, stars or experience.\n')
 table(['#', 'Mark', 'How', 'What Dent remembers'], [(i + 1, f"**{x['name']}**", x['how'], x['page']) for i, x in enumerate(st['walls'])] + [(16, f"**{st['sixteen']['name']}**", st['sixteen']['how'], st['sixteen']['page'])])

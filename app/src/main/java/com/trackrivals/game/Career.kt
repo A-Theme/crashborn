@@ -22,6 +22,8 @@ data class CarFile(val xp: Int = 0, val owned: Set<String> = emptySet(), val wea
 data class Progress(
     val stars: Set<String> = emptySet(), val coins: Int = 0, val cars: Map<String, CarFile> = emptyMap(), val boxes: Set<Int> = emptySet(),
     val seen: Set<String> = emptySet(), val marks: Set<String> = emptySet(), val met: Map<String, Met> = emptyMap(), val streak: Int = 0, val wonIn: Set<String> = emptySet(),
+    /** Models of the real cars that have connected, in the order they came. */
+    val here: List<String> = emptyList(),
 ) {
     fun car(model: String) = cars[model] ?: CarFile()
     fun with(model: String, f: CarFile) = copy(cars = cars + (model to f))
@@ -202,7 +204,7 @@ class Career(private val spec: Spec) {
 
         fun save(p: Progress): String = JSONObject().put("boxes", JSONArray(p.boxes.sorted())).put("cars", JSONObject().apply {
             p.cars.forEach { (id, f) -> put(id, JSONObject().put("xp", f.xp).put("owned", JSONArray(f.owned.sorted())).put("weapons", JSONArray(f.weapons)).put("gadgets", JSONArray(f.gadgets)).put("upgrades", JSONArray(f.upgrades))) }
-        }).put("story", JSONObject().put("seen", JSONArray(p.seen.sorted())).put("marks", JSONArray(p.marks.sorted())).put("streak", p.streak).put("won_in", JSONArray(p.wonIn.sorted()))
+        }).put("story", JSONObject().put("seen", JSONArray(p.seen.sorted())).put("marks", JSONArray(p.marks.sorted())).put("streak", p.streak).put("won_in", JSONArray(p.wonIn.sorted())).put("here", JSONArray(p.here))
             .put("met", JSONObject().apply { p.met.forEach { (id, m) -> put(id, JSONArray(listOf(m.won, m.lost, if (m.wonLast) 1 else 0))) } })).toString()
 
         /** @return null if [s] cannot be read */
@@ -214,7 +216,7 @@ class Career(private val spec: Spec) {
             // Saved before there was a story: matches you had already won are in its list, but do not all play one after the other.
             val t = o.optJSONObject("story")
             if (t == null) before.copy(seen = before.boxes.map { "match_$it" }.toSet())
-            else before.copy(seen = t.getJSONArray("seen").strings().toSet(), marks = t.getJSONArray("marks").strings().toSet(), streak = t.getInt("streak"), wonIn = t.getJSONArray("won_in").strings().toSet(),
+            else before.copy(seen = t.getJSONArray("seen").strings().toSet(), marks = t.getJSONArray("marks").strings().toSet(), streak = t.getInt("streak"), wonIn = t.getJSONArray("won_in").strings().toSet(), here = t.optJSONArray("here")?.strings() ?: emptyList(),
                 met = t.getJSONObject("met").let { m -> m.keys().asSequence().toList().associateWith { k -> m.getJSONArray(k).let { Met(it.getInt(0), it.getInt(1), it.getInt(2) == 1) } } })
         } catch (_: Exception) { null }
     }
