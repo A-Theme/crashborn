@@ -19,7 +19,7 @@
 | Battle Race | Finishing the laps first | Yes |
 | Battle | Most knockouts | Yes |
 
-Left thumb: speed and lanes. Right thumb: weapons and gadgets, up to three of each. A Pro Controller, a pair of Joy-Cons or another controller works too, also in the menus. Crossing the Shock Strip stuns a rival right beside you and never changes your own speed.
+Left thumb: speed and lanes. Right thumb: weapons and gadgets, up to three of each. A Pro Controller works too, also in the menus. Joy-Cons and other controllers are built in, but nobody has tried one yet. Crossing the Shock Strip stuns a rival right beside you and never changes your own speed.
 
 ## What comes from the old game
 

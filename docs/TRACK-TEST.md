@@ -88,7 +88,7 @@ The log stays on the phone until you share it. It holds your phone's model and t
 
 ## With a controller
 
-A Pro Controller, a pair of Joy-Cons or another controller works. In **Garage > Controller**, tap **Connect**. It opens the phone's Bluetooth page. Hold the small round button (on top of a Pro Controller, on the rail of a Joy-Con) until the lights run, pick it from the list, then go back to the game.
+A Pro Controller works. A pair of Joy-Cons or another controller should too, but nobody has tried one yet. In **Garage > Controller**, tap **Connect**. It opens the phone's Bluetooth page. Hold the small round button (on top of a Pro Controller, on the rail of a Joy-Con) until the lights run, pick it from the list, then go back to the game.
 
 In the menus, a yellow frame shows where you are. Move it with the arrows or the left stick. **A** selects and **B** goes back. After you touch the screen the frame is gone, and the next press brings it back.
 

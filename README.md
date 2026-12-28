@@ -5,12 +5,16 @@
 <p align="center"><b>An Android racing and battle game for real Bluetooth track cars.</b><br>
 Your cars, your track, a full campaign, no internet and nothing to buy.</p>
 
+<p align="center"><a href="https://github.com/A-Theme/crashborn/releases/latest"><b>⬇ Download the latest release</b></a></p>
+
 <p align="center">
   <a href="#the-story">Story</a> ·
   <a href="#the-rivals">Rivals</a> ·
   <a href="#in-the-game">In the game</a> ·
+  <a href="#play-with-a-controller">Controllers</a> ·
   <a href="#the-garage">Garage</a> ·
   <a href="#six-themes">Themes</a> ·
+  <a href="#download">Download</a> ·
   <a href="#build-it">Build it</a> ·
   <a href="#where-it-stands">Where it stands</a> ·
   <a href="#built-on-electric-racer">Credits</a> ·
@@ -76,7 +80,36 @@ Each one races you at bronze, silver and gold. That makes 27 matches and 81 goal
 - **Cars that park themselves.** After a race they drive back slowly and line up behind the starting line, ready for the next one.
 - **Straight answers about batteries.** Each car shows its charge, and the game reconnects a car that drops out by itself. One with a dead or worn battery gives its place to a car that can drive.
 - **No cars at hand?** Practice cars drive on the screen, so you can play the whole campaign without any.
-- **Touch or controller.** A Pro Controller or Joy-Con works too.
+- **Touch or controller.** Race and move through the menus [with either](#play-with-a-controller).
+
+## Play with a controller
+
+<p align="center"><img src="docs/readme/controller.webp" alt="A controller with every button labelled: sticks and arrows for speed and lanes, L and R for lanes, ZR, A and B for weapons, ZL, X and Y for gadgets" width="100%"></p>
+
+Watch the cars instead of the screen. Speed, lanes, weapons and gadgets all have their own buttons, and the speed stays where you leave it when you let go of the stick.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/shot-pad-panel.webp" alt="The Controller panel in the Garage, showing a connected Pro Controller and the last button pressed"></td>
+    <td width="50%"><img src="docs/readme/shot-pad-race.webp" alt="A battle race with practice cars, driven with controller buttons"></td>
+  </tr>
+  <tr>
+    <td><b>Connect.</b> The Garage shows your controller and tells you what each button you press will do.</td>
+    <td><b>Drive.</b> With only one weapon, ZR, A and B all fire it. Gadgets work the same way.</td>
+  </tr>
+</table>
+
+1. Open **Garage** and choose **Connect**. The phone's Bluetooth page opens.
+2. Put the controller in pairing mode. On a Pro Controller, hold the small button on top until the lights run.
+3. Pick it from the list and go back to the game.
+
+| Controller | Has it been tried? |
+|:--|:--|
+| Nintendo Switch Pro Controller | ✅ Yes, on a Galaxy S25 Ultra, in the menus and in a race with three real cars |
+| A pair of Joy-Cons | ⬜ Built in, but not tried with real ones yet |
+| Other Android controllers | ⬜ They should work, with the same jobs in the same places. Not tried yet. |
+
+Keep off the Home button: Android uses it to leave the game. If your controller behaves oddly, [tell us which one it is](https://github.com/A-Theme/crashborn/issues).
 
 ## The garage
 
@@ -100,9 +133,17 @@ A theme changes the colours, the backdrop, the music and all 31 sound effects. M
 
 Crashborn asks for Bluetooth, vibration and permission to stay connected while you play. It has **no internet permission**, no account, no ads and no camera.
 
+## Download
+
+1. On your phone, open the [latest release](https://github.com/A-Theme/crashborn/releases/latest) and download the `.apk` file.
+2. Open it. Android asks if your browser may install apps: allow it, then choose **Install**.
+3. Start Crashborn and allow Bluetooth when it asks.
+
+A newer release installs over an older one and keeps your progress. If you built Crashborn yourself, uninstall that copy first, because Android won't mix the two. That removes its saved game.
+
 ## Build it
 
-There is no download yet, so you build it yourself. You need JDK 17 or newer and the Android SDK with platform 36.
+You need JDK 17 or newer and the Android SDK with platform 36.
 
 ```
 git clone https://github.com/A-Theme/crashborn.git
@@ -130,8 +171,8 @@ This is a hobby project in testing, not a finished product.
 | | |
 |:--|:--|
 | ✅ Tested by machine | 183 automatic tests, including the whole campaign with simulated cars, damaged messages and unknown track pieces |
-| ✅ Tried with real cars | Scanning a home track, driving laps, and five cars connected at once |
-| ⬜ Not proven yet | How neatly real cars line up after a race, how the tougher late rivals feel, a full race with five cars, the whole campaign on real track, and any phone other than the S25 Ultra |
+| ✅ Tried with real cars | Scanning a home track, races with three cars, a Pro Controller, and five cars connected at once |
+| ⬜ Not proven yet | How neatly real cars line up after a race, how the tougher late rivals feel, a full race with four cars, the whole campaign on real track, controllers other than the Pro Controller, and any phone other than the S25 Ultra |
 | ⬜ Known limits | One human player per phone. The three big trucks race by the normal cars' rules. |
 
 Something odd on your track? [Open an issue](https://github.com/A-Theme/crashborn/issues) and say which car, which track pieces and which phone.
@@ -190,5 +231,5 @@ There is also [Project V8](https://www.reddit.com/r/AnkiOverdrive/comments/1xx0r
 
 [Apache License 2.0](LICENSE), like the project it grew from. Please keep the [NOTICE](NOTICE) when you share it.
 
-Anki, Anki Drive, Anki Overdrive, Fast & Furious and the names of cars and apps above belong to their owners. They are used here only to say what works with what.
+Anki, Anki Drive, Anki Overdrive, Fast & Furious and the names of cars, controllers and apps above belong to their owners. They are used here only to say what works with what.
 <!-- /credits -->
