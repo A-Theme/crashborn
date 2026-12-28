@@ -8,6 +8,7 @@ Your cars, your track, a full campaign, no internet and nothing to buy.</p>
 <p align="center"><a href="https://github.com/A-Theme/crashborn/releases/latest"><b>⬇ Download the latest release</b></a></p>
 
 <p align="center">
+  <a href="#whats-new">What's new</a> ·
   <a href="#the-story">Story</a> ·
   <a href="#the-rivals">Rivals</a> ·
   <a href="#in-the-game">In the game</a> ·
@@ -16,7 +17,7 @@ Your cars, your track, a full campaign, no internet and nothing to buy.</p>
   <a href="#six-themes">Themes</a> ·
   <a href="#download">Download</a> ·
   <a href="#build-it">Build it</a> ·
-  <a href="#where-it-stands">Where it stands</a> ·
+  <a href="#progress">Progress</a> ·
   <a href="#built-on-electric-racer">Credits</a> ·
   <a href="#how-it-compares">Compare</a>
 </p>
@@ -25,11 +26,23 @@ Your cars, your track, a full campaign, no internet and nothing to buy.</p>
 > **Works with** the cars and track pieces of Anki Drive, Anki Overdrive and its Fast & Furious Edition, whose original apps are discontinued. Crashborn is a fan project. It is not connected to or endorsed by the owners of those names.
 <!-- /credits -->
 
+## What's new
+
+The source code is at **0.6.6**. The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is still **0.6.3**, so everything in this table comes with the next one, unless you [build it yourself](#build-it).
+
+| Version | What changed |
+|:--|:--|
+| **0.6.6** | The hero has a new name: **Dent**. In the 0.6.3 download he is still called Tally. He now also thinks during a race and on the results page, 40 thoughts in all |
+| **0.6.5** | Swiping the game away stops the cars and lets go of them. Opening it again brings them back |
+| **0.6.4** | Car lights that follow the race, and up to three rivals at once in a quick race |
+
 ## The story
 
-You are **Dent**, a crash test dummy. Fifteen walls, one scarf, and not a word out loud so far.
+You are **Dent**, a crash test dummy. Fifteen walls, one scarf, and not a word out loud so far. You didn't have a name either, until a roller derby captain asked what to call you and you pointed at your biggest dent.
 
-The lab is done with you. The track isn't. Nine rivals stand between you and the top, each with a grudge, a favourite weapon and something to say about your driving. Six chapters, 27 scenes and an epilogue, with voices. Spoilers live in [docs/STORY.md](docs/STORY.md).
+<p align="center"><img src="docs/readme/shot-name.webp" alt="The comic page where Mags Tolliver names the hero: he points at his biggest dent, and she says: Dent. Right. You're on my list, Dent." width="80%"></p>
+
+The lab is done with you. The track isn't. Nine rivals stand between you and the top, each with a grudge, a favourite weapon and something to say about your driving. Six chapters, 27 scenes and an epilogue. The rivals speak out loud, and Dent's thoughts are written for now. Spoilers live in [docs/STORY.md](docs/STORY.md).
 
 <p align="center"><img src="docs/readme/shot-story.webp" alt="A story scene in the game" width="80%"></p>
 
@@ -166,15 +179,32 @@ On Windows, use `gradlew.bat`. The app lands in `app/build/outputs/apk/release/`
 
 **Where the art and sound come from:** the cars are drawn from numbers by [our own renderer](tools/art/README.md), and the music and effects are made by the scripts in `tools`. The voices were made with [Kokoro](https://github.com/hexgrad/kokoro). Dent and the three painted rivals were made with the ElevenLabs image generator.
 
-## Where it stands
+## Progress
 
-This is a hobby project in testing, not a finished product.
+This is a hobby project in testing, not a finished product. It began on 26 December 2026 and changes almost daily.
+
+**What works, and what is next**
+
+| Part of the game | Now | Next |
+|:--|:--|:--|
+| Campaign | ✅ All 27 matches and 81 goals | Playing it from start to end on a real track |
+| Ways to race | ✅ Race, Battle, Battle Race | 🔧 **Demolition Derby:** ram each other, turn round, and the last car running wins |
+| Story | ✅ Six chapters, 27 scenes, an epilogue and a page about Ironhorn | 🔧 Tying more of the cars to the characters |
+| Voices | ✅ All nine rivals | A voice for Dent |
+| Portraits | 🔧 Dent, Juno, Odell and Mags | The other six rivals |
+| Cars | ✅ Pictures for 19 models, with lights that follow the race | Seeing those lights on real cars |
+| Sound and looks | ✅ Ten music styles, six themes | Fine-tuning by ear |
+| Controllers | ✅ Pro Controller | Trying Joy-Cons and others |
+
+✅ in the game · 🔧 being worked on
+
+**What has been tested**
 
 | | |
 |:--|:--|
-| ✅ Tested by machine | 183 automatic tests, including the whole campaign with simulated cars, damaged messages and unknown track pieces |
-| ✅ Tried with real cars | Scanning a home track, races with three cars, a Pro Controller, and five cars connected at once |
-| ⬜ Not proven yet | How neatly real cars line up after a race, how the tougher late rivals feel, a full race with four cars, the whole campaign on real track, controllers other than the Pro Controller, and any phone other than the S25 Ultra |
+| ✅ By machine | 212 automatic tests, including the whole campaign with simulated cars, damaged messages and unknown track pieces |
+| ✅ With real cars | Scanning a home track, races with three cars, a Pro Controller, and five cars connected at once |
+| ⬜ Not proven yet | How neatly real cars line up after a race, the car lights, swiping the game away with cars connected, how the tougher late rivals feel, a full race with four cars, controllers other than the Pro Controller, and any phone other than the S25 Ultra |
 | ⬜ Known limits | One human player per phone. The three big trucks race by the normal cars' rules. |
 
 Something odd on your track? [Open an issue](https://github.com/A-Theme/crashborn/issues) and say which car, which track pieces and which phone.
