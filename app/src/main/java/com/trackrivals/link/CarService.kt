@@ -32,22 +32,25 @@ class CarService : Service() {
     override fun onBind(i: Intent?): IBinder? = null
 
     /** The player swiped the game away. Without this the game would go on behind the home screen and hold on to the cars. */
-    override fun onTaskRemoved(root: Intent?) = Hub.letGo { waitForCars(SystemClock.elapsedRealtime()) }
-
-    /** On the main thread, where cars also learn that they are wanted, so opening the game again cannot slip in between. */
-    private fun waitForCars(from: Long) {
-        val waited = SystemClock.elapsedRealtime() - from
-        when (Goodbye.next(Hub.realCars(), waited)) {
-            Leaving.WAIT -> main.postDelayed({ waitForCars(from) }, Goodbye.LOOK_MS)
-            Leaving.STAY -> Trace.i("TR/BLE", "event=opened_again after_ms=$waited")
-            Leaving.GO -> { Trace.i("TR/BLE", "event=let_go after_ms=$waited still_there=${Hub.realCars().filter { it.state != LinkState.OFF }.map { it.id }}"); stopSelf() }
-        }
-    }
-
-    private val main = Handler(Looper.getMainLooper())
+    override fun onTaskRemoved(root: Intent?) = Hub.letGo()
 
     companion object {
         private const val CH = "cars"
+        private val main = Handler(Looper.getMainLooper())
+
+        /**
+         * Ends once every car has let go. Android may freeze the game right after that, so not before the goodbyes are out.
+         * On the main thread, where cars also learn that they are wanted, so opening the game again cannot slip in between.
+         */
+        fun stopAfterCars(c: Context, from: Long = SystemClock.elapsedRealtime()) {
+            val waited = SystemClock.elapsedRealtime() - from
+            when (Goodbye.next(Hub.realCars(), waited)) {
+                Leaving.WAIT -> main.postDelayed({ stopAfterCars(c, from) }, Goodbye.LOOK_MS)
+                Leaving.STAY -> Trace.i("TR/BLE", "event=opened_again after_ms=$waited")
+                Leaving.GO -> { Trace.i("TR/BLE", "event=let_go after_ms=$waited still_there=${Hub.realCars().filter { it.state != LinkState.OFF }.map { it.id }}"); stop(c) }
+            }
+        }
+
         /**
          * A plain start, on purpose. The other kind, "start foreground service", is a promise to show the notice: if the service is
          * stopped first (practice switched on while a car connects) or Android refuses the notice, the whole game is closed for it.

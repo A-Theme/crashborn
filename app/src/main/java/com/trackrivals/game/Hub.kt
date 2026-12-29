@@ -8,6 +8,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
 import com.trackrivals.sound.Names
+import com.trackrivals.link.Away
 import com.trackrivals.link.BleCar
 import com.trackrivals.link.CarEvents
 import com.trackrivals.link.CarMsg
@@ -83,8 +84,9 @@ object Hub : CarEvents {
     private lateinit var app: Context
     private lateinit var prefs: SharedPreferences
     private lateinit var radio: Radio
-    /** The game was swiped away. A car found in the last moment of a search must not bring the others back. */
-    private var swiped = false
+    /** The cars were let go. One found in the last moment of a search must not bring the others back. */
+    private var parted = false
+    private val away = Away()
     lateinit var spec: Spec; private set
     private lateinit var engine: Engine
     private val thread = HandlerThread("game").apply { start() }
@@ -146,7 +148,7 @@ object Hub : CarEvents {
     private val _absent = MutableStateFlow<List<String>>(emptyList())
     /** Known cars that the last search did not find, when there are enough others for a race. */
     val absent: StateFlow<List<String>> = _absent
-    private var searchNo = 0
+    @Volatile private var searchNo = 0
 
     private val _debug = MutableStateFlow(DebugView())
     /** Filled in only while something on the screen reads it. */
@@ -198,6 +200,7 @@ object Hub : CarEvents {
                     sims.forEach { it.step((t - last).coerceIn(0, 500)) }
                     engine.tick(t)
                     askBattery(t)
+                    rest(t)
                     publish(t)
                     if (t - debugAt >= 250 && _debug.subscriptionCount.value > 0) { debugAt = t; _debug.value = DebugView(ports().map { healthOf(it.id).reading(t) }, Trace.recent(), Trace.saving) }
                 }
@@ -242,7 +245,7 @@ object Hub : CarEvents {
         roster()
     }
 
-    private fun connectFound() { if (!_settings.value.practice && !swiped) radio.cars.values.filter { !it.wanted }.take((Seats.LINKS - radio.cars.values.count { it.wanted }).coerceAtLeast(0)).forEach { it.connect() } }
+    private fun connectFound() { if (!_settings.value.practice && !parted) radio.cars.values.filter { !it.wanted }.take((Seats.LINKS - radio.cars.values.count { it.wanted }).coerceAtLeast(0)).forEach { it.connect() } }
 
     /** Fills empty seats: the first car is yours, the next three are rivals. A choice made in the garage stays. */
     private fun roster() {
@@ -298,8 +301,8 @@ object Hub : CarEvents {
     fun search() = post("search") {
         if (_settings.value.practice) return@post
         val no = ++searchNo
-        // After the game was swiped away its cars are known but not wanted, and a search only tells about new ones.
-        swiped = false
+        // After the cars were let go they are known but not wanted, and a search only tells about new ones.
+        parted = false
         connectFound()
         _notice.value = radio.search(SEARCH_MS)
         if (_notice.value != null) { Trace.w(TAG, "event=search_refused no=$no why='${_notice.value}'"); return@post }
@@ -314,15 +317,39 @@ object Hub : CarEvents {
         }, SEARCH_MS)
     }
 
-    /** The player swiped the game away: stops the cars and says goodbye to each of them. @param then runs on the main thread after that */
-    fun letGo(then: () -> Unit) = post("let_go") {
+    /** The player swiped the game away: stops the cars and says goodbye to each of them. */
+    fun letGo() = post("let_go") {
         Trace.i(TAG, "event=swiped_away connected=${if (_settings.value.practice) emptySet() else connected()}")
-        swiped = true
         engine.stop(now())
+        part()
+    }
+
+    /** Nobody has played for a while and the game is not on the screen: the cars may sleep. Leaving has already stopped them. */
+    private fun rest(t: Long) {
+        if (!away.rest(t, !_settings.value.practice && radio.cars.values.any { it.wanted })) return
+        Trace.i(TAG, "event=resting connected=${connected()} called=${radio.cars.values.filter { it.wanted }.map { it.id }}")
+        part()
+        watch.reset()                                                       // nobody is missing: they were sent away
+    }
+
+    /** Says goodbye to every car and then ends the service that keeps the game awake. */
+    private fun part() {
+        parted = true
         searchNo++; _searching.value = false; radio.quiet()
         radio.cars.values.forEach { if (it.wanted) it.disconnect() }
-        Handler(Looper.getMainLooper()).post(then)
+        Handler(Looper.getMainLooper()).post { CarService.stopAfterCars(app) }
     }
+
+    /** The game is on the screen again. */
+    fun back() = post("back") {
+        if (!away.back() || !parted) return@post
+        Trace.i(TAG, "event=back_from_rest")
+        watch.reset()                                                       // the cars get their full time before one counts as missing
+        search()
+    }
+
+    /** False in a game that Android closed in the background and has just started again: nobody has called the cars yet. */
+    val searched get() = searchNo > 0
 
     fun realCars(): Collection<CarPort> = radio.cars.values
 
@@ -443,7 +470,7 @@ object Hub : CarEvents {
     fun release(slot: Int) = post("release") { engine.release(slot, now()) }
 
     /** Leaving the screen stops the cars: nobody can steer them from another app. */
-    fun leave() = post("leave") { Trace.i(TAG, "event=left_the_screen phase=${engine.currentPhase}"); if (engine.currentPhase != Phase.IDLE && engine.currentPhase != Phase.FINISHED) engine.stop(now()) else engine.stopHoming(now()) }
+    fun leave() = post("leave") { away.left(now()); Trace.i(TAG, "event=left_the_screen phase=${engine.currentPhase}"); if (engine.currentPhase != Phase.IDLE && engine.currentPhase != Phase.FINISHED) engine.stop(now()) else engine.stopHoming(now()) }
 
     /** The player saw something odd: puts a clear line and every reading into the log. */
     fun mark() = post("mark") {

@@ -1,4 +1,4 @@
-# Track test for version 0.6.9
+# Track test for version 0.6.10
 
 About 20 minutes with two charged cars. Write down what happens at each step, even if it looks fine. Stop at any point if a car gets hot or keeps dying.
 
@@ -35,7 +35,8 @@ You play the crash test dummy. Juno, Odell, Mags, Ciro and Vesper have their pic
 | 18 | **Quick race**, **Derby**, **Short**, **Relaxed**, one rival, **Car speed** still on **Gentle**. Tap **Turn** once while driving | Your car brakes, turns round and drives back the other way in the same lane, and the map shows it. If it only drives on, the game says so after the second try and switches the button off |
 | 19 | Go on with that derby: steer behind the rival and tap **Ram** when its ring is yellow | The cars touch, but nobody is thrown off the road. The rival loses health, and both cars slow down a little before they meet |
 | 20 | Drive on until a car breaks | It rolls to the side of the road and stops there. The winner blinks, and afterwards both cars line up behind the starting line, facing the right way |
-| 21 | If 1 to 20 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
+| 21 | Go to the phone's home screen or switch the screen off, wait 11 minutes, then open the game again | The notice "Connected to your cars" is gone after 10 minutes. The cars connect again by themselves |
+| 22 | If 1 to 20 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
 
 **If a car does not show up**
 

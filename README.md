@@ -28,10 +28,11 @@ Your cars, your track, a full campaign, no internet and nothing to buy.</p>
 
 ## What's new
 
-The source code is at **0.6.9**. The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is still **0.6.3**, so everything in this table comes with the next one, unless you [build it yourself](#build-it).
+The source code is at **0.6.10**. The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is still **0.6.3**, so everything in this table comes with the next one, unless you [build it yourself](#build-it).
 
 | Version | What changed |
 |:--|:--|
+| **0.6.10** | After ten minutes in the background the game lets go of the cars, so a forgotten game no longer keeps losing and calling them all afternoon. Opening it again brings them back |
 | **0.6.9** | **Ciro Bell** and **Vesper Crane** step out of the shadows: both now have painted portraits |
 | **0.6.8** | **The cars are part of the story.** Eleven scenes tell where each one comes from and who it belongs to. The black and orange car is now called **Cinder**, the blue one **Kingfisher** and the red one **Redback** |
 | **0.6.7** | **Demolition Derby.** The cars drive into each other on purpose, and the last one running wins. **Ram** for a burst of speed, or **Turn** round and meet them head-on. Tried with simulated cars only so far |
@@ -226,9 +227,9 @@ This is a hobby project in testing, not a finished product. It began on 26 Decem
 
 | | |
 |:--|:--|
-| ✅ By machine | 238 automatic tests, including the whole campaign and hundreds of derbies with simulated cars, damaged messages and unknown track pieces |
-| ✅ With real cars | Scanning a home track, races with three cars, a Pro Controller, and five cars connected at once |
-| ⬜ Not proven yet | The whole Demolition Derby, above all whether real cars turn round on command, how neatly real cars line up after a race, the car lights, swiping the game away with cars connected, how the tougher late rivals feel, a full race with four cars, controllers other than the Pro Controller, and any phone other than the S25 Ultra |
+| ✅ By machine | 245 automatic tests, including the whole campaign and hundreds of derbies with simulated cars, damaged messages and unknown track pieces |
+| ✅ With real cars | Scanning a home track, races with three cars, a Pro Controller, five cars connected at once, and swiping the game away with two cars connected |
+| ⬜ Not proven yet | The whole Demolition Derby, above all whether real cars turn round on command, how neatly real cars line up after a race, the car lights, letting go of the cars after ten minutes in the background, how the tougher late rivals feel, a full race with four cars, controllers other than the Pro Controller, and any phone other than the S25 Ultra |
 | ⬜ Known limits | One human player per phone. The three big trucks race by the normal cars' rules. |
 
 Something odd on your track? [Open an issue](https://github.com/A-Theme/crashborn/issues) and say which car, which track pieces and which phone.

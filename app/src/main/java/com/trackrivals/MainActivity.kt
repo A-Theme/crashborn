@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent { TrackRivals(findCars = ::findCars) }
         window.insetsController?.apply { systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; hide(WindowInsets.Type.systemBars()) }
-        if (savedInstanceState == null && !Hub.settings.value.practice && allowed()) Hub.search()
+        if ((savedInstanceState == null || !Hub.searched) && !Hub.settings.value.practice && allowed()) Hub.search()
     }
 
     private fun allowed() = needed.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
@@ -50,6 +50,6 @@ class MainActivity : ComponentActivity() {
     }
     override fun dispatchGenericMotionEvent(e: MotionEvent) = Pads.move(e) || super.dispatchGenericMotionEvent(e)
 
-    override fun onStart() { super.onStart(); Ears.awake(true) }
+    override fun onStart() { super.onStart(); Ears.awake(true); Hub.back() }
     override fun onStop() { super.onStop(); Ears.awake(false); Hub.leave() }
 }

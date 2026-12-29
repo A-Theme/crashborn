@@ -1,6 +1,6 @@
 package com.trackrivals.link
 
-/** After the player swiped the game away: whether it may stop now, has to wait for its cars, or was opened again. */
+/** After the game has let go of its cars: whether it may stop now, has to wait for them, or was opened again. */
 enum class Leaving { WAIT, GO, STAY }
 
 object Goodbye {
