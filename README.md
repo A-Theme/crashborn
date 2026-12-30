@@ -28,7 +28,7 @@ Your cars, your track, a full campaign, no internet and nothing to buy.</p>
 
 ## What's new
 
-The source code is at **0.6.10**. The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is still **0.6.3**, so everything in this table comes with the next one, unless you [build it yourself](#build-it).
+The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is **0.6.10**, the same as the source code. This is what it adds to 0.6.3, the download before it.
 
 | Version | What changed |
 |:--|:--|
@@ -36,7 +36,7 @@ The source code is at **0.6.10**. The [latest download](https://github.com/A-The
 | **0.6.9** | **Ciro Bell** and **Vesper Crane** step out of the shadows: both now have painted portraits |
 | **0.6.8** | **The cars are part of the story.** Eleven scenes tell where each one comes from and who it belongs to. The black and orange car is now called **Cinder**, the blue one **Kingfisher** and the red one **Redback** |
 | **0.6.7** | **Demolition Derby.** The cars drive into each other on purpose, and the last one running wins. **Ram** for a burst of speed, or **Turn** round and meet them head-on. Tried with simulated cars only so far |
-| **0.6.6** | The hero has a new name: **Dent**. In the 0.6.3 download he is still called Tally. He now also thinks during a race and on the results page, 40 thoughts in all |
+| **0.6.6** | The hero has a new name: **Dent**. In 0.6.3 he was called Tally. He now also thinks during a race and on the results page, 40 thoughts in all |
 | **0.6.5** | Swiping the game away stops the cars and lets go of them. Opening it again brings them back |
 | **0.6.4** | Car lights that follow the race, and up to three rivals at once in a quick race |
 
