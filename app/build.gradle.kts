@@ -14,8 +14,8 @@ android {
         applicationId = "com.trackrivals"
         minSdk = 31
         targetSdk = 36
-        versionCode = 23
-        versionName = "0.6.10"
+        versionCode = 24
+        versionName = "0.6.11"
         // 64-bit only: the S25 Ultra cannot run 32-bit code. x86_64 is for the emulator.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }

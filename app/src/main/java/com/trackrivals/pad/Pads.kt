@@ -11,8 +11,13 @@ import com.trackrivals.debug.Trace
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** @param names the controllers that are connected now. @param last the button pressed most recently, for the test log screen */
-data class PadView(val names: List<String> = emptyList(), val last: String? = null) {
+/**
+ * @param names the controllers that are connected now
+ * @param last the button pressed most recently, for the test log screen
+ * @param hands who would drive with which of them if two people play
+ * @param pressedBy whose controller that button was on, and [presses] how many there have been
+ */
+data class PadView(val names: List<String> = emptyList(), val last: String? = null, val hands: List<Hands> = emptyList(), val pressedBy: Int = 0, val presses: Int = 0) {
     val short: List<String> get() = names.map { it.removePrefix("Nintendo Switch ").removePrefix("Nintendo ") }
     /** The other half of a pair of Joy-Cons, "left" or "right", if only one of them is here and nothing else is. */
     val missing: String? get() {
@@ -27,16 +32,24 @@ object Pads {
     private const val NINTENDO = 0x057e
     private val _view = MutableStateFlow(PadView())
     val view: StateFlow<PadView> = _view
-    private var pad: Pad? = null
+    /** One for each person who drives, and none outside a race. */
+    private var pads: List<Pad> = emptyList()
+    private val drivers = Drivers()
     private val pulled = HashSet<Pair<Int, Int>>()
-    val push: Float get() = pad?.push ?: 0f
+    /** @param player 0, or 1 for the second person */
+    fun push(player: Int = 0): Float = pads.getOrNull(player)?.push ?: 0f
 
-    /** The race takes the controllers while it is on the screen. */
-    fun take(t: PadTarget?) {
-        pad?.letGo(); pulled.clear(); pad = t?.let { Pad(it) }
-        if (t == null) rest.raceOver(SystemClock.uptimeMillis())
+    /** The race takes the controllers while it is on the screen. With nobody second, all of them drive the first player's car. */
+    fun take(first: PadTarget?, second: PadTarget? = null) {
+        pads.forEach { it.letGo() }; pulled.clear(); pads = listOfNotNull(first, second).map { Pad(it) }
+        if (first == null) rest.raceOver(SystemClock.uptimeMillis())
     }
     private val rest = Rest()
+    private fun padOf(device: Int) = pads.getOrNull(if (pads.size > 1) drivers.of(device) else 0)
+
+    fun swap() { drivers.swap(); Trace.i(TAG, "event=controllers_swapped now=${drivers.hands.map { "${it.name}=${it.player + 1}" }}"); _view.value = _view.value.copy(hands = drivers.hands) }
+    /** Two people are about to race. */
+    fun tidy() { drivers.tidy(); _view.value = _view.value.copy(hands = drivers.hands) }
 
     private fun isPad(d: InputDevice?) = d != null && !d.isVirtual && (d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK))
 
@@ -45,12 +58,13 @@ object Pads {
         fun list(why: String) {
             val now = m.inputDeviceIds.map { m.getInputDevice(it) }.filter { isPad(it) }.map { it!! }
             val names = now.map { it.name }
-            if (names != _view.value.names) { Trace.i(TAG, "event=controllers why=$why now=${now.map { "${it.name} ${"%04x:%04x".format(it.vendorId, it.productId)}" }}"); _view.value = _view.value.copy(names = names) }
+            drivers.list(now.map { Device(it.id, it.descriptor, it.name) })
+            if (names != _view.value.names || drivers.hands != _view.value.hands) { Trace.i(TAG, "event=controllers why=$why now=${now.map { "${it.name} ${"%04x:%04x".format(it.vendorId, it.productId)}" }}"); _view.value = _view.value.copy(names = names, hands = drivers.hands) }
         }
         m.registerInputDeviceListener(object : InputManager.InputDeviceListener {
             override fun onInputDeviceAdded(id: Int) = list("added")
             override fun onInputDeviceChanged(id: Int) = list("changed")
-            override fun onInputDeviceRemoved(id: Int) { pad?.letGo(id); pulled.removeAll { it.first == id }; list("removed") }
+            override fun onInputDeviceRemoved(id: Int) { pads.forEach { it.letGo(id) }; pulled.removeAll { it.first == id }; list("removed") }
         }, null)
         list("start")
     }
@@ -63,9 +77,9 @@ object Pads {
         val nintendo = e.device?.vendorId == NINTENDO
         if (e.repeatCount == 0) {
             Trace.raw(TAG, "key=${KeyEvent.keyCodeToString(e.keyCode)} scan=${e.scanCode} down=$down from='${e.device?.name}'")
-            if (down) _view.value = _view.value.copy(last = "${Button.name(e.keyCode, nintendo)} (in a race: ${Button.of(e.keyCode)?.label ?: "nothing"})")
+            if (down) _view.value = _view.value.copy(last = "${Button.name(e.keyCode, nintendo)} (in a race: ${Button.of(e.keyCode)?.label ?: "nothing"})", pressedBy = drivers.of(e.deviceId), presses = _view.value.presses + 1)
         }
-        val p = pad
+        val p = padOf(e.deviceId)
         if (p != null) { if (e.repeatCount == 0) p.key(e.deviceId, e.keyCode, down); return Press.USED }
         val what = Button.menu(e.keyCode, nintendo)
         return if (what == Press.PASS || (down && e.repeatCount == 0 && rest.ready(SystemClock.uptimeMillis()))) what else Press.USED
@@ -73,7 +87,7 @@ object Pads {
 
     fun move(e: MotionEvent): Boolean {
         if (e.action != MotionEvent.ACTION_MOVE || !e.isFromSource(InputDevice.SOURCE_JOYSTICK)) return false
-        val p = pad ?: return false                    // Android turns the stick and the arrows into moves
+        val p = padOf(e.deviceId) ?: return false                    // Android turns the stick and the arrows into moves
         p.stick(e.deviceId, 0, e.getAxisValue(MotionEvent.AXIS_X), e.getAxisValue(MotionEvent.AXIS_Y))
         // The right Joy-Con has only this second pair.
         p.stick(e.deviceId, 1, e.getAxisValue(MotionEvent.AXIS_Z), e.getAxisValue(MotionEvent.AXIS_RZ))

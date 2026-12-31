@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
@@ -33,6 +34,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +63,8 @@ import com.trackrivals.game.Seats
 import com.trackrivals.game.Settings
 import com.trackrivals.game.drivers
 import com.trackrivals.game.lineUp
+import com.trackrivals.game.Quick
+import com.trackrivals.game.seated
 import com.trackrivals.game.onCharger
 import com.trackrivals.link.LinkState
 import com.trackrivals.link.Missing
@@ -476,53 +480,61 @@ fun CampaignPage(v: GameView, cars: List<GarageCar>, p: Progress, back: () -> Un
 // ---- quick race ----
 
 @Composable
-fun QuickPage(v: GameView, cars: List<GarageCar>, p: Progress, before: List<String>, back: () -> Unit, go: (Screen) -> Unit, play: (Mode, Int, Int, List<String>) -> Unit) {
-    var who by rememberSaveable { mutableStateOf(before) }
-    // One for each car that is not yours.
-    val free = cars.lineUp(null).filter { it.role == Seat.RIVAL }
+fun QuickPage(v: GameView, cars: List<GarageCar>, p: Progress, q: Quick, back: () -> Unit, go: (Screen) -> Unit, play: () -> Unit) {
+    fun set(n: Quick) = Hub.choose(n)
+    val seated = cars.seated(q)
+    // One for each car that is nobody's.
+    val free = seated.lineUp(null).filter { it.role == Seat.RIVAL }
     val seats = free.size.coerceAtLeast(1)
     val open = remember(p) { Guests.open(Hub.spec, p) }
-    val picked = who.takeLast(seats)
-    var mode by rememberSaveable { mutableStateOf(Mode.RACE) }
-    var laps by rememberSaveable { mutableIntStateOf(5) }
-    var kos by rememberSaveable { mutableIntStateOf(3) }
-    var lasts by rememberSaveable { mutableIntStateOf(2) }
-    var tier by rememberSaveable { mutableIntStateOf(1) }
-    Page("Quick race", back, Script.of(picked.firstOrNull()), 0.50f) {
+    val picked = q.who.takeLast(seats)
+    val mode = q.mode
+    @Composable fun line(name: String, content: @Composable RowScope.() -> Unit) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) { Say(name, Type.head, Modifier.width(110.dp)); content() }
+    val stop = blocker(v, cars)
+    // Up here it is always in sight, however many rows there are below.
+    Page("Quick race", back, Script.of(picked.firstOrNull().takeIf { !q.alone }), 0.50f, actions = {
+        if (stop != null) Key("${stop.first} first", main = true, start = true) { go(stop.second) }
+        else Key("Start", Modifier.width(200.dp), main = true, start = true) { set(q.copy(who = if (q.alone) q.who else picked)); play() }
+    }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Pick(Mode.entries.map { it to it.label }, mode) { mode = it }
+                Pick(Mode.entries.map { it to it.label }, mode) { set(q.copy(mode = it)) }
                 Say(when (mode) { Mode.RACE -> "First to finish wins. No weapons."; Mode.BATTLE_RACE -> "First to finish wins. Weapons on."; Mode.BATTLE -> "Most knockouts wins. Weapons on."; Mode.DERBY -> "Ram the others until they break. Last one running wins." }, color = Ink.dim, modifier = Modifier.weight(1f))
+            }
+            line("Drivers") {
+                Pick(listOf(false to "One player", true to "Two players"), q.two) { set(q.copy(two = it)) }
+                if (q.two) {
+                    Pick(listOf(false to "Just us", true to "Rivals too"), q.rivals) { set(q.copy(rivals = it)) }
+                    // Equal means every car as it comes out of the box.
+                    Pick(listOf(false to "Our upgrades", true to "Equal cars"), q.equal) { set(q.copy(equal = it)) }
+                } else Say("Two players: one of you needs a controller.", Type.small, Modifier.weight(1f))
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Say(if (mode == Mode.DERBY) "Match" else if (mode.byLaps) "Laps" else "Knockouts", Type.head, Modifier.width(110.dp))
-                        if (mode == Mode.DERBY) Pick(Hub.spec.derby.lasts.mapIndexed { i, (name, _) -> i + 1 to name }, lasts) { lasts = it }
-                        else if (mode.byLaps) Pick(listOf(3, 5, 10, 15, 25).map { it to "$it" }, laps) { laps = it } else Pick(listOf(3, 5, 10).map { it to "$it" }, kos) { kos = it }
+                    line(if (mode == Mode.DERBY) "Match" else if (mode.byLaps) "Laps" else "Knockouts") {
+                        if (mode == Mode.DERBY) Pick(Hub.spec.derby.lasts.mapIndexed { i, (name, _) -> i + 1 to name }, q.lasts) { set(q.copy(lasts = it)) }
+                        else if (mode.byLaps) Pick(listOf(3, 5, 10, 15, 25).map { it to "$it" }, q.laps) { set(q.copy(laps = it)) } else Pick(listOf(3, 5, 10).map { it to "$it" }, q.knockouts) { set(q.copy(knockouts = it)) }
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Say("Driving", Type.head, Modifier.width(110.dp))
-                        Pick(listOf(1 to "Relaxed", 2 to "Sharp", 3 to "Ruthless"), tier) { tier = it }
-                    }
+                    if (!q.alone) line("Driving") { Pick(listOf(1 to "Relaxed", 2 to "Sharp", 3 to "Ruthless"), q.tier) { set(q.copy(tier = it)) } }
                 }
                 // Who drives what, once there is more than one of them.
-                val drivers = cars.drivers(picked, p, Hub.spec)
-                if (free.size == 1 || drivers.size > 1) Panel(Modifier.weight(1f)) {
+                val drivers = seated.drivers(picked, p, Hub.spec)
+                if (q.two && free.isEmpty()) ScorePanel(Modifier.weight(1f)) { if (q.rivals) Say("Connect a third car for a rival.", Type.small, color = Ink.yellow) }
+                else if (free.size == 1 && !q.two || drivers.size > 1) Panel(Modifier.weight(1f)) {
                     if (free.size == 1) Say("One rival car. Set more cars to Rival in the Garage to race up to ${Seats.RACERS - 1} rivals at once.", Type.small)
                     else free.forEach { c -> Hub.spec.rivals[drivers[c.id]]?.let { r ->
-                        Say("${r.name} ${if (r.id in picked) "drives" else "comes along in"} ${c.name}. ${p.met[r.id]?.let { "You ${it.won}, them ${it.lost}" } ?: "Not raced yet"}", Type.small, lines = 1)
+                        Say("${r.name} ${if (r.id in picked) "drives" else "comes along in"} ${c.name}.${if (q.two) "" else p.met[r.id]?.let { " You ${it.won}, them ${it.lost}" } ?: " Not raced yet"}", Type.small, lines = 1)
                     } }
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (!q.alone) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Say("Against", Type.head, Modifier.width(110.dp))
                 Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     // They bring their mouth, not their campaign loadout.
                     open.forEach { r ->
                         val touch = remember { MutableInteractionSource() }
                         val on = r.id in picked
-                        Box(Modifier.squashy(touch).marked(touch).size(60.dp).plate(if (on) Ink.main else Ink.road, line = 2.dp).toggleable(on, touch, LocalIndication.current, role = Role.Checkbox) { who = Guests.tap(picked, r.id, seats) }.padding(5.dp)) {
+                        Box(Modifier.squashy(touch).marked(touch).size(60.dp).plate(if (on) Ink.main else Ink.road, line = 2.dp).toggleable(on, touch, LocalIndication.current, role = Role.Checkbox) { set(q.copy(who = Guests.tap(picked, r.id, seats))) }.padding(5.dp)) {
                             Avatar(r.id, Script.of(r.id), Modifier.fillMaxSize(), bust = true)
                         }
                     }
@@ -530,12 +542,22 @@ fun QuickPage(v: GameView, cars: List<GarageCar>, p: Progress, before: List<Stri
                 val r = Hub.spec.rivals[picked.firstOrNull()]
                 if (seats == 1 || r == null) Column(Modifier.width(230.dp)) {
                     Say(r?.name ?: "Nobody in particular", Type.head, lines = 1)
-                    Say(if (r == null) "Tap ${if (seats == 1) "a face" else "up to $seats faces"} for some company." else record(r.name, p.met[r.id]), Type.small, lines = 2)
+                    Say(if (r == null) "Tap ${if (seats == 1) "a face" else "up to $seats faces"} for some company." else if (q.two) "Comes along for the race." else record(r.name, p.met[r.id]), Type.small, lines = 2)
                 }
             }
-            val stop = blocker(v, cars)
-            if (stop != null) Key("${stop.first} first", Modifier.width(320.dp), main = true, start = true) { go(stop.second) }
-            else Key("Start", Modifier.width(320.dp), main = true, start = true) { play(mode, if (mode == Mode.DERBY) lasts else if (mode.byLaps) laps else kos, tier, picked) }
         }
+    }
+}
+
+/** How often each of the two has won so far. */
+@Composable
+fun ScorePanel(modifier: Modifier = Modifier, more: @Composable () -> Unit = {}) {
+    val s by Hub.score.collectAsState()
+    Panel(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Say("Player 1", Type.head); Say("${s.one} : ${s.two}", Type.figure, color = Ink.yellow, lines = 1); Say("Player 2", Type.head, Modifier.weight(1f), lines = 1)
+            if (s.one + s.two > 0) Key("Reset") { Hub.forgetScore() }
+        }
+        more()
     }
 }

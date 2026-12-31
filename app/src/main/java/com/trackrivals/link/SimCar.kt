@@ -48,6 +48,8 @@ class SimCar(
     var batteryMv = 4000.0
     private var codeRead = false
     private var downMs = 0L
+    private var clock = 0L
+    private var deafUntil = 0L
     val received = ArrayList<ByteArray>()
 
     override fun connect() { wanted = true; if (state != LinkState.READY && downMs <= 0) up() }
@@ -72,7 +74,8 @@ class SimCar(
         when (bytes[1].toInt() and 0xff) {
             Msg.SET_SPEED -> { wantMm = b.short.toInt(); accel = max(b.short.toInt(), 100) }
             Msg.CHANGE_LANE -> { sideMm = max(b.short.toInt(), 50); b.short; wantOffset = b.float }
-            Msg.TURN -> if (!faults.neverTurns) { along = lengthOf(track.pieces[piece]) - along; dir = -dir; offsetMm = -offsetMm; wantOffset = -wantOffset; speedMm *= 0.3; codeRead = along >= lengthOf(track.pieces[piece]) * 0.4 }
+            // Observed on a real car: told twice within 53 ms, it turned once.
+            Msg.TURN -> if (!faults.neverTurns && clock >= deafUntil) { deafUntil = clock + 900; along = lengthOf(track.pieces[piece]) - along; dir = -dir; offsetMm = -offsetMm; wantOffset = -wantOffset; speedMm *= 0.3; codeRead = along >= lengthOf(track.pieces[piece]) * 0.4 }
             Msg.PING_REQ -> say(Msg.PING_RESP) {}
             Msg.BATTERY_REQ -> say(Msg.BATTERY_RESP) { putShort(batteryMv.toInt().toShort()) }
         }
@@ -91,6 +94,7 @@ class SimCar(
     private fun lengthOf(p: Piece) = if (p.turn == 0) Track.lengthOf(p) else (Track.RADIUS_M + p.turn * dir * offsetMm / 1000) * PI / 2
 
     fun step(ms: Long) {
+        clock += ms
         if (state != LinkState.READY) {
             if (downMs > 0) { downMs -= ms; if (downMs <= 0 && wanted) up() }
             speedMm = max(0.0, speedMm - 2500 * ms / 1000.0)

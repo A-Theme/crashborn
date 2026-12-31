@@ -30,7 +30,8 @@ interface CarBus {
 enum class Cue { COUNT, GO, SHOT, HOLD, LET_GO, CHARGE, FIRED, MINE_LAID, MINE_HIT, HIT, KNOCKOUT, STRIP, LAP, LAST_LAP, NOT_READY, OFF_TRACK, WON, LOST, BACK_IN, CRASH }
 
 enum class Phase { IDLE, SCANNING, COUNTDOWN, RUNNING, FINISHED }
-enum class Role { HUMAN, RIVAL, OFF }
+/** HUMAN is whoever holds the phone, FRIEND a second person who drives with a controller in the same race. */
+enum class Role { HUMAN, FRIEND, RIVAL, OFF; val person get() = this == HUMAN || this == FRIEND }
 
 /**
  * @param speedLimit 1.0 is the original's speed; lower is gentler on worn cars and first runs
@@ -70,7 +71,16 @@ class Result(
     val won: Boolean, val setup: Setup, val durationMs: Long, val layout: Layout?, val myCar: CarModel, val rivalCars: List<CarModel>, val weaponsUsed: Set<String>,
     /** Every rival by name, and whether you beat them. Whoever has as many knockouts as you is not in it, unless one of you won. */
     val beaten: Map<String, Boolean> = emptyMap(),
+    /** Set if two people drove. */
+    val duel: Duel? = null,
 )
+
+/**
+ * How a race between two people ended.
+ * @param winner who won it all: one of the two, or a RIVAL
+ * @param better who of the two did better than the other, or null if neither did
+ */
+class Duel(val winner: Role, val better: Role?)
 
 data class GameView(
     val phase: Phase = Phase.IDLE, val setup: Setup? = null, val cars: List<CarView> = emptyList(), val track: Track? = null, val layout: Layout? = null,
@@ -180,6 +190,9 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         var shovedUntil = 0L
         var turnAt = 0L
         var settleAt = 0L
+        /** When it was last told to turn round, and when it still has to be told, because it was too early. */
+        var toldToTurn = 0L
+        var turnOwed = 0L
         var turnedAt = 0L
         var turnsMissed = 0
         var wreckedAt: Long? = null
@@ -255,7 +268,8 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
     fun setTrack(t: Track?) { track = t; layout = t?.let { k -> spec.layouts.firstOrNull { Track.sameShape(k.shape, it.shape) } } }
 
     private fun active() = cars.values.filter { it.e.role != Role.OFF }
-    private fun human() = cars.values.firstOrNull { it.e.role == Role.HUMAN }
+    private fun human() = driver(Role.HUMAN)
+    private fun driver(who: Role) = cars.values.firstOrNull { it.e.role == who }
     private fun tell(text: String, now: Long) { news = text; newsAt = now }
 
     // ---- learning the track ----
@@ -301,7 +315,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         who.forEach { c ->
             c.tracker = CarTracker(t)
             c.slots = (if (s.mode == Mode.DERBY) spec.derby.moves else c.e.kit.items).map { Slot(it) }
-            c.run = 0.0; c.mps = 0.0; c.rush = 0.0; c.ramUntil = 0; c.holdUntil = 0; c.shovedUntil = 0; c.turnAt = 0; c.settleAt = 0; c.turnedAt = 0; c.turnsMissed = 0
+            c.run = 0.0; c.mps = 0.0; c.rush = 0.0; c.ramUntil = 0; c.holdUntil = 0; c.shovedUntil = 0; c.turnAt = 0; c.settleAt = 0; c.turnedAt = 0; c.turnsMissed = 0; c.turnOwed = 0
             c.wreckedAt = null; c.limpUntil = 0; c.goneMs = 0.0; c.shyMs = 0.0; c.prey = null; c.preyUntil = 0; c.braveUntil = 0; c.easeUntil = 0; c.stuckFrom = 0; c.struggles = 0
             c.energy = c.stats.maxEnergy
             c.knockouts = 0; c.outUntil = 0; c.disabledUntil = 0; c.pulledUntil = 0; c.hurtAt = 0; c.stripSafeUntil = 0; c.stripReadyAt = 0
@@ -316,7 +330,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         lastFree = now
         counted = 0
         bus.log("event=match_setup mode=${s.mode} target=${s.target} tier=${s.tier} limit=${s.speedLimit} layout=${layout?.id}")
-        who.forEach { c -> bus.log("event=seat car=${c.e.id} drives=${if (c.e.role == Role.HUMAN) "player" else "game"} model=${c.e.model.id} items=${c.slots.joinToString(",") { it.item.id }}") }
+        who.forEach { c -> bus.log("event=seat car=${c.e.id} drives=${when (c.e.role) { Role.HUMAN -> "player"; Role.FRIEND -> "player_2"; else -> "game" }} model=${c.e.model.id} items=${c.slots.joinToString(",") { it.item.id }}") }
     }
 
     private fun go(now: Long) {
@@ -335,27 +349,34 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         human()?.let { bus.cue(Cue.GO, it.e.id) }
     }
 
-    fun stop(now: Long) {
+    /** @param home the cars drive back to the starting line, as after a race that was finished. Before the start they have not left it yet. */
+    fun stop(now: Long, home: Boolean = false) {
         stopHoming(now)
         if (phase == Phase.SCANNING) { finishScan(null, "Scan stopped."); message = null; return }
-        active().forEach { release(it); drive(it, 0); it.ramUntil = 0; it.turnAt = 0; it.settleAt = 0; hush(it, now) }
-        close = false
+        val back = home && phase == Phase.RUNNING
+        halt(now, back)
         phase = Phase.IDLE
-        bus.log("event=match_stopped")
+        bus.log("event=match_stopped home=$back")
+        if (back) sendHome(now)
+    }
+
+    /** Every car lets go of everything and stops. @param settle it will drive on in a moment, so it must know which lane it is in */
+    private fun halt(now: Long, settle: Boolean) {
+        active().forEach { release(it); if (settle) { settle(it, now); it.outUntil = 0 }; drive(it, 0); it.ramUntil = 0; it.turnAt = 0; it.settleAt = 0; it.turnOwed = 0; hush(it, now) }
+        close = false
     }
 
     private fun finish(now: Long, winner: Car) {
         endOrder = order().map { it.e.id }
         phase = Phase.FINISHED
         phaseAt = now
-        active().forEach { release(it); settle(it, now); drive(it, 0); it.outUntil = 0; it.ramUntil = 0; it.turnAt = 0; it.settleAt = 0; hush(it, now) }
-        close = false
+        halt(now, settle = true)
         this.winner = winner.e.id
         showUntil = now + SHOW_MS
         sendHome(now)
         val me = human() ?: return
-        result = Result(winner === me, setup!!, (winner.finishedAt ?: now) - startedAt, layout, me.e.model, active().filter { it !== me }.map { it.e.model }, me.used.toSet(), beaten(me, winner))
-        bus.cue(if (winner === me) Cue.WON else Cue.LOST, me.e.id)
+        result = Result(winner === me, setup!!, (winner.finishedAt ?: now) - startedAt, layout, me.e.model, active().filter { it !== me }.map { it.e.model }, me.used.toSet(), beaten(me, winner), driver(Role.FRIEND)?.let { Duel(winner.e.role, better(me, it, winner)) })
+        bus.cue(if (winner.e.role.person) Cue.WON else Cue.LOST, me.e.id)
         bus.log("event=match_end winner=${winner.e.id} ms=${result!!.durationMs}")
     }
 
@@ -364,6 +385,16 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         val order = order()
         return order.filter { it.e.who != null && (it === winner || me === winner || setup!!.mode.byLaps || setup!!.mode == Mode.DERBY || it.knockouts != me.knockouts) }
             .associate { it.e.who!! to (it !== winner && (me === winner || order.indexOf(me) < order.indexOf(it))) }
+    }
+
+    /** Which of the two people did better, by the same rule as [beaten]. */
+    private fun better(me: Car, friend: Car, winner: Car): Role? {
+        val order = order()
+        return when {
+            winner === me || winner === friend -> winner.e.role
+            setup!!.mode == Mode.BATTLE && me.knockouts == friend.knockouts -> null
+            else -> if (order.indexOf(me) < order.indexOf(friend)) Role.HUMAN else Role.FRIEND
+        }
     }
 
     fun dismiss() { if (phase == Phase.FINISHED) { phase = Phase.IDLE; result = null } }
@@ -632,10 +663,11 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
 
     // ---- driving ----
 
-    fun setThrottle(f: Double) { human()?.throttle = f.coerceIn(0.0, 1.0) }
+    /** @param who which of the people driving, here and below */
+    fun setThrottle(f: Double, who: Role = Role.HUMAN) { driver(who)?.takeIf { who.person }?.throttle = f.coerceIn(0.0, 1.0) }
 
     /** -1 is one lane to the left, +1 one lane to the right. */
-    fun changeLane(dir: Int, now: Long) { if (phase == Phase.RUNNING) human()?.let { moveLane(it, dir, now) } }
+    fun changeLane(dir: Int, now: Long, who: Role = Role.HUMAN) { if (phase == Phase.RUNNING && who.person) driver(who)?.let { moveLane(it, dir, now) } }
 
     private fun moveLane(c: Car, dir: Int, now: Long) {
         if ((phase != Phase.RUNNING && !c.going) || c.lost || c.linkDown || c.out(now) || c.turnAt != 0L) return
@@ -708,8 +740,8 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
 
     // ---- weapons and gadgets ----
 
-    fun press(slot: Int, now: Long) { human()?.let { c -> c.slots.getOrNull(slot)?.let { press(c, it, now) } } }
-    fun release(slot: Int, now: Long) { human()?.let { c -> c.slots.getOrNull(slot)?.let { release(c, it, now) } } }
+    fun press(slot: Int, now: Long, who: Role = Role.HUMAN) { if (who.person) driver(who)?.let { c -> c.slots.getOrNull(slot)?.let { press(c, it, now) } } }
+    fun release(slot: Int, now: Long, who: Role = Role.HUMAN) { if (who.person) driver(who)?.let { c -> c.slots.getOrNull(slot)?.let { release(c, it, now) } } }
 
     private fun usable(c: Car, s: Slot, now: Long) = whyNot(c, s, now) == null
 
@@ -721,7 +753,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
             c.lost -> "off the track"
             c.linkDown -> "not connected"
             now < s.readyAt -> "still reloading"
-            c.turnAt != 0L -> "turning"
+            c.turnAt != 0L || c.settleAt != 0L || (s.item.id == DerbyRule.TURN || s.item.kind == "reverse" && c.turnOwed == 0L) && tooSoon(c, now) -> "turning"
             s.item.id == DerbyRule.TURN && c.turnsMissed >= TURNS_MISSED -> "this car does not turn round"
             else -> null
         }
@@ -742,13 +774,13 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         val i = s.item
         if (setup?.mode == Mode.DERBY) return derbyMove(c, s, now)
         val no = if (s.held) "already held" else whyNot(c, s, now)
-        if (no != null) { if (c.e.role == Role.HUMAN) { if (!s.held) bus.cue(Cue.NOT_READY, c.e.id, item = i); bus.log("event=not_used car=${c.e.id} item=${i.id} why='$no'") }; return false }
+        if (no != null) { if (c.e.role.person) { if (!s.held) bus.cue(Cue.NOT_READY, c.e.id, item = i); bus.log("event=not_used car=${c.e.id} item=${i.id} why='$no'") }; return false }
         c.used.add(i.kind)
         c.energy -= cost(c, i)
         c.rechargeAt = max(c.rechargeAt, now + (i.rechargeDelayS * 1000).toLong())
         when (i.use) {
             Use.TAP -> { shoot(c, i, i.damage, now); s.readyAt = now + (i.cooldownS * c.stats.cooldown(i.kind) * 1000).toLong() }
-            Use.HOLD -> { if (i.kind == "reverse") turnRound(c, now); bus.cue(Cue.HOLD, c.e.id, item = i); s.held = true; s.heldMs = 0.0; s.reachedMs = 0.0; s.reached = null; s.dealt = 0.0; bus.log("event=hold car=${c.e.id} item=${i.id} ${nearest(c, i, now)}") }
+            Use.HOLD -> { if (i.kind == "reverse") { if (c.turnOwed != 0L) c.turnOwed = 0 else turnRound(c, now) }; bus.cue(Cue.HOLD, c.e.id, item = i); s.held = true; s.heldMs = 0.0; s.reachedMs = 0.0; s.reached = null; s.dealt = 0.0; bus.log("event=hold car=${c.e.id} item=${i.id} ${nearest(c, i, now)}") }
             Use.CHARGE -> { s.held = true; s.charge = 0.0; bus.cue(Cue.CHARGE, c.e.id, item = i) }
         }
         return true
@@ -762,7 +794,8 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
 
     private fun letGo(c: Car, s: Slot) {
         s.held = false
-        if (s.item.kind == "reverse") turnRound(c, lastTick)
+        // A tap on the button would tell it to turn back while it is still turning, and it would not hear that.
+        if (s.item.kind == "reverse") { if (tooSoon(c, lastTick)) c.turnOwed = c.toldToTurn + TURN_AGAIN_MS else turnRound(c, lastTick) }
         bus.cue(Cue.LET_GO, c.e.id, item = s.item)
         if (s.item.use == Use.HOLD) bus.log("event=hold_end car=${c.e.id} item=${s.item.id} held_ms=${s.heldMs.roundToInt()} reached=${s.reached ?: "nobody"} reached_ms=${s.reachedMs.roundToInt()} damage=${"%.1f".format(Locale.ROOT, s.dealt)}${if (s.overheated) " overheated=true" else ""}")
     }
@@ -866,7 +899,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         val shield = o.slot("shield")?.takeIf { it.held }?.item
         val through = amount * (1 - (shield?.shieldBlocks ?: 0.0))
         if (shield != null && shield.shieldReflects > 0 && !by.on("shield")) lose(by, o, amount * shield.shieldReflects, now, i)
-        val more = if (by.e.role == Role.RIVAL && o.e.role == Role.HUMAN) 1 + (setup?.edge?.power ?: 0.0) else 1.0
+        val more = if (by.e.role == Role.RIVAL && o.e.role.person) 1 + (setup?.edge?.power ?: 0.0) else 1.0
         return lose(o, by, through * by.stats.damage(i.kind) * more, now, i)
     }
 
@@ -928,6 +961,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
             Phase.RUNNING -> running(now, dt)
             Phase.IDLE, Phase.FINISHED -> driveHome(now)
         }
+        if (phase != Phase.SCANNING) cars.values.forEach { if (it.turnOwed != 0L && now >= it.turnOwed) { it.turnOwed = 0; if (!it.linkDown) turnRound(it, now) } }
         if (news != null && now - newsAt > NEWS_MS) news = null
         cars.values.forEach { lights(it, now, dt) }
     }
@@ -993,7 +1027,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         val r = rule ?: return 0
         if (c.lost || c.finishedAt != null || c.out(now)) return 0
         val top = topOf(c, r, s)
-        var v = if (c.e.role == Role.HUMAN) (if (c.throttle <= 0.03) return 0 else max(curve(r.curve, c.throttle) * top, spec.minSpeedMps)) else c.pace * top
+        var v = if (c.e.role.person) (if (c.throttle <= 0.03) return 0 else max(curve(r.curve, c.throttle) * top, spec.minSpeedMps)) else c.pace * top
         if (c.push != 0.0) v *= 1 + c.push
         c.slots.forEach { if (it.held && it.item.kind == "boost") v += it.item.boost }
         if (now < c.pulledUntil) v *= 1 - c.pulledBy
@@ -1159,6 +1193,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         if (i != null && c.sentSpeed > 0) c.barAt = now - ((1 - done) * track!!.pieceLength(i) * 1_000_000 / c.sentSpeed).toLong()
         // Its own left and right change places too.
         c.offset = -c.offset; c.offsetFrom = -c.offsetFrom; c.lane = LANES.lastIndex - c.lane
+        c.toldToTurn = now
         bus.turnRound(c.e.id)
         bus.log("event=turn_round car=${c.e.id} against_scan=${c.turned}")
     }
@@ -1178,10 +1213,10 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         lastFree = now
         on.forEach { hush(it, now) }
         val left = on.filter { it.wreckedAt == null }
-        val me = human()
+        val people = on.filter { it.e.role.person }
         if (left.size <= 1) finish(now, left.firstOrNull() ?: on.maxBy { it.wreckedAt!! })
         // Nobody wants to watch for minutes after their own car broke.
-        else if (me?.wreckedAt != null && now - me.wreckedAt!! > r.watchMs) finish(now, left.maxBy { it.health })
+        else if (people.all { it.wreckedAt != null && now - it.wreckedAt!! > r.watchMs }) finish(now, left.maxBy { it.health })
     }
 
     /** Works out how fast a car really is by now, and how far it has come since the last bar. */
@@ -1210,7 +1245,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         c.stuckFrom = now
         if (c.struggles < TRIES) c.struggles++
         bus.log("event=stuck car=${c.e.id} tries=${c.struggles}")
-        if (canTurn(c)) { tell("${c.e.name} is stuck and turns round", now); spin(c, now) } else tell("${c.e.name} is stuck. Lift it over whatever is in the way", now)
+        if (canTurn(c, now)) { tell("${c.e.name} is stuck and turns round", now); spin(c, now) } else tell("${c.e.name} is stuck. Lift it over whatever is in the way", now)
     }
 
     /** However the reckoning goes, a car is never further than the one it is pushing. */
@@ -1237,7 +1272,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
 
     private fun derbyMove(c: Car, s: Slot, now: Long): Boolean {
         val no = whyNot(c, s, now)
-        if (no != null) { if (c.e.role == Role.HUMAN) { bus.cue(Cue.NOT_READY, c.e.id, item = s.item); bus.log("event=not_used car=${c.e.id} item=${s.item.id} why='$no'") }; return false }
+        if (no != null) { if (c.e.role.person) { bus.cue(Cue.NOT_READY, c.e.id, item = s.item); bus.log("event=not_used car=${c.e.id} item=${s.item.id} why='$no'") }; return false }
         s.readyAt = now + (s.item.cooldownS * 1000).toLong()
         if (s.item.id == DerbyRule.RAM) {
             c.ramUntil = now + spec.derby.ramMs
@@ -1276,7 +1311,10 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         if (c.screeches && c.turnAt == 0L && c.settleAt == 0L) { c.screeches = false; bus.cue(Cue.LET_GO, c.e.id, item = spec.derby.moves[1]) }
     }
 
-    private fun canTurn(c: Car) = c.turnsMissed < TURNS_MISSED && c.turnAt == 0L
+    private fun canTurn(c: Car, now: Long) = c.turnsMissed < TURNS_MISSED && c.turnAt == 0L && !tooSoon(c, now)
+
+    /** It is still busy with the last turn and would not hear about another one. */
+    private fun tooSoon(c: Car, now: Long) = c.toldToTurn != 0L && now - c.toldToTurn < TURN_AGAIN_MS
 
     private fun derbySpeed(c: Car, s: Setup, now: Long): Int {
         val r = spec.derby
@@ -1285,7 +1323,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         if (c.turnAt != 0L || c.settleAt != 0L) return (r.turnMps * 1000).roundToInt()
         if (now < c.holdUntil) return (c.holdMps * 1000).roundToInt()
         val top = topOf(c, rule ?: return 0, s) * (r.slowest + (1 - r.slowest) * c.health)
-        var v = if (c.e.role == Role.HUMAN) (if (c.throttle <= 0.03) 0.0 else max(curve(rule!!.curve, c.throttle) * top, spec.minSpeedMps)) else c.pace * top
+        var v = if (c.e.role.person) (if (c.throttle <= 0.03) 0.0 else max(curve(rule!!.curve, c.throttle) * top, spec.minSpeedMps)) else c.pace * top
         if (now < c.ramUntil) v += r.ramAdds
         if (now < c.shovedUntil && v > 0) v += SHOVE_MPS
         return (softly(c, v * s.speedLimit, now) * 1000).roundToInt().coerceIn(0, MAX_MM)
@@ -1345,7 +1383,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
             if ((gap(c, wreck, now) ?: return false) < 0 || c.mps < least) return false
             hit(Smash.WRECK, c, c, r.wreck.at(c.rush / s.speedLimit), 0.0, now)
             // It would push on against the wreck for ever, so the crash throws it round.
-            if (c.wreckedAt == null) { if (canTurn(c)) spin(c, now) else moveLane(c, if (c.lane == LANES.lastIndex) -1 else if (c.lane == 0) 1 else side(c), now) }
+            if (c.wreckedAt == null) { if (canTurn(c, now)) spin(c, now) else moveLane(c, if (c.lane == LANES.lastIndex) -1 else if (c.lane == 0) 1 else side(c), now) }
             return true
         }
         if (a.turned != b.turned) {
@@ -1353,10 +1391,10 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
             val hurtA = r.headOn.at(b.rush / s.speedLimit); val hurtB = r.headOn.at(a.rush / s.speedLimit)
             // Whoever came with less behind it is thrown round. The other one stands dazed for a moment and lets it go.
             val weak = if (a.rush * r.weight(a.e.model) < b.rush * r.weight(b.e.model)) a else b
-            val thrown = if (canTurn(weak)) weak else if (weak === a) b else a
+            val thrown = if (canTurn(weak, now)) weak else if (weak === a) b else a
             val stays = if (thrown === a) b else a
             hit(Smash.HEAD_ON, if (thrown === a) b else a, thrown, if (thrown === a) hurtA else hurtB, if (thrown === a) hurtB else hurtA, now)
-            if (thrown.wreckedAt == null && canTurn(thrown)) spin(thrown, now)
+            if (thrown.wreckedAt == null && canTurn(thrown, now)) spin(thrown, now)
             // Neither can turn: past each other, or they would stand nose to nose for good. Each to its own right takes them apart.
             else if (thrown.wreckedAt == null) for (c in listOf(thrown, stays)) moveLane(c, if (c.lane == LANES.lastIndex) -1 else 1, now)
             stays.holdUntil = now + DAZED_MS; stays.holdMps = 0.0; stays.ramUntil = 0
@@ -1464,7 +1502,7 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         if (now >= c.preyUntil || c.prey == null || alive.none { it.first === c.prey }) {
             c.preyUntil = now + PREY_MS + rng.nextLong(3_000)
             // Whoever is near, but rather the one with the most left, and rather you.
-            c.prey = alive.minByOrNull { (o, g) -> abs(g) + (if (g < 0) 0.4 else 0.0) - 1.0 * o.health - (if (o.e.role == Role.HUMAN) d.grudge else 0.0) + rng.nextDouble() * 0.8 }?.first
+            c.prey = alive.minByOrNull { (o, g) -> abs(g) + (if (g < 0) 0.4 else 0.0) - 1.0 * o.health - (if (o.e.role.person) d.grudge else 0.0) + rng.nextDouble() * 0.8 }?.first
         }
         val (prey, g) = alive.firstOrNull { it.first === c.prey } ?: return
         val to = laneOf(prey)
@@ -1594,6 +1632,8 @@ class Engine(private val bus: CarBus, private val spec: Spec, private val rng: R
         /** After this many turns that did not happen the game stops asking this car for one. */
         const val TURNS_MISSED = 2
         const val TURN_SEEN_MS = 6_000L
+        /** Observed on a real car: told twice within 53 ms, it turned once. How long it is deaf for is estimated. */
+        const val TURN_AGAIN_MS = 1_000L
         const val RUSH_FADE = 0.6
         const val REBOUND_MS = 600L
         const val SHOVE_MS = 400L

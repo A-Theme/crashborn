@@ -1,6 +1,10 @@
 package com.trackrivals.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -13,7 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.trackrivals.debug.Trace
 import com.trackrivals.game.Hub
-import com.trackrivals.game.Mode
 import com.trackrivals.game.Phase
 
 enum class Screen { HOME, GARAGE, TRACK, SHAPES, CAMPAIGN, QUICK, GRID, DEBUG, WORKSHOP, STORY, SOUND, THEME }
@@ -34,13 +37,10 @@ fun TrackRivals(findCars: () -> Unit) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
     var from by rememberSaveable { mutableStateOf(Screen.HOME) }
     var matchNo by rememberSaveable { mutableIntStateOf(0) }           // 0 is a quick race
-    var mode by rememberSaveable { mutableStateOf(Mode.RACE) }
-    var target by rememberSaveable { mutableIntStateOf(5) }
-    var tier by rememberSaveable { mutableIntStateOf(1) }
-    var guests by rememberSaveable { mutableStateOf(listOf("rival_1")) }  // who you want to meet in a quick race
+    val quick by Hub.quick.collectAsState()
     var reading by rememberSaveable { mutableStateOf<String?>(null) }      // a part of the story opened again
     val match = Hub.spec.matches.firstOrNull { it.number == matchNo }
-    val who = if (match != null) match.rival else guests.firstOrNull()
+    val who = if (match != null) match.rival else if (quick.alone) null else quick.who.firstOrNull()
     val home = { screen = Screen.HOME }
     var last by rememberSaveable { mutableStateOf(Screen.CAMPAIGN) }     // the door you took from the home screen
     var soundFrom by rememberSaveable { mutableStateOf(Screen.HOME) }    // the sound page opens from two places
@@ -48,10 +48,10 @@ fun TrackRivals(findCars: () -> Unit) {
     fun start() {
         // Looked up again here: a choice made in this same tap is not in [match] yet.
         val m = Hub.spec.matches.firstOrNull { it.number == matchNo }
-        if (m != null) Hub.startMatch(m) else Hub.startQuick(mode, target, tier, guests)
+        if (m != null) Hub.startMatch(m) else Hub.startQuick()
     }
-    // Practice cars need no lining up, but a campaign rival still has something to say first.
-    fun lineUp(back: Screen) { from = back; if (settings.practice && matchNo == 0) start() else { Hub.prepare(); screen = Screen.GRID } }
+    // Practice cars need no lining up, but a campaign rival still has something to say first, and two people have to see who drives what.
+    fun lineUp(back: Screen) { from = back; if (settings.practice && matchNo == 0 && !Hub.quick.value.two) start() else { Hub.prepare(); screen = Screen.GRID } }
     var bench by rememberSaveable { mutableStateOf("") }                 // the car on the workshop bench
 
     LaunchedEffect(screen) { Trace.i("TR/UI", "event=screen name=$screen") }
@@ -71,7 +71,7 @@ fun TrackRivals(findCars: () -> Unit) {
     val due = remember(progress) { Hub.spec.story.due(Hub.spec, progress) }
     LaunchedEffect(racing) { if (racing && screen == Screen.GRID) screen = from }
 
-    CompositionLocalProvider(LocalEffects provides rememberEffects(settings.effects)) { androidx.compose.runtime.key(Themes.now.id) { when {
+    CompositionLocalProvider(LocalEffects provides rememberEffects(settings.effects)) { Box(Modifier.fillMaxSize()) { androidx.compose.runtime.key(Themes.now.id) { when {
         racing -> RacePage(v, cars, match, who) { Hub.stop() }
         v.phase == Phase.FINISHED -> Results(v, match, who, progress, award, progress.stars.size == Hub.spec.goals.size, again = { Hub.dismiss(); lineUp(from) }, done = { Hub.dismiss() })
         screen == Screen.HOME -> Home(v, cars, progress, settings, last, go)
@@ -87,7 +87,11 @@ fun TrackRivals(findCars: () -> Unit) {
         screen == Screen.CAMPAIGN && due != null -> androidx.compose.runtime.key(due.id) { Comic(due) { Hub.told(due.id) } }
         screen == Screen.STORY -> StoryPage(progress, home) { reading = it.id }
         screen == Screen.CAMPAIGN -> CampaignPage(v, cars, progress, home, go) { matchNo = it.number; lineUp(Screen.CAMPAIGN) }
-        screen == Screen.QUICK -> QuickPage(v, cars, progress, guests, home, go) { m, t, l, g -> guests = g; matchNo = 0; mode = m; target = t; tier = l; lineUp(Screen.QUICK) }
-        screen == Screen.GRID -> Grid(cars, match, if (match != null) listOf(match.rival) else guests, progress, { screen = from }, ::start)
-    } } }
+        screen == Screen.QUICK -> QuickPage(v, cars, progress, quick, home, go) { matchNo = 0; lineUp(Screen.QUICK) }
+        screen == Screen.GRID && match == null && quick.two -> GridForTwo(cars, quick, progress, { screen = from }, ::start)
+        screen == Screen.GRID -> Grid(cars, match, if (match != null) listOf(match.rival) else quick.who, progress, { screen = from }, ::start)
+    } }
+        // The results page has room for this itself.
+        if (v.homing && v.phase == Phase.IDLE) GoingHome(Modifier.align(Alignment.BottomCenter))
+    } }
 }

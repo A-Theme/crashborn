@@ -28,10 +28,11 @@ Your cars, your track, a full campaign, no internet and nothing to buy.</p>
 
 ## What's new
 
-The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is **0.6.10**, the same as the source code. This is what it adds to 0.6.3, the download before it.
+The [latest download](https://github.com/A-Theme/crashborn/releases/latest) is **0.6.10**. The source code is one step ahead, at 0.6.11.
 
 | Version | What changed |
 |:--|:--|
+| **0.6.11** | **Two players on one phone:** one on the touchscreen and one with a controller, or both with controllers. Cars also drive back to the starting line when you stop a race early, a quick race remembers what you chose, and a car is never told to turn round twice in a moment. Not in the download yet |
 | **0.6.10** | After ten minutes in the background the game lets go of the cars, so a forgotten game no longer keeps losing and calling them all afternoon. Opening it again brings them back |
 | **0.6.9** | **Ciro Bell** and **Vesper Crane** step out of the shadows: both now have painted portraits |
 | **0.6.8** | **The cars are part of the story.** Eleven scenes tell where each one comes from and who it belongs to. The black and orange car is now called **Cinder**, the blue one **Kingfisher** and the red one **Redback** |
@@ -98,12 +99,13 @@ Each one races you at bronze, silver and gold. That makes 27 matches and 81 goal
 - **Four ways to win:** Race, Battle, Battle Race, which is both at once, and Demolition Derby.
 - **A derby that is kind to the cars.** The crash is big in the game and small on the table: the game slows a car down just before it touches another one, and the damage counts the speed it came with.
 - **Rivals that keep getting better.** Early ones drive like the old game's. Later ones take cleaner corners, think faster and stop waiting for you.
+- **Two players on one phone.** Race a friend: just the two of you or with up to two rivals, with your own upgrades or in equal cars. The game keeps the score between you.
 - **Up to three rivals at once.** Pick who you want to meet in a quick race. Each drives a car of their own, talks back and remembers who won.
 - **Lights that follow the race.** Headlights, tail lights and the light on top react to braking, shots, hits, the last lap and the win.
 - **178 weapons and gadgets**, with upgrades, coins and prize boxes.
 - **The Shock Strip.** The speed strip works from the first race, and the game never uses it to push a car past its speed limit.
 - **Scan your own track.** One car drives a lap and the game draws the map. Eight ready-made layouts help you build one.
-- **Cars that park themselves.** After a race they drive back slowly and line up behind the starting line, ready for the next one.
+- **Cars that park themselves.** After a race, also one you stop early, they drive back slowly and line up behind the starting line, ready for the next one.
 - **Straight answers about batteries.** Each car shows its charge, and the game reconnects a car that drops out by itself. One with a dead or worn battery gives its place to a car that can drive.
 - **No cars at hand?** Practice cars drive on the screen, so you can play the whole campaign without any.
 - **Touch or controller.** Race and move through the menus [with either](#play-with-a-controller).
@@ -128,6 +130,8 @@ Watch the cars instead of the screen. Speed, lanes, weapons and gadgets all have
 1. Open **Garage** and choose **Connect**. The phone's Bluetooth page opens.
 2. Put the controller in pairing mode. On a Pro Controller, hold the small button on top until the lights run.
 3. Pick it from the list and go back to the game.
+
+**Two players:** choose **Quick race**, then **Two players**. The first controller drives Player 2's car, and Player 1 uses the touchscreen. With two controllers each player gets one, and **Swap controllers** changes them over. A pair of Joy-Cons counts as one controller.
 
 | Controller | Has it been tried? |
 |:--|:--|
@@ -214,6 +218,7 @@ This is a hobby project in testing, not a finished product. It began on 26 Decem
 |:--|:--|:--|
 | Campaign | ✅ All 27 matches and 81 goals | Playing it from start to end on a real track |
 | Ways to race | ✅ Race, Battle, Battle Race, Demolition Derby | Tuning the derby with real cars |
+| Two players | ✅ On one phone | Two phones, each with its own driver |
 | Story | ✅ Six chapters, 27 scenes, an epilogue and eleven scenes about the cars | Painting the last four rivals into it |
 | Voices | ✅ All nine rivals | A voice for Dent |
 | Portraits | 🔧 Dent, Juno, Odell, Mags, Ciro and Vesper | The Lund Twins, Nana, Rook and Teo |
@@ -227,10 +232,10 @@ This is a hobby project in testing, not a finished product. It began on 26 Decem
 
 | | |
 |:--|:--|
-| ✅ By machine | 245 automatic tests, including the whole campaign and hundreds of derbies with simulated cars, damaged messages and unknown track pieces |
-| ✅ With real cars | Scanning a home track, races with three cars, a Pro Controller, five cars connected at once, and swiping the game away with two cars connected |
-| ⬜ Not proven yet | The whole Demolition Derby, above all whether real cars turn round on command, how neatly real cars line up after a race, the car lights, letting go of the cars after ten minutes in the background, how the tougher late rivals feel, a full race with four cars, controllers other than the Pro Controller, and any phone other than the S25 Ultra |
-| ⬜ Known limits | One human player per phone. The three big trucks race by the normal cars' rules. |
+| ✅ By machine | 264 automatic tests, including the whole campaign and hundreds of derbies with simulated cars, damaged messages and unknown track pieces |
+| ✅ With real cars | Scanning a home track, races with three cars, a Pro Controller, five cars connected at once, swiping the game away with two cars connected, a first derby in which the cars turned round on command, and cars driving themselves back after a race |
+| ⬜ Not proven yet | Two players with real cars and a real controller, a derby with more than one rival, how neatly real cars line up after a race, the car lights, letting go of the cars after ten minutes in the background, how the tougher late rivals feel, a full race with four cars, controllers other than the Pro Controller, and any phone other than the S25 Ultra |
+| ⬜ Known limits | Two human players at most, on one phone. The three big trucks race by the normal cars' rules. |
 
 Something odd on your track? [Open an issue](https://github.com/A-Theme/crashborn/issues) and say which car, which track pieces and which phone.
 
@@ -273,7 +278,7 @@ There is also [Project V8](https://www.reddit.com/r/AnkiOverdrive/comments/1xx0r
 
 **Pick something else if you want…**
 
-- **Several people on one track:** Partydrive on a TV with controllers, Overdrive Hub, Overdrive Arena or Overdrive Control. Crashborn has one human player per phone.
+- **Several people on one track:** Partydrive on a TV with controllers, Overdrive Hub, Overdrive Arena or Overdrive Control. Crashborn takes two people at most, on one phone.
 - **A live 3D view of the track:** Partydrive or Overdrive Hub. Ours is a flat map.
 - **An iPhone:** OverDrive 2.6, or [RaceCar Controller](https://github.com/gogobarry/racecar-controller) for plain driving.
 - **To write your own:** [node-mqtt-for-anki-overdrive](https://github.com/IBM-Cloud/node-mqtt-for-anki-overdrive), [AnkiNodeDrive](https://github.com/gravesjohnr/AnkiNodeDrive) and [anki-drive-java](https://github.com/adessoSE/anki-drive-java).

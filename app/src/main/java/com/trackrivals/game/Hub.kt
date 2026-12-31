@@ -129,6 +129,15 @@ object Hub : CarEvents {
     /** The rivals you picked for a quick race, and who sits in which car. */
     private var guests: List<String> = emptyList()
     private var drivers: Map<String, String> = emptyMap()
+    private val _quick = MutableStateFlow(Quick())
+    /** What you last chose for a quick race. */
+    val quick: StateFlow<Quick> = _quick
+    /** While two people race: who drives what, whatever the garage says. */
+    private var seats: Map<String, Role>? = null
+    private var equal = false
+    private val _score = MutableStateFlow(Score())
+    /** How often you have beaten the person who drives with you, and they you. */
+    val score: StateFlow<Score> = _score
     private val _fresh = MutableStateFlow<Wall?>(null)
     /** The mark you have just earned, while the match still runs. */
     val fresh: StateFlow<Wall?> = _fresh
@@ -190,6 +199,8 @@ object Hub : CarEvents {
         _settings.value = Settings(prefs.getBoolean("practice", false), prefs.getString("practice_layout", null)?.takeIf { id -> spec.shapes.any { it.id == id } } ?: "layout_2", prefs.getFloat("speed_limit", 0.6f).toDouble().coerceIn(0.4, 1.0), prefs.getInt("effects", 0), prefs.getBoolean("readings", true), prefs.getBoolean("lights", true), volume("sounds", "sounds"), volume("music", "sounds", "music"), volume("voices", "sounds"), prefs.getString("music_style", null)?.takeIf { it in Names.STYLES } ?: "rock", prefs.getString("theme", null) ?: "lab")
         engine.lightsOn = _settings.value.lights
         _progress.value = loadProgress()
+        _quick.value = Quick.load(prefs.getString("quick", null))
+        _score.value = Score.load(prefs.getString("score", null))
         post("start") { world() }
         h.post(object : Runnable {
             private var last = now()
@@ -256,18 +267,21 @@ object Hub : CarEvents {
         engine.setRoster(all.map { p ->
             val m = spec.car(p.model)
             // A car that never answers cannot race. It gets its place back at the next start after it has answered.
-            val role = (if (isRival(p)) Role.RIVAL else roles[p.id] ?: Role.OFF).let { if (it == Role.RIVAL && !p.simulated && healthOf(p.id).silent(now())) Role.OFF else it }
+            val role = roleOf(p).let { if (it == Role.RIVAL && !p.simulated && healthOf(p.id).silent(now())) Role.OFF else it }
             Entry(p.id, nameOf(p), m, colours[m.id] ?: DEFAULT_RGB, if (against != null && role == Role.RIVAL && p.id != against) Role.OFF else role, kitFor(p, m), drivers[p.id])
         })
         all.forEach { engine.onLink(it.id, here(it), now()) }
     }
+
+    private fun roleOf(p: CarPort) = seats?.let { it[p.id] ?: Role.OFF } ?: if (isRival(p)) Role.RIVAL else roles[p.id] ?: Role.OFF
 
     /** In a campaign match the rival may take a car that would otherwise sit out. The car you drive is always yours. */
     private fun isRival(p: CarPort) = roles[p.id] == Role.RIVAL || (p.id == against && roles[p.id] != Role.HUMAN)
 
     private fun kitFor(p: CarPort, m: CarModel): Kit {
         val match = currentMatch
-        if (isRival(p)) return if (match != null) spec.rivalKit(match.loadout, m, match.carLevel) else spec.rivalKit("loadout_battle_aggressive_t$quickTier", m, QUICK_LEVEL.getValue(quickTier))
+        if (seats != null && equal) return spec.startKit(m)
+        if (seats?.let { it[p.id] == Role.RIVAL } ?: isRival(p)) return if (match != null) spec.rivalKit(match.loadout, m, match.carLevel) else spec.rivalKit("loadout_battle_aggressive_t$quickTier", m, QUICK_LEVEL.getValue(quickTier))
         return myKit(m)
     }
 
@@ -396,6 +410,7 @@ object Hub : CarEvents {
         val out = Seats.take(roles, id, role) { o -> port(o)?.let { here(it) } == true }
         swap = out?.let { o -> id to "${Seats.RACERS} cars can race, so ${nameOf(o, port(o)?.model)} sits out now." }
         Trace.i(TAG, "event=role car=$id role=$role sits_out=$out")
+        seats = null
         roster()
     }
 
@@ -443,31 +458,47 @@ object Hub : CarEvents {
 
     // ---- playing ----
 
-    fun scan() = post("scan") { against = null; drivers = emptyMap(); roster(); engine.startScan(now()) }
-    fun startMatch(m: Match) = post("match") { if (Campaign.locked(m, _progress.value) == null) { _match.value = m; guests = emptyList(); begin(Campaign.setup(m, _settings.value.speedLimit, spec.climb)) } }
-    fun startQuick(mode: Mode, target: Int, tier: Int, who: List<String> = emptyList()) = post("quick") { _match.value = null; guests = who; quickTier = tier; begin(Setup(mode, target, tier, _settings.value.speedLimit, Setup.QUICK.getValue(tier))) }
+    fun scan() = post("scan") { against = null; seats = null; drivers = emptyMap(); roster(); engine.startScan(now()) }
+    fun startMatch(m: Match) = post("match") { if (Campaign.locked(m, _progress.value) == null) { _match.value = m; guests = emptyList(); two = null; begin(Campaign.setup(m, _settings.value.speedLimit, spec.climb)) } }
+    /** Keeps what was chosen for a quick race. The screen sees it at once. */
+    fun choose(q: Quick) { _quick.value = q; post("choose") { prefs.edit().putString("quick", q.save()).apply() } }
+    /** Starts the quick race that was chosen last. */
+    fun startQuick() = post("quick") {
+        val q = _quick.value
+        _match.value = null; two = q.takeIf { it.two }; guests = if (q.alone) emptyList() else q.who; quickTier = q.tier
+        begin(Setup(q.mode, q.target, q.tier, _settings.value.speedLimit, Setup.QUICK.getValue(q.tier)))
+    }
+    private var two: Quick? = null
+    fun forgetScore() = post("score") { _score.value = Score(); prefs.edit().remove("score").apply() }
     private fun begin(s: Setup) {
         ended = false; _award.value = null; engine.stop(now()); fillSeats()
         val m = currentMatch
         against = m?.let { rivalCar(it) }
-        drivers = if (m != null) against?.let { mapOf(it to m.rival) } ?: emptyMap() else garageNow(now()).drivers(guests, _progress.value, spec)
+        val here = garageNow(now())
+        // If there is no car for the second person, it is a race for one.
+        val seated = two?.let { q -> here.seated(q).takeIf { all -> all.any { it.role == Role.FRIEND } } }
+        seats = seated?.associate { it.id to it.role }
+        equal = two?.equal == true
+        drivers = if (m != null) against?.let { mapOf(it to m.rival) } ?: emptyMap() else (seated ?: here).drivers(guests, _progress.value, spec)
         roster()
         if (drivers.isNotEmpty()) Trace.i(TAG, "event=drivers ${drivers.entries.joinToString(" ") { "${it.key}=${it.value}" }}")
         // Side by side, as on a real track.
         sims.forEachIndexed { i, c -> c.putDown(0, Engine.LANES[i % Engine.LANES.size]) }
-        feats.start(ports().firstOrNull { roles[it.id] == Role.HUMAN }?.id); _fresh.value = null; engine.start(s, now())
+        feats.start(if (seats != null) null else ports().firstOrNull { roles[it.id] == Role.HUMAN }?.id); _fresh.value = null; engine.start(s, now())
     }
     /** This part of the story has been told. */
     fun told(id: String) = post("told") { if (id !in _progress.value.seen) keep(_progress.value.let { it.copy(seen = it.seen + id) }) }
-    fun stop() = post("stop") { engine.stop(now()) }
+    /** The player ends the race early. The cars still go back to the starting line. */
+    fun stop() = post("stop") { engine.stop(now(), home = true) }
     fun dismiss() = post("dismiss") { engine.dismiss() }
     /** The cars are driving back to the line and should stop where they are. */
     fun stopHoming() = post("stop_homing") { engine.stopHoming(now()) }
-    fun throttle(v: Float) = post("throttle") { engine.setThrottle(v.toDouble()) }
-    fun lane(dir: Int) = post("lane") { engine.changeLane(dir, now()) }
-    fun press(slot: Int) = post("press") { engine.press(slot, now()) }
+    /** @param who which of the people driving, here and below */
+    fun throttle(v: Float, who: Role = Role.HUMAN) = post("throttle") { engine.setThrottle(v.toDouble(), who) }
+    fun lane(dir: Int, who: Role = Role.HUMAN) = post("lane") { engine.changeLane(dir, now(), who) }
+    fun press(slot: Int, who: Role = Role.HUMAN) = post("press") { engine.press(slot, now(), who) }
     fun putBack(id: String) = post("put_back") { engine.putBack(id, now()) }
-    fun release(slot: Int) = post("release") { engine.release(slot, now()) }
+    fun release(slot: Int, who: Role = Role.HUMAN) = post("release") { engine.release(slot, now(), who) }
 
     /** Leaving the screen stops the cars: nobody can steer them from another app. */
     fun leave() = post("leave") { away.left(now()); Trace.i(TAG, "event=left_the_screen phase=${engine.currentPhase}"); if (engine.currentPhase != Phase.IDLE && engine.currentPhase != Phase.FINISHED) engine.stop(now()) else engine.stopHoming(now()) }
@@ -538,7 +569,13 @@ object Hub : CarEvents {
         if (v.phase == Phase.RUNNING) spec.story.walls.lastOrNull { it.id in feats.sofar && it.id !in _progress.value.marks }?.let { if (it !== _fresh.value) _fresh.value = it }
         if (v.phase == Phase.FINISHED && !ended) {
             ended = true
-            if (v.result != null) {
+            val duel = v.result?.duel
+            // Two friends race for the score between them. Coins, stars and marks are for the campaign and for races of your own.
+            if (duel != null) {
+                _score.value = _score.value.after(duel)
+                prefs.edit().putString("score", _score.value.toString()).apply()
+                Trace.i(TAG, "event=duel winner=${duel.winner} better=${duel.better} score=${_score.value}")
+            } else if (v.result != null) {
                 val (p, a) = career.after(currentMatch, v.result, _progress.value, rng, feats.done(v.result, v, t))
                 keep(p)
                 _award.value = a

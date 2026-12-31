@@ -10,7 +10,7 @@
 2. **Track:** the cars drive round once or twice and draw the map, with the Shock Strip on it. **Shapes to build** suggests tracks for the parts of both boxes, bridges included.
 3. **Campaign:** race one rival at a time. Each has three levels (Bronze, Silver, Gold) with three goals each, 81 in all. Every goal earns a star and coins, and stars open the next match. Your own track is enough to open every match; 29 of the 81 stars need a set layout.
 4. **Workshop:** spend coins on weapons, gadgets and upgrades for each car. Every match makes the car more experienced, and each level gives one more place for an upgrade. The first win of each match also opens a prize box.
-5. **Quick race:** pick the kind of match, the length, how hard the rivals drive, and up to three rivals to meet, one for each car set to **Rival**. If you pick fewer than there are cars, others come along. The first three rivals are always open here, the rest once you can meet them in the campaign.
+5. **Quick race:** pick the kind of match, the length, how hard the rivals drive, and up to three rivals to meet, one for each car set to **Rival**. If you pick fewer than there are cars, others come along. The first three rivals are always open here, the rest once you can meet them in the campaign. The page remembers what you chose. With **Two players** a second person drives too, see below.
 6. **Story:** short comic scenes between the matches, a file on every rival that grows as you beat them, and fifteen marks to earn by driving in a certain way. All of it can be read again. The whole script, with spoilers, is in [STORY.md](STORY.md).
 
 | Match | You win by | Weapons |
@@ -24,6 +24,8 @@
 
 Left thumb: speed and lanes. Right thumb: weapons and gadgets, up to three of each. A Pro Controller works too, also in the menus. Joy-Cons and other controllers are built in, but nobody has tried one yet. Crossing the Shock Strip stuns a rival right beside you and never changes your own speed.
 
+**Two players** share one phone in a quick race of any kind, alone or with up to two rivals. Player 1 has the touchscreen, Player 2 a controller; with two controllers each has one, and one that drops out comes back to the same person. Without a controller Player 2's car stops. You choose whether both drive with what is fitted in the workshop or with cars as they come out of the box. The score between the two is kept on the phone. Such a race pays no coins, points, stars or marks and does not count against the rivals, so nobody can win those for somebody else.
+
 ## What comes from the old game
 
 The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, listed in [SPEC.md](SPEC.md) with the source of each. The characters, names, story, art, sound and dialogue are all new. The fifteen marks are new too. They pay nothing and open nothing but story pages.
@@ -32,14 +34,15 @@ The rules, goals, rival order, loadouts, weapon numbers, coins and unlocks, list
 
 ## What works now, and what comes next
 
-| | This version (0.6.10) | Next |
+| | This version (0.6.11) | Next |
 |---|---|---|
 | Campaign | All nine rivals, 27 matches, 81 goals. Rivals get tougher all the way to the end | Checking the climb in real races |
-| After a race | Every car on the track drives back slowly and lines up behind the starting line, two side by side. **Stop them** halts them | Seeing how neatly real cars line up |
+| After a race | Also after one you stop early: every car on the track drives back slowly and lines up behind the starting line, two side by side. **Stop them** halts them. A car that is off the track or not connected stays put, and leaving the game stops them all on the spot. For the first second the results page takes no taps, so a late shot cannot stop the cars. It works with real cars | Seeing how neatly they line up |
 | Garage | Connect, scan in, battery in percent with charging time and wear, silent cars named, speed setting, workshop | |
 | Seats | Four cars race. One that is switched off, or whose battery is low or worn, gives its seat to a good one that would only watch, unless you chose it yourself. In the campaign the rival takes the car that a star you still need asks for, else its favourite, else the truck | Trying it with five real cars |
 | Quick race | Up to three rivals, each with a face, a car and a record of who finished in front. One speaks at a time, and none turns into the lane of a rival right beside it | Racing four real cars |
-| Derby | Two to four cars, short, normal or long. Cars slow down just before they touch, so the crash is big in the game and small on the table. A car that does not turn round on command is noticed, and its Turn button goes off | Seeing whether real cars turn round, and how the hits feel |
+| Two players | On one phone, in every kind of quick race, tried with practice cars and pretend controllers | A real race for two, then two phones that talk over Bluetooth, each with its own driver |
+| Derby | Two to four cars, short, normal or long. Cars slow down just before they touch, so the crash is big in the game and small on the table. A car that does not turn round on command is noticed, and its Turn button goes off. Real cars do turn round. One that was told twice within 53 ms turned only once, so the game now waits a second between two turns | How the hits feel, and more than one rival |
 | Practice | Four simulated cars | |
 | Closing the game | Swiping it away stops the cars, says goodbye to each and ends the connection. Opening it again brings them back. Behind another app or with the phone locked it keeps them for ten minutes and then lets go in the same way; back on the screen it calls them again, also if Android has closed the game in the meantime | Seeing the ten minutes with real cars |
 | Car lights | Headlights and tail light from the countdown to the finish, brighter tail light while braking, headlights that flash with a shot, and a light on top for the team colour, hits, shield, boost, the strip, the last lap and the win. A switch in the Garage turns them off. The patterns are my own (`game/Lights.kt`) | Judging them on real cars: they have only been tested as messages |

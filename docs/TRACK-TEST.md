@@ -20,7 +20,7 @@ You play the crash test dummy. Juno, Odell, Mags, Ciro and Vesper have their pic
 | 3 | Leave **Car speed** on **Gentle** | |
 | 4 | Put both cars on the track facing the same way, open **Track**, tap **Scan the track** | Both cars drive slowly for one or two laps and stop. The map matches your track, and the strip is shown on it |
 | 5 | **Quick race**, **Race**, 3 laps, **Relaxed**. Line up and start | Your car follows the slider and changes lanes with the arrows. Laps count correctly |
-| 6 | Finish that race and leave the cars on the track | After a moment they drive on slowly and stop just before the starting line, side by side. **Stop them** on the results page halts them. A car you pick up stays where you put it |
+| 6 | Finish that race and leave the cars on the track | After a moment they drive on slowly and stop just before the starting line, side by side. **Stop them** on the results page halts them. A car you pick up stays where you put it. Then start another race and tap **Stop** after a lap: the cars drive back in the same way |
 | 7 | Cross the strip at least five times | Your car keeps its speed and stays on the road. The app does not close. A rival right beside you stops for 2 seconds, and the strip cannot hit it again until 3 seconds after it drives on |
 | 8 | Lift the rival off the track, put it back and tap **Go** | It stops when lifted and drives on after **Go** |
 | 9 | Switch one car off in the middle of a race, then on again | The screen says it dropped out. It comes back by itself and keeps its laps |
@@ -36,7 +36,9 @@ You play the crash test dummy. Juno, Odell, Mags, Ciro and Vesper have their pic
 | 19 | Go on with that derby: steer behind the rival and tap **Ram** when its ring is yellow | The cars touch, but nobody is thrown off the road. The rival loses health, and both cars slow down a little before they meet |
 | 20 | Drive on until a car breaks | It rolls to the side of the road and stops there. The winner blinks, and afterwards both cars line up behind the starting line, facing the right way |
 | 21 | Go to the phone's home screen or switch the screen off, wait 11 minutes, then open the game again | The notice "Connected to your cars" is gone after 10 minutes. The cars connect again by themselves |
-| 22 | If 1 to 20 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
+| 22 | Connect a controller. **Quick race**, **Two players**, **Just us**, **Race**, 3 laps. Press L or R on the line-up page, then start | The car the controller drives lights up on the page. In the race the controller only drives Player 2's car and the touchscreen only Player 1's. The results say which player won, and the score goes up |
+| 23 | Switch that controller off in the middle of a race for two, then on again | Player 2's car stops and the screen says why. Afterwards the controller drives the same car again |
+| 24 | If 1 to 20 went well, set **Car speed** to **Medium**, then **Full** | Cars stay on the road in the corners |
 
 **If a car does not show up**
 

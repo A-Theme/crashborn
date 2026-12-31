@@ -183,7 +183,7 @@ private class Show {
             val s = cars.getOrPut(c.id) { Shown() }
             val p = c.pose ?: return@forEach
             if (!s.set) { s.x = p.x.toFloat(); s.y = p.y.toFloat(); s.h = p.heading.toFloat(); s.set = true; s.energy = c.energy; s.lane = c.lane }
-            val mine = c.role == Role.HUMAN
+            val mine = c.role.person
             if (c.out && !s.out) {
                 stop.hit(now, if (mine) 100 else 80)
                 shake.kick(if (mine) 26f else 14f); s.squash.kick(-11f)
@@ -207,7 +207,7 @@ private class Show {
         }
         v.bumps.filter { it.at > bumpAt }.forEach { b ->
             bumpAt = b.at
-            val mine = v.cars.any { it.role == Role.HUMAN && (it.id == b.car || it.id == b.by) }
+            val mine = v.cars.any { it.role.person && (it.id == b.car || it.id == b.by) }
             val x = b.pose.x.toFloat(); val y = b.pose.y.toFloat()
             stop.hit(now, (30 + 50 * b.hard).toInt().toLong()); shake.kick((4f + 14f * b.hard) * if (mine) 1f else 0.5f)
             for (id in listOf(b.car, b.by)) cars[id]?.squash?.kick(-3f - 6f * b.hard)
@@ -291,7 +291,11 @@ fun RaceStage(v: GameView, m: Mood, modifier: Modifier = Modifier) {
             latest.cars.forEach { c -> show.cars[c.id]?.takeIf { it.set && c.pose != null }?.let { carGlow(f, c, it, t, teams[c.id]) } }
             specks(show.specks, true, f.scale) { x, y -> f.at(x, y) }
         }
-        Canvas(shift(1.4f)) { val t = time.floatValue; val f = Fit(track, size.width, size.height); show.bursts.forEach { burst(f, it, t) } }
+        Canvas(shift(1.4f)) { val t = time.floatValue; val f = Fit(track, size.width, size.height)
+            // With two people driving, everybody has to find their own car at a glance.
+            if (latest.cars.any { it.role == Role.FRIEND }) latest.cars.forEach { c -> show.cars[c.id]?.takeIf { it.set && c.role.person && c.pose != null }?.let { lettering("${c.role.number}", f.at(it.x, it.y) - Offset(0f, (c.model.lengthM * 1.75 * f.scale).toFloat() * 0.74f + 12.dp.toPx()), 20.dp.toPx(), c.role.tint) } }
+            show.bursts.forEach { burst(f, it, t) }
+        }
     }
 }
 
@@ -310,11 +314,11 @@ private val BLUE = Color(0xFF58B7FF)
 
 private fun DrawScope.carGlow(f: Fit, c: CarView, s: Shown, t: Float, team: Brush?) {
     val o = f.at(s.x, s.y)
-    val mine = c.role == Role.HUMAN
+    val mine = c.role.person
     val len = (c.model.lengthM * 1.75 * f.scale).toFloat()
     if (!c.out && team != null) glowAt(team, o, len * 0.85f, 0.5f)
     // Your own car always carries a ring, so you never lose it.
-    if (mine) drawCircle(Ink.bone.copy(alpha = 0.75f), len * 0.74f, o, style = Stroke(2.5f))
+    if (mine) drawCircle(c.role.tint.copy(alpha = 0.75f), len * 0.74f, o, style = Stroke(2.5f))
     if (c.shielded) { drawCircle(BLUE.copy(alpha = 0.20f + 0.08f * sin(t * 13f)), len * 0.70f, o); drawCircle(BLUE, len * (0.70f + 0.02f * sin(t * 13f)), o, style = Stroke(len * 0.06f)) }
     c.items.forEachIndexed { i, it ->
         if (i >= 8) return@forEachIndexed

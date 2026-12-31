@@ -26,7 +26,7 @@ val ROOT = File(System.getProperty("projectRoot") ?: "..")
 val SPEC by lazy { Spec { File(ROOT, "data/$it").readText() } }
 
 /** The whole game without Android: engine, spec and simulated cars joined by real message bytes. */
-class Rig(val track: Track, faults: SimFaults = SimFaults(), seed: Int = 1, models: List<Int> = listOf(18, 19), myKit: com.trackrivals.game.Kit? = null, who: List<String> = emptyList(), rivalKit: (com.trackrivals.game.CarModel) -> com.trackrivals.game.Kit = { SPEC.startKit(it) }) : CarEvents {
+class Rig(val track: Track, faults: SimFaults = SimFaults(), seed: Int = 1, models: List<Int> = listOf(18, 19), myKit: com.trackrivals.game.Kit? = null, who: List<String> = emptyList(), friend: Boolean = false, rivalKit: (com.trackrivals.game.CarModel) -> com.trackrivals.game.Kit = { SPEC.startKit(it) }) : CarEvents {
     var now = 1_000L
     val speeds = HashMap<String, ArrayList<Pair<Long, Int>>>()
     val log = ArrayList<String>()
@@ -75,7 +75,7 @@ class Rig(val track: Track, faults: SimFaults = SimFaults(), seed: Int = 1, mode
     val view: GameView get() = engine.view(now)
 
     init {
-        engine.setRoster(sims.mapIndexed { i, s -> val m = SPEC.car(s.model); Entry(s.id, s.id, m, 0, if (i == 0) Role.HUMAN else Role.RIVAL, if (i == 0) myKit ?: SPEC.startKit(m) else rivalKit(m), who.getOrNull(i - 1)) })
+        engine.setRoster(sims.mapIndexed { i, s -> val m = SPEC.car(s.model); Entry(s.id, s.id, m, 0, if (i == 0) Role.HUMAN else if (i == 1 && friend) Role.FRIEND else Role.RIVAL, if (i == 0) myKit ?: SPEC.startKit(m) else rivalKit(m), who.getOrNull(i - 1)) })
         sims.forEach { it.connect() }
     }
 

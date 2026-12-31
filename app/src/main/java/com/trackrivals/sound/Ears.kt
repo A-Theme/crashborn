@@ -73,7 +73,8 @@ object Ears {
     private var theirs = false
     private val set get() = Hub.settings.value
     private val sounds get() = awake && set.sounds > 0
-    @Volatile private var me = ""
+    /** The cars that people drive: close to your ear, while the others are across the table. */
+    @Volatile private var mine = emptySet<String>()
 
     private fun post(f: () -> Unit) { h.post { try { f() } catch (e: Exception) { Trace.w(TAG, "event=sound_error", e) } } }
 
@@ -160,8 +161,7 @@ object Ears {
     }
 
     private fun hear(cue: Cue, car: String, item: Item?) {
-        // Your own car is close to your ear, the others are across the table.
-        val volume = if (car == me || me == "") 1f else 0.45f
+        val volume = if (car in mine || mine.isEmpty()) 1f else 0.45f
         val key = car to (item?.id ?: "")
         when (cue) {
             Cue.HOLD, Cue.CHARGE -> { drop(key); play(if (cue == Cue.CHARGE) "charge" else Names.held(item ?: return), volume * 0.7f, loop = cue == Cue.HOLD).let { if (it != 0) loops[key] = Loop(it, SystemClock.elapsedRealtime()) } }
@@ -181,7 +181,7 @@ object Ears {
     /** Keeps loops and engines in step with what the cars really do. */
     private fun follow(v: GameView) {
         if (!::pool.isInitialized) return
-        me = v.cars.firstOrNull { it.role == Role.HUMAN }?.id ?: ""
+        mine = v.cars.filter { it.role.person }.map { it.id }.toSet()
         music(v)
         val racing = v.phase == Phase.COUNTDOWN || v.phase == Phase.RUNNING
         if (!racing || !sounds) { if (loops.isNotEmpty() || motors.isNotEmpty()) silence(); return }
@@ -191,7 +191,7 @@ object Ears {
             val m = motors[c.id] ?: play(Names.engine(c.model.id), 0.01f, loop = true, rate = 0.7f).let { if (it == 0) return@let null else Motor(it).also { m -> motors[c.id] = m } } ?: continue
             val still = c.lost || c.linkDown
             m.rate += ((if (c.out) 0.5f else 0.7f + 1.1f * (c.speed / 1500f).coerceIn(0f, 1.1f)) - m.rate) * 0.25f
-            val loud = (if (c.id == me) 0.34f else 0.14f) * (if (mouth != null) 0.6f else 1f) * Names.loud(set.sounds) * (if (still) 0f else 0.55f + 0.45f * (m.rate - 0.7f).coerceIn(0f, 1f))
+            val loud = (if (c.id in mine) (if (mine.size > 1) 0.26f else 0.34f) else 0.14f) * (if (mouth != null) 0.6f else 1f) * Names.loud(set.sounds) * (if (still) 0f else 0.55f + 0.45f * (m.rate - 0.7f).coerceIn(0f, 1f))
             pool.setRate(m.stream, m.rate.coerceIn(0.5f, 2f)); pool.setVolume(m.stream, loud, loud)
         }
     }
